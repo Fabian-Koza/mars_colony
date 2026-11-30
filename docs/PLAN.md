@@ -53,6 +53,12 @@ layer diagram: [notes/simulation-engine-approach.md](notes/simulation-engine-app
 > terminal outcomes, declarative scenarios, trace attribution) plus the
 > ADR-0005 harness protocol (versioned worldbook file, verbatim history,
 > one repair retry). Merges back to `fabian` once the ADRs are accepted.
+>
+> **4-crew prototype (2026-11-30):** bot v2 (`--bot v2`) is the
+> success-capable reference client scaled to crew size; scenario
+> `baseline4` exists because baseline ice mathematically cannot feed 4
+> agents over 120 sols (see PROGRESS 2026-11-30 for the water-ledger
+> measurement). First scripted `success` demonstrated on seed 50.
 
 ## Open questions
 

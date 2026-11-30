@@ -1,0 +1,7 @@
+{
+  "name": "baseline4",
+  "comment": "Reference world for the 4-crew prototype. At crew-of-4 the water ledger is the game: 4 crew consumption + structure inputs draws ~10-13 water/sol, which the original 4% / 30-70 ice field cannot feed (measured 2026-11: local supply 47-232 water vs ~1100 needed per 120-sol episode; every scripted strategy died <= sol 80). Denser, richer ice (20% tiles, deposits 100-260) makes ice FIELDS, not lucky tiles, the resource: pair-rotation mining across a field is the skill being tested. Survival must be achievable; success (30-sol net-positive streak, ADR-0006) must demand discipline.",
+  "deposits": {
+    "ice": { "density_pct": 20, "amount_min": 100, "amount_max": 260 }
+  }
+}

@@ -33,7 +33,9 @@ def observation(state: dict, agent_id: str) -> dict:
             visible_deposits.append({"x": dx, "y": dy, "amount": dict(dep)})
 
     visible_agents = [
-        {"id": o["id"], "x": o["x"], "y": o["y"], "alive": o["alive"]}
+        {"id": o["id"], "x": o["x"], "y": o["y"], "alive": o["alive"],
+         "energy": o["energy"],   # suit readout visible to nearby crew
+         }
         for o in state["agents"]
         if o["id"] != agent_id
         and abs(o["x"] - a["x"]) <= VIS_RADIUS and abs(o["y"] - a["y"]) <= VIS_RADIUS
@@ -49,6 +51,9 @@ def observation(state: dict, agent_id: str) -> dict:
         "self": {"id": a["id"], "x": a["x"], "y": a["y"],
                  "energy": a["energy"], "health": a["health"]},
         "colony_storage": dict(state["storage"]),
+        # storage caps are colony-shared knowledge (same comms assumption as
+        # structures); clients need them to plan mining against the ceiling.
+        "caps": dict(state["caps"]),
         "structures": structures,
         "visible": {"x0": x0, "y0": y0, "terrain": terrain,
                     "deposits": visible_deposits},

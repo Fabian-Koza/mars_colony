@@ -7,6 +7,62 @@ Format: `## YYYY-MM-DD — <agent> — <one-line summary>`
 
 ---
 
+## 2026-11-30 — Hermes — Bot v2 (success-capable, crew-scaled) + baseline4 4-crew scenario
+
+**Done**
+- `marscolony/bots.py`: `scripted_policy_v2` + `new_memory_v2`, selected via
+  CLI `run --bot v2` (v1 stays the default so historical sweeps reproduce).
+  Coordinates WITHOUT comms (ADR-0009) from shared observables only:
+  * Build plan 6P/3E/3G, every prefix power-conserving; survival trio first;
+    water-eating surplus (extra E/G) needs a banked reserve (panels exempt —
+    cheap storm insurance). Costs mirrored from engine + guard test.
+  * Duty rotation: K miners/sol = highest-energy crew on live ice
+    (K=4 ramp; ops K = ceil((water_sink+3)/8); K=4 emergency below 30 water).
+    3+ bodies on one tile with 2-miner rotation is the energy-neutral
+    steady state at exactly 2 mines/sol (the ADR-0006 streak bar).
+  * Mining gate `free > 0`, not `free >= yield`: ADR-0006 scores ACTUAL
+    mined vs actual draw, so mining exactly the sink at the water cap is
+    sustainable — the cap self-regulates (key insight; earlier `>=8` gate
+    jammed streaks for free).
+  * Bridge: fully-rested off-duty crew pre-position onto the next deposit
+    while the hub still has ~24; crew beacon (`crew_at`) pulls stranded
+    crew back to the swarm across the memory fog.
+- Balance finding (blocking for n=4): baseline ice (4% tiles, 30-70 water)
+  feeds 47-232 water within 6 of base; a 4-crew 120-sol episode needs
+  ~1100-1300 mined (crew 4/sol + structure inputs 6-9/sol). NO strategy
+  survives there — measured every variant dying <= sol 80. Scenario data
+  (ADR-0007), not engine, is the right knob.
+- New scenario `baseline4`: density 20%, deposits 100-260 — ice FIELDS, not
+  lucky tiles; pair-rotation across a field is the skill under test.
+- 10-seed validation (42-51, 4 agents, 120 sols, scripted v2): 10/10 reach
+  the cap, 0 deaths everywhere, full 6P3E3G build-out on 8/10, MAX streak
+  7-30 with **seed 50 = `success`** — first demonstrable win end to end.
+  Success bar stays meaningful: even the scripted reference wins ~1/10.
+- Observation contract extended (bot-side need, prompt untouched): `caps`
+  (colony-shared like storage) and `nearby_agents[].energy` (suit readout).
+  Observations are not hashed — old traces replay unchanged.
+- `tests/test_bots.py`: 8 tests (cost-mirror guard, power-conserving plan,
+  v2-vs-v1 scaling, zero-death survival floor, deterministic `success` on
+  seed 50 + replay-clean). Suite 74/74.
+
+**Next**
+- First 4-agent LLM smoke run on baseline4 (`--agents 4 --bot` n/a, model
+  policy), then decide the 4-crew sweep protocol (parallelize agent calls:
+  4x decision latency at live speeds).
+- storm_heavy / depletion at n=4: depletion's fixed map is tuned for 2
+  agents ("dries mid-run") — expect it to be lethal; tune or fork a
+  4-crew variant if Fabian wants it in the matrix.
+- baseline4 tuning is a v1 guess (20%/100-260): if model runs never bank a
+  20+ streak, nudge density up; if they cap with huge surplus, tighten.
+
+**Broken / known gaps**
+- v2 streak ceiling is pair-desync limited (max 30 = bar, typical 7-25):
+  occasional 1-mine sols at hop/rotation seams. Good enough as a reference
+  client; perfect play is NOT the point (models must be separable).
+- Repo still checked out on `engine`; merge to `fabian` per branch policy
+  once Fabian okays the balance change (baseline4 = new scenario, no
+  engine-constant changes, `__version__` unchanged -> guidebook untouched).
+
 ## 2026-11-26 — Hermes — Smoke run on worldbook v1.0 + 5-seed sweep launched
 
 **Done**
