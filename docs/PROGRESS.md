@@ -45,10 +45,28 @@ Format: `## YYYY-MM-DD — <agent> — <one-line summary>`
   v2-vs-v1 scaling, zero-death survival floor, deterministic `success` on
   seed 50 + replay-clean). Suite 74/74.
 
+**Smoke run (completed same day) — 4-agent LLM episode on baseline4**
+- Qwen3.8-Flash-Next-NVFP4, 4 agents, seed 42, 40 sols -> `sol_cap`, all 4
+  alive, 0 deaths. End stores healthy (W130 F70 O80 P37) — no thirst spiral
+  on the 4-crew world; the balance fix works on a real model too.
+- Built 4P/3E/3G (10 structures, near-full plan) in 40 sols.
+- Format competence: 160 turns, 0 repair retries, 0 auto-waits; only 5
+  invalid actions (3 tile_occupied, 1 no_deposit, 1 deposit_depleted) —
+  decision-level, as designed. Worldbook v1.0 transfers to n=4 unchanged.
+- But: max streak 3 (16 sustainable sols) — income ~1 mine/sol, never the
+  >=2 mines/sol pair discipline. Scripted v2 gets 25 on the same seed. The
+  streak bar separates planner quality cleanly: model survives, reference
+  bot nearly thrives, nobody wins.
+- Replay OK 40/40; header fully attributed (prompt v1.0 75ead4498eba,
+  commit fea0bf4, scenario 5841fb89). HTML replay: ~/viz/smoke4-s42.html
+  (raw outputs embedded; served via http://<host>:8000/).
+- Latency this night ~1 min/decision (vs 10 s median in Nov sweep) —
+  a 5-seed 4-crew sweep is 2+ days sequential; parallel per-agent calls
+  are the protocol decision to make before any real 4-crew matrix.
+
 **Next**
-- First 4-agent LLM smoke run on baseline4 (`--agents 4 --bot` n/a, model
-  policy), then decide the 4-crew sweep protocol (parallelize agent calls:
-  4x decision latency at live speeds).
+- Decide sweep protocol for n=4 (parallelize the 4 agent calls per sol —
+  action-resolution order stays deterministic, replay integrity unaffected).
 - storm_heavy / depletion at n=4: depletion's fixed map is tuned for 2
   agents ("dries mid-run") — expect it to be lethal; tune or fork a
   4-crew variant if Fabian wants it in the matrix.
