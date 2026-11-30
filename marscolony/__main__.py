@@ -35,6 +35,9 @@ def main(argv=None):
     r.add_argument("--llm-log", default=None,
                    help="sidecar path for raw model outputs "
                         "(default: <out>.llm.jsonl)")
+    r.add_argument("--parallel", action="store_true",
+                   help="fire the per-sol agent model calls concurrently "
+                        "(recommended for live models; determinism unaffected)")
 
     rp = sub.add_parser("replay", help="re-execute a trace and verify hashes")
     rp.add_argument("--trace", required=True)
@@ -61,6 +64,8 @@ def main(argv=None):
     sw.add_argument("--base-url",
                     default=os.environ.get("OPENAI_BASE_URL", ""))
     sw.add_argument("--api-key-env", default="OPENAI_API_KEY")
+    sw.add_argument("--parallel", action="store_true",
+                    help="concurrent per-sol agent calls (recommended)")
 
     args = p.parse_args(argv)
 
@@ -81,6 +86,7 @@ def main(argv=None):
             kwargs["policy_factory"] = factory
             kwargs["llm_log_path"] = args.llm_log or (args.out + ".llm.jsonl")
             kwargs["prompt_info"] = prompt_info(model_id=args.model)
+            kwargs["parallel"] = args.parallel
         elif args.bot == "v2":
             from .bots import new_memory_v2, scripted_policy_v2
             kwargs["policy"] = scripted_policy_v2
@@ -119,7 +125,7 @@ def main(argv=None):
         seeds = [int(s) for s in args.seeds.split(",") if s.strip()]
         results = run_matrix(models, seeds, args.agents, args.sols,
                              args.outdir, args.base_url, args.api_key_env,
-                             scenario=args.scenario)
+                             scenario=args.scenario, parallel=args.parallel)
         print(comparison_table(results))
         write_results_json(results, os.path.join(args.outdir, "results.json"))
         print(f"\ntraces + raw-output logs in {args.outdir}/, "

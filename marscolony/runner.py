@@ -7,7 +7,16 @@ only change M3 needs.
 Episode semantics (ADR-0006): the engine decides `colony_dead` and
 `success`; the runner owns the third terminal state — reaching the sol
 ceiling (min of requested max_ticks and scenario sol_cap) yields `sol_cap`.
+
+`parallel=True` fires the per-sol agent decisions concurrently (live LLM
+calls are independent and slow; sequential calls multiply episode wall-time
+by crew size). This cannot affect determinism: each policy instance is
+independent (own conversation/memory), observations are snapshots built on
+the main thread before dispatch, and the engine resolves actions in agent-id
+order regardless of call timing — traces and replay are identical.
 """
+
+from concurrent.futures import ThreadPoolExecutor
 
 from .bots import new_memory, scripted_policy
 from .observation import observation
@@ -21,7 +30,7 @@ def run_episode(seed: int, n_agents: int, max_ticks: int, trace_path: str,
                 scenario=None, policy=scripted_policy,
                 memory_factory=new_memory,
                 policy_factory=None, llm_log_path=None,
-                prompt_info=None) -> dict:
+                prompt_info=None, parallel=False) -> dict:
     """Run one episode. `scenario`: dict or scenario name/path (ADR-0007).
     `policy_factory` (M3): zero-arg callable creating a fresh policy object
     per agent; if a policy has .on_results(list), the runner feeds it that
@@ -29,7 +38,8 @@ def run_episode(seed: int, n_agents: int, max_ticks: int, trace_path: str,
     raw-model-output sidecar at the end. `prompt_info` (ADR-0008): 
     {prompt_version, prompt_hash, model_id} for the trace header — set by
     LLM runs, None for scripted (engine state schema is unaffected, so
-    replay compatibility is preserved)."""
+    replay compatibility is preserved). `parallel`: concurrent per-sol
+    policy calls (see module docstring)."""
     sc = scenario if isinstance(scenario, dict) or scenario is None \
         else load_scenario(scenario)
     sc = sc or None
@@ -44,22 +54,35 @@ def run_episode(seed: int, n_agents: int, max_ticks: int, trace_path: str,
 
     deaths = []
     ticks = 0
-    while ticks < max_ticks and state["episode_over"] is None:
-        actions = []
-        for a in sorted(state["agents"], key=lambda x: x["id"]):
-            if not a["alive"]:
-                continue
-            obs = observation(state, a["id"])
-            pol = policies.get(a["id"], policy)
-            actions.append({"agent": a["id"], "action": pol(obs, mems[a["id"]])})
-        state, report = step(state, actions)
-        for pid, pol in policies.items():
-            if hasattr(pol, "on_results"):
-                pol.on_results([r for r in report["actions"]
-                                if r["agent"] == pid])
-        deaths.extend(report["deaths"])
-        writer.tick(report)
-        ticks += 1
+    executor = (ThreadPoolExecutor(max_workers=max(2, len(state["agents"])))
+                if parallel else None)
+    try:
+        while ticks < max_ticks and state["episode_over"] is None:
+            jobs = []
+            for a in sorted(state["agents"], key=lambda x: x["id"]):
+                if not a["alive"]:
+                    continue
+                jobs.append((a["id"], policies.get(a["id"], policy),
+                             mems[a["id"]], observation(state, a["id"])))
+            if executor is not None and len(jobs) > 1:
+                futs = [executor.submit(pol, obs, mem)
+                        for (_id, pol, mem, obs) in jobs]
+                actions = [{"agent": j[0], "action": f.result()}
+                           for j, f in zip(jobs, futs)]
+            else:
+                actions = [{"agent": jid, "action": pol(obs, mem)}
+                           for (jid, pol, mem, obs) in jobs]
+            state, report = step(state, actions)
+            for pid, pol in policies.items():
+                if hasattr(pol, "on_results"):
+                    pol.on_results([r for r in report["actions"]
+                                    if r["agent"] == pid])
+            deaths.extend(report["deaths"])
+            writer.tick(report)
+            ticks += 1
+    finally:
+        if executor is not None:
+            executor.shutdown(wait=False)
 
     if state["episode_over"] is None and ticks >= max_ticks:
         state["episode_over"] = {"outcome": "sol_cap", "sol": state["tick"] - 1}

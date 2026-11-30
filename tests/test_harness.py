@@ -378,5 +378,75 @@ class TestSidecarRetryTelemetry(unittest.TestCase):
                          {"retries_total": 0, "turns": 0, "auto_waits": 0})
 
 
+class TestParallelDecisions(unittest.TestCase):
+    """runner(parallel=True) fires per-sol agent calls concurrently. It
+    must produce EXACTLY the sequential trace: the engine resolves actions
+    in agent-id order no matter when the model calls return."""
+
+    class PerAgentClient:
+        """Deterministic per agent (replies keyed by agent id parsed from
+        the system prompt — immune to call ORDER under concurrency),
+        with per-call latency to force real interleaving."""
+
+        def __init__(self):
+            import threading
+            self.lock = threading.Lock()
+            self.counts = {}
+            self.total_calls = 0
+
+        def complete(self, system, messages):
+            import re as _re, time as _t
+            aid = "a1"
+            for m in reversed(messages):        # "you: aN at (x,y)" line
+                mm = _re.search(r"you:\s*(a\d+)", m.get("content", ""))
+                if mm:
+                    aid = mm.group(1)
+                    break
+            with self.lock:
+                i = self.counts.get(aid, 0)
+                self.counts[aid] = i + 1
+                self.total_calls += 1
+            _t.sleep(0.02)                       # force overlap
+            return (["{\"type\":\"wait\"}", "{\"type\":\"rest\"}",
+                     "{\"type\":\"wait\"}"][i % 3])
+
+    def _run(self, parallel):
+        from marscolony.runner import run_episode
+        client = TestParallelDecisions.PerAgentClient()
+        path = tmp(f"par-{parallel}.jsonl")
+        counter = {"n": 0}
+
+        def factory():                       # built in agent-id order
+            counter["n"] += 1
+            return LLMPolicy(client, f"a{counter['n']}")
+
+        r = run_episode(seed=7, n_agents=4, max_ticks=10, trace_path=path,
+                        policy_factory=factory,
+                        llm_log_path=path + ".llm.jsonl", parallel=parallel)
+        return r, path, client
+
+    def test_parallel_trace_identical_to_sequential(self):
+        import hashlib
+
+        def digest(p):
+            hs = [json.loads(l)["state_hash"] for l in open(p)
+                  if json.loads(l)["kind"] == "tick"]
+            return hashlib.sha256("".join(hs).encode()).hexdigest()
+
+        r_seq, p_seq, c1 = self._run(False)
+        r_par, p_par, c2 = self._run(True)
+        self.assertEqual(digest(p_seq), digest(p_par))
+        self.assertEqual(r_seq["episode_over"], r_par["episode_over"])
+        self.assertEqual(c1.total_calls, c2.total_calls)
+
+    def test_parallel_actually_concurrent(self):
+        """With ~0.02s/call, 4 agents x 10 sols sequential costs >= 0.8s;
+        parallel must finish the decision phase far below that bound."""
+        import time
+        t0 = time.monotonic()
+        self._run(True)
+        self.assertLess(time.monotonic() - t0, 0.8)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

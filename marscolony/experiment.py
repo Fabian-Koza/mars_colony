@@ -40,12 +40,15 @@ def default_client_factory(base_url, api_key_env, model):
 
 
 def run_matrix(models, seeds, n_agents, sols, out_dir, base_url,
-               api_key_env, client_factory=None, scenario="baseline"):
+               api_key_env, client_factory=None, scenario="baseline",
+               parallel=False):
     """models x seeds grid, same scenario for every cell (ADR-0008 paired
     protocol: identical seed list + scenario across models).
     Returns list of per-run result dicts.
 
-    client_factory(model) -> make_policy(agent_id): injectable for tests."""
+    client_factory(model) -> make_policy(agent_id): injectable for tests.
+    parallel: concurrent per-sol agent calls (recommended for live models;
+    determinism unaffected — see runner docstring)."""
     os.makedirs(out_dir, exist_ok=True)
     make_for = client_factory or (
         lambda m: default_client_factory(base_url, api_key_env, m))
@@ -65,7 +68,8 @@ def run_matrix(models, seeds, n_agents, sols, out_dir, base_url,
             r = run_episode(seed=seed, n_agents=n_agents, max_ticks=sols,
                             trace_path=trace, policy_factory=factory,
                             llm_log_path=side, scenario=scenario,
-                            prompt_info=prompt_info(model_id=model))
+                            prompt_info=prompt_info(model_id=model),
+                            parallel=parallel)
             m = metrics_from_trace(trace)
             r.update({"model": model, "sweep_dir": out_dir,
                       "ok_actions": m["ok_actions"],
