@@ -64,9 +64,24 @@ Format: `## YYYY-MM-DD — <agent> — <one-line summary>`
   a 5-seed 4-crew sweep is 2+ days sequential; parallel per-agent calls
   are the protocol decision to make before any real 4-crew matrix.
 
+**Parallel harness (same day) — commit 9d615f5**
+- runner(parallel=True) + CLI/sweep `--parallel`; ThreadPoolExecutor per
+  sol, obs snapshots on main thread, actions still resolved agent-id order.
+  Test-pinned: parallel vs sequential identical trace digests (offline fake,
+  20 ms/call overlap); suite 76/76.
+- Live A/B (seed 42, 4 agents, baseline4, 40 sols, same model):
+  sequential wall 37m09s vs parallel 12m46s = 2.9x (not 4x — shared-GPU
+  continuous batching; 4 in-flight calls serve slower each).
+  Both: sol_cap 40, 0 deaths, 0 repair retries, replay-clean, HTML at
+  ~/viz/smoke4-s42-par.html.
+- Same-seed temp-0 A/B behavior differed measurably (tile_occupied 3 vs 8,
+  sustainable sols 16 vs 9, one extra panel) — vLLM batch non-determinism.
+  Reconfirms the Nov lesson with n=4: single runs are anecdotes; outcome
+  tables need >=5 paired seeds (ADR-0008 stands).
+
 **Next**
-- Decide sweep protocol for n=4 (parallelize the 4 agent calls per sol —
-  action-resolution order stays deterministic, replay integrity unaffected).
+- Launch the first paired 4-crew sweep: 5 seeds (42-46) x baseline4 x
+  --parallel, 40-60 sols — outcome table + medians/spreads (ADR-0008).
 - storm_heavy / depletion at n=4: depletion's fixed map is tuned for 2
   agents ("dries mid-run") — expect it to be lethal; tune or fork a
   4-crew variant if Fabian wants it in the matrix.
