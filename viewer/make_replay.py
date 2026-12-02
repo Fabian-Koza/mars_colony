@@ -2,11 +2,15 @@
 
 Aufruf:  python -m viewer.make_replay --trace runs/foo.trace.jsonl [--out pfad.html]
 Nur Python-Standardbibliothek. Die HTML-Datei lädt keine externen Ressourcen.
+
+Version 2: weiche Landschaft ohne Kachelkanten, Sprechblasen ohne Koordinaten
+mit klarer Zuordnung, deutlich mehr Animation, Fokus-Modus über Crew-Karten.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -23,6 +27,52 @@ END_DE = {
     "colony_dead": "Kolonie verloren",
     "sol_cap": "Sol-Limit erreicht",
 }
+
+# ---- Begründungen säubern -------------------------------------------------
+# Koordinatenangabe "(12, 9)" mit optionaler vorangehender Präposition.
+_COORD_WITH_PREP = re.compile(
+    r"\s+\b(?:at|to|toward|towards|near|from|onto|in|around|by|on)\b"
+    r"\s*\(\s*-?\d+\s*,\s*-?\d+\s*\)",
+    re.IGNORECASE,
+)
+# Kahle Koordinatenangabe ohne Präposition.
+_COORD_BARE = re.compile(r"\s*\(\s*-?\d+\s*,\s*-?\d+\s*\)")
+
+
+def clean_rationale(text: str) -> str:
+    """Entfernt Koordinatenangaben (inkl. Präposition) aus einer Begründung.
+
+    Räumt anschließend doppelte Leerzeichen und Leerzeichen vor Satzzeichen auf.
+    """
+    if not text:
+        return text
+    t = _COORD_WITH_PREP.sub("", text)
+    t = _COORD_BARE.sub("", t)
+    t = re.sub(r"[ \t]{2,}", " ", t)
+    t = re.sub(r"\s+([.,;:!?])", r"\1", t)
+    return t.strip()
+
+
+def _selftest():
+    """Kleine Invarianten-Prüfung; läuft bei jedem Start von main()."""
+    assert clean_rationale(
+        "Moving to an empty tile at (19,16) to build another solar panel."
+    ) == "Moving to an empty tile to build another solar panel."
+    assert clean_rationale(
+        "Heading toward the large ice deposit at (13,16) to start mining aggressively."
+    ) == "Heading toward the large ice deposit to start mining aggressively."
+    assert clean_rationale(
+        "One more step to reach the ice deposit at (16,18) so I can start mining water."
+    ) == "One more step to reach the ice deposit so I can start mining water."
+    assert clean_rationale(
+        "Moving to (12, 9) to scout."
+    ) == "Moving to scout."
+    assert clean_rationale(
+        "Food is at zero and water is full; resting."
+    ) == "Food is at zero and water is full; resting."
+
+
+# ---- Trace-Einlese ----------------------------------------------------------
 
 
 def load_trace(path: Path):
@@ -98,11 +148,11 @@ def build_payload(run, ticks, end, crew):
         dep_out = None if dep == prev_dep else dep
         prev_dep = dep
 
-        # Aktionen schlank halten; Begründung für die Karten auf 200 Zeichen kappen
+        # Aktionen schlank halten; Begründung ohne Koordinaten, auf 200 Zeichen gekappt
         acts = []
         for a in t.get("actions", []):
             ac = a.get("action") or {}
-            rat = (ac.get("rationale") or "")[:200]
+            rat = clean_rationale(ac.get("rationale") or "")[:200]
             acts.append({
                 "a": a.get("agent"), "t": ac.get("type"),
                 "dx": ac.get("dx"), "dy": ac.get("dy"),
@@ -196,7 +246,7 @@ button.active{background:var(--accent);color:#1c120c;border-color:var(--accent);
 #slider{flex:1 1 auto;accent-color:var(--accent);min-width:160px}
 #speeds{display:flex;gap:5px}
 #cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:6px 16px 16px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-width:0}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:8px;padding:9px 11px;min-width:0;cursor:pointer}
 .card .row{display:flex;align-items:center;gap:7px}
 .dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto}
 .card .nm{font-weight:600}
@@ -233,7 +283,7 @@ button.active{background:var(--accent);color:#1c120c;border-color:var(--accent);
   <button id="btnfwd" title="Schritt vor">&#9658;</button>
   <input type="range" id="slider" min="0" step="1" value="0">
   <div id="speeds"></div>
-  <span class="k" style="color:var(--dim);font-size:11.5px">Leertaste: Play/Pause &nbsp; Pfeiltasten: Schritt</span>
+  <span class="k" style="color:var(--dim);font-size:11.5px">Leertaste: Play/Pause &nbsp; Pfeiltasten: Schritt &nbsp; Klick auf Crew-Karte: Fokus</span>
 </div>
 <div id="cards"></div>
 <script>
@@ -246,53 +296,142 @@ const D = __DATA__;
 const LAST = D.frames.length-1;
 const COL = {}; D.meta.agents.forEach((a,i)=>COL[a.id]=a.color);
 const NAME = {}; D.meta.agents.forEach(a=>NAME[a.id]=a.name);
+const NAG = D.meta.agents.length;
 
 // Deutsche Beschriftungen
 const ACTDE = {move:"Bewegung", mine:"Eis abbauen", rest:"Ausruhen", wait:"Warten"};
 const actLabel = a => a.t==="build" ? "Bau: "+(a.b||"?") : (ACTDE[a.t]||a.t);
-const ICON = {mine:"\u26CF", build:"\uD83D\uDD27", wait:"\u231B"};
 
-// ---- Kamera und Terrain-Vorraster (feste Zufallsvariation, seedbasiert) ----
+// ---- Kamera, Mathe, Deterministik ----
 const TILE=44, M=8;
 const [cx0,cy0,cx1,cy1]=D.cam;
 const VW=cx1-cx0+1, VH=cy1-cy0+1;
 const map=document.getElementById("map"), mctx=map.getContext("2d");
 map.width=VW*TILE+M*2; map.height=VH*TILE+M*2;
+map.style.maxWidth=map.width+"px"; // native Auflösung, sonst unscharf hochskaliert
 const hab=document.getElementById("hab"), hctx=hab.getContext("2d");
 function h32(x,y,k){ // deterministischer Hash pro Feld
   let h=((D.meta.seed|0)*374761393 + x*668265263 + y*2246822519 + k*2654435761)|0;
   h=Math.imul(h^(h>>>13),1274126177); h^=h>>>16; return (h>>>0)/4294967296;
 }
+const lerp=(a,b,t)=>a+(b-a)*t;
+const clamp01=t=>Math.max(0,Math.min(1,t));
+const easeOut=t=>1-Math.pow(1-t,3);
+const easeInOut=t=>t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const easeOutBack=t=>{const c=1.70158;return 1+ (c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2);};
+
+// ---- Vorraster: weiche Landschaft OHNE sichtbare Feldgrenzen ----
+// Verfahren: pro Feld ein Stütztonwert, bilinear interpoliert, überlagert mit
+// 4-oktavigem Value-Noise (seedbasiert). Alles wird in niedriger Auflösung
+// (LOW px/Feld) per ImageData gerechnet und weich hochskaliert. Basalt wird
+// als weiche Maske mitinterpoliert; Felsbrocken, Kraterkanten und Dünen-Rillen
+// kommen danach scharf obendrauf — nirgends Quadrate oder Fugen.
+const LOW=12; // Pixel pro Feld im niedrigen Vorraster
+const jitT=new Float32Array(D.w*D.h), bmT=new Float32Array(D.w*D.h);
+const craters=[];
+for(let y=0;y<D.h;y++)for(let x=0;x<D.w;x++){
+  const i=y*D.w+x, c=D.terrain[y][x];
+  jitT[i]=h32(x,y,1);
+  bmT[i]=(c==="b")?1:0;
+  if(c==="c")craters.push([x+0.5,y+0.5]);
+}
+function vnoise(x,y,s,k){ // Value-Noise mit geglätteter Gitterinterpolation
+  const xi=Math.floor(x/s),yi=Math.floor(y/s),xf=x/s-xi,yf=y/s-yi;
+  const u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+  return lerp(lerp(h32(xi,yi,k),h32(xi+1,yi,k),u),lerp(h32(xi,yi+1,k),h32(xi+1,yi+1,k),u),v);
+}
+function bilerp(arr,gx,gy){ // Feldwerte mit Mitte-zu-Mitte-Interpolation (Rand geklemmt)
+  const tx=Math.min(Math.max(gx-0.5,0),D.w-1.001),ty=Math.min(Math.max(gy-0.5,0),D.h-1.001);
+  const x0=tx|0,y0=ty|0,fx=tx-x0,fy=ty-y0;
+  const a=arr[y0*D.w+x0],b=arr[y0*D.w+x0+1],c=arr[(y0+1)*D.w+x0],d=arr[(y0+1)*D.w+x0+1];
+  return lerp(lerp(a,b,fx),lerp(c,d,fx),fy);
+}
 const terr=document.createElement("canvas");
 terr.width=D.w*TILE; terr.height=D.h*TILE;
 {
-  const t=terr.getContext("2d");
-  for(let y=0;y<D.h;y++)for(let x=0;x<D.w;x++){
-    const c=D.terrain[y][x], px=x*TILE, py=y*TILE;
-    const r1=h32(x,y,1),r2=h32(x,y,2),r3=h32(x,y,3);
-    // Boden: Rot-Braun mit leichter Variation
-    let L=17+r1*7, S=44+r2*10, H=13+r3*4;
-    if(c==="b"){L*=0.55;H-=2;}
-    t.fillStyle="hsl("+H+","+S+"%,"+L+"%)"; t.fillRect(px,py,TILE,TILE);
-    // Sprenkel
-    for(let k=0;k<3;k++){
-      const sx=h32(x,y,10+k),sy=h32(x,y,20+k),sh=h32(x,y,30+k);
-      t.fillStyle="hsla(16,40%,"+(sh>0.5?L+7:L-6)+"%,0.5)";
-      t.fillRect(px+sx*(TILE-4),py+sy*(TILE-4),3,3);
-    }
-    if(c==="b"){ // Basalt: kleine helle Steine
-      for(let k=0;k<3;k++){
-        t.fillStyle="rgba(150,135,125,0.55)";
-        t.beginPath();t.arc(px+6+h32(x,y,40+k)*(TILE-12),py+6+h32(x,y,50+k)*(TILE-12),1.5+h32(x,y,60+k)*1.6,0,7);t.fill();
+  const low=document.createElement("canvas");
+  low.width=D.w*LOW; low.height=D.h*LOW;
+  const lc=low.getContext("2d");
+  const img=lc.createImageData(low.width,low.height),pd=img.data;
+  for(let py=0;py<low.height;py++)for(let pxx=0;pxx<low.width;pxx++){
+    const gx=(pxx+0.5)/LOW, gy=(py+0.5)/LOW;
+    // Stütztonwert pro Feld, weich interpoliert
+    let lum=0.95+(bilerp(jitT,gx,gy)-0.5)*0.13;
+    // 4 Oktaven Value-Noise: große Wellen bis feines Körnen
+    const n=0.52*vnoise(pxx,py,44,11)+0.26*vnoise(pxx+97,py+41,18,12)
+           +0.14*vnoise(pxx+211,py+89,7,13)+0.08*vnoise(pxx+33,py+157,3,14);
+    lum+=(n-0.5)*0.5;
+    // Basalt: weiche dunklere Zone, kein Rand
+    lum*=1-0.40*bilerp(bmT,gx,gy);
+    // Krater: Mulde mit Schatten innen oben links, hellem Rand unten rechts
+    for(const cr of craters){
+      const dx=gx-cr[0],dy=gy-cr[1],d=Math.sqrt(dx*dx+dy*dy)||1e-4;
+      if(d<2.0){
+        const inn=Math.max(0,1-d/1.2);
+        const lrd=(-dx-dy)/d;                       // 1 = Richtung oben links
+        lum-=0.34*inn*(0.40+0.60*Math.max(0,lrd));  // Schatten in der Mulde
+        const rim=Math.exp(-Math.pow((d-1.05)/0.26,2));
+        lum+=0.26*rim*(0.30+0.80*Math.max(0,-lrd)); // heller Rand unten rechts
       }
     }
-    if(c==="c"){ // Krater: dunkle Mulde mit hellem Rand
-      const g=t.createRadialGradient(px+TILE/2,py+TILE/2,2,px+TILE/2,py+TILE/2,TILE*0.46);
-      g.addColorStop(0,"#0d0908");g.addColorStop(0.8,"rgba(13,9,8,0.35)");g.addColorStop(1,"rgba(13,9,8,0)");
-      t.fillStyle=g;t.fillRect(px,py,TILE,TILE);
-      t.strokeStyle="rgba(214,180,150,0.5)";t.lineWidth=2;
-      t.beginPath();t.arc(px+TILE/2,py+TILE/2,TILE*0.4,0,7);t.stroke();
+    // Leichter Farbversatz, damit es nicht nach Graustufen aussieht
+    const hue=(vnoise(pxx+7,py+3,60,15)-0.5)*0.16;
+    const o=(py*low.width+pxx)*4;
+    pd[o  ]=Math.max(0,Math.min(255,(86+(hue)*40)*lum)); // R
+    pd[o+1]=Math.max(0,Math.min(255,(55-hue*20)*lum));   // G
+    pd[o+2]=Math.max(0,Math.min(255,(42-hue*14)*lum));   // B
+    pd[o+3]=255;
+  }
+  lc.putImageData(img,0,0);
+  const t=terr.getContext("2d");
+  t.imageSmoothingEnabled=true; t.imageSmoothingQuality="high";
+  t.drawImage(low,0,0,terr.width,terr.height); // weich hochskalieren
+  // Basalt-Felsbrocken: unregelmäßige Polygone, helle Kante oben links, Schatten unten rechts
+  for(let y=0;y<D.h;y++)for(let x=0;x<D.w;x++){
+    if(D.terrain[y][x]!=="b")continue;
+    const n=2+Math.floor(h32(x,y,30)*3);
+    for(let k=0;k<n;k++){
+      const bx=x*TILE+TILE*(0.14+0.72*h32(x,y,40+k)), by=y*TILE+TILE*(0.14+0.72*h32(x,y,50+k));
+      const r=TILE*(0.055+0.075*h32(x,y,60+k)), nv=7;
+      const pts=[];
+      for(let j=0;j<nv;j++){const a=j/nv*6.283;const rr2=r*(0.68+0.55*h32(x*31+k,j,70));
+        pts.push([bx+Math.cos(a)*rr2,by+Math.sin(a)*rr2]);}
+      // Schatten (unten rechts versetzt)
+      t.beginPath();pts.forEach((p,j)=>j?t.lineTo(p[0]+2.2,p[1]+2.6):t.moveTo(p[0]+2.2,p[1]+2.6));t.closePath();
+      t.fillStyle="rgba(0,0,0,0.38)";t.fill();
+      // Korpus
+      t.beginPath();pts.forEach((p,j)=>j?t.lineTo(p[0],p[1]):t.moveTo(p[0],p[1]));t.closePath();
+      t.fillStyle="hsl("+(16+h32(x,y,80+k)*6)+",16%,"+(21+h32(x,y,90+k)*6)+"%)";t.fill();
+      // Helle Kante nur an den nach oben links zeigenden Kanten
+      t.strokeStyle="rgba(214,202,192,0.5)";t.lineWidth=1;
+      for(let j=0;j<nv;j++){
+        const p=pts[j],q=pts[(j+1)%nv],mx=(p[0]+q[0])/2-bx,my=(p[1]+q[1])/2-by;
+        if(mx+my<-r*0.45){t.beginPath();t.moveTo(p[0],p[1]);t.lineTo(q[0],q[1]);t.stroke();}
+      }
     }
+  }
+  // Krater: weicher heller Bogen unten rechts, Schattenbogen innen oben links
+  for(const cr of craters){
+    const cx=cr[0]*TILE,cy=cr[1]*TILE;
+    t.lineCap="round";
+    t.strokeStyle="rgba(238,205,172,0.20)";t.lineWidth=TILE*0.10;
+    t.beginPath();t.arc(cx,cy,TILE*1.02,-0.05,Math.PI/2+0.05);t.stroke();
+    t.strokeStyle="rgba(238,205,172,0.10)";t.lineWidth=TILE*0.20;
+    t.beginPath();t.arc(cx,cy,TILE*1.06,0,Math.PI/2);t.stroke();
+    t.strokeStyle="rgba(0,0,0,0.22)";t.lineWidth=TILE*0.12;
+    t.beginPath();t.arc(cx,cy,TILE*0.80,Math.PI*1.0,Math.PI*1.5);t.stroke();
+  }
+  // Feine Dünen-Rillen: lang gestreckte, leicht geschwungene Linien
+  for(let i=0;i<Math.round(D.h*1.8);i++){
+    const yb=h32(i,77,20)*terr.height, amp=TILE*(1.5+h32(i,78,20)*3.5);
+    const ph=h32(i,79,20)*6.283, k=0.004+h32(i,80,20)*0.004;
+    t.beginPath();
+    for(let x2=0;x2<=terr.width;x2+=18){
+      const y2=yb+Math.sin(x2*k+ph)*amp+Math.sin(x2*0.0011+ph*2)*TILE*0.7;
+      x2?t.lineTo(x2,y2):t.moveTo(x2,y2);
+    }
+    t.strokeStyle=(i%2)?"rgba(255,214,178,0.05)":"rgba(46,18,8,0.06)";
+    t.lineWidth=1.3;t.stroke();
   }
 }
 
@@ -300,32 +439,46 @@ terr.width=D.w*TILE; terr.height=D.h*TILE;
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
 function wrap(s,n){const w=[];let l="";for(const wd of String(s).split(/\s+/)){if((l+" "+wd).trim().length>n){if(l)w.push(l.trim());l=wd;}else l=(l?l+" ":"")+wd;}if(l)w.push(l.trim());return w;}
 const trunc=(s,n)=>s.length>n?s.slice(0,n-1)+"\u2026":s;
-const px=f=>(f.x-cx0+0.5)*TILE+M, py=f=>(f.y-cy0+0.5)*TILE+M; // Tile-Mittelpunkt
-const lerp=(a,b,t)=>a+(b-a)*t;
+const px=f=>(f.x-cx0+0.5)*TILE+M, py=f=>(f.y-cy0+0.5)*TILE+M; // Pixelmittelpunkt
 
-// ---- Figuren und Symbole ----
-function drawStructure(g,type,cx,cy){
+// ---- Gebäude (Symbole aus v1 behalten) ----
+function drawStructure(g,type,cx,cy,scale,now,salt){
   const T=TILE;
   g.save();g.translate(cx,cy);
-  if(type==="base"){ // Kuppel hellgrau
+  if(scale!==1){g.scale(scale,scale);}
+  if(type==="base"){ // Kuppel hellgrau, kleines blinkendes Warnlicht
     g.fillStyle="#8f8a83";g.fillRect(-T*0.42,T*0.16,T*0.84,T*0.18);
     const d=g.createLinearGradient(-T*0.38,-T*0.4,T*0.38,T*0.2);d.addColorStop(0,"#e8e4de");d.addColorStop(1,"#a9a49c");
     g.fillStyle=d;g.beginPath();g.arc(0,T*0.18,T*0.38,Math.PI,0);g.closePath();g.fill();
     g.fillStyle="#3d3833";rr(g,-T*0.09,T*0.02,T*0.18,T*0.32,3);g.fill();
-  }else if(type==="panel"){ // Solarpanel dunkelblau, geneigt
+    const on=((now*0.0011+salt)%1)<0.22; // blinkendes Licht
+    g.fillStyle=on?"#ff5540":"#5a2a22";
+    g.beginPath();g.arc(T*0.2,-T*0.12,T*0.045,0,7);g.fill();
+    if(on){g.fillStyle="rgba(255,90,60,0.28)";g.beginPath();g.arc(T*0.2,-T*0.12,T*0.11,0,7);g.fill();}
+  }else if(type==="panel"){ // Solarpanel dunkelblau, geneigt; gelegentliches Glitzern
     g.fillStyle="#5d5750";g.fillRect(-T*0.05,-T*0.05,T*0.1,T*0.35);
     g.rotate(-0.35);g.fillStyle="#16324f";rr(g,-T*0.36,-T*0.32,T*0.72,T*0.42,3);g.fill();
     g.strokeStyle="#3b6ea5";g.lineWidth=1.5;g.stroke();
     g.beginPath();for(let i=1;i<3;i++){g.moveTo(-T*0.36+i*T*0.24,-T*0.32);g.lineTo(-T*0.36+i*T*0.24,T*0.1);}
     g.moveTo(-T*0.36,-T*0.11);g.lineTo(T*0.36,-T*0.11);g.stroke();
+    const bin=Math.floor(now/850);
+    if(h32(salt*7+1,salt*3+5,bin)>0.82){ // Glitzerstern an fester Position
+      const gx2=-T*0.2+h32(salt,1,2)*T*0.4, gy2=-T*0.22+h32(salt,2,3)*T*0.3;
+      g.strokeStyle="rgba(255,255,255,0.9)";g.lineWidth=1.4;g.beginPath();
+      g.moveTo(gx2-4,gy2);g.lineTo(gx2+4,gy2);g.moveTo(gx2,gy2-4);g.lineTo(gx2,gy2+4);g.stroke();
+    }
   }else if(type==="extractor"){ // Tank türkis
     g.fillStyle="#17706b";rr(g,-T*0.26,-T*0.34,T*0.52,T*0.66,6);g.fill();
     g.strokeStyle="#63c9bf";g.lineWidth=1.5;g.stroke();
     g.fillStyle="#63c9bf";g.fillRect(-T*0.1,-T*0.44,T*0.2,T*0.1);
     g.fillStyle="rgba(255,255,255,0.18)";g.fillRect(-T*0.18,-T*0.26,T*0.1,T*0.44);
-  }else if(type==="greenhouse"){ // grüne Glaskuppel
+  }else if(type==="greenhouse"){ // grüne Glaskuppel, sanft pulsierendes Leuchten
+    const gl=0.10+0.07*Math.sin(now*0.0018+salt*2.4);
+    const rg=g.createRadialGradient(0,T*0.05,2,0,T*0.05,T*0.6);
+    rg.addColorStop(0,"rgba(140,255,160,"+(gl+0.12)+")");rg.addColorStop(1,"rgba(140,255,160,0)");
+    g.fillStyle=rg;g.beginPath();g.arc(0,T*0.05,T*0.6,0,7);g.fill();
     g.fillStyle="#4f8a54";g.beginPath();g.arc(0,T*0.24,T*0.38,Math.PI,0);g.closePath();g.fill();
-    g.fillStyle="rgba(150,225,160,0.85)";g.beginPath();g.arc(0,T*0.24,T*0.30,Math.PI,0);g.closePath();g.fill();
+    g.fillStyle="rgba(150,225,160,"+(0.72+gl)+")";g.beginPath();g.arc(0,T*0.24,T*0.30,Math.PI,0);g.closePath();g.fill();
     g.strokeStyle="rgba(230,255,235,0.6)";g.lineWidth=1;
     g.beginPath();for(let i=-2;i<=2;i++){g.moveTo(i*T*0.13,T*0.24);g.lineTo(i*T*0.13*0.62,-T*0.02);}g.stroke();
   }
@@ -343,50 +496,143 @@ function drawIce(g,q,cx,cy){
   dia(cx+s*0.75,cy+s*0.25,s*0.6);g.fill();g.stroke();
   g.fillStyle="rgba(255,255,255,0.8)";dia(cx-s*0.15,cy-s*0.3,s*0.22);g.fill();
 }
-function drawAstronaut(g,a,color,cx,cy){
-  const T=TILE;g.save();g.translate(cx,cy);
-  if(!a.alive){ // tot: grau, liegend, kleines Kreuz
-    g.rotate(Math.PI/2);g.globalAlpha=0.9;
+// Astronaut mit Animationsoptionen: Schritt-Takt, Blickrichtung, Atmen,
+// Abbau-Schwung, Kipp-Winkel beim Tod, Wackeln bei ungültiger Aktion.
+function drawAstronaut(g,alive,o){
+  const T=TILE;
+  g.save();g.globalAlpha=o.alpha;g.translate(o.cx+(o.shakeX||0),o.cy);
+  if(!alive){ // kippt beim Tod langsam um, danach grau liegend
+    g.rotate((o.tip===undefined?1:o.tip)*Math.PI/2);
+    g.globalAlpha=o.alpha*0.9;
     g.fillStyle="#8d8d8d";rr(g,-T*0.1,-T*0.02,T*0.2,T*0.3,4);g.fill();
     g.fillStyle="#b7b7b7";g.beginPath();g.arc(0,-T*0.11,T*0.13,0,7);g.fill();
     g.strokeStyle="#6f6f6f";g.lineWidth=1.5;g.stroke();
     g.restore();
-    g.strokeStyle="#e6e6e6";g.lineWidth=2.4;
-    g.beginPath();g.moveTo(cx-T*0.16,cy-T*0.3);g.lineTo(cx+T*0.16,cy-T*0.3);g.moveTo(cx,cy-T*0.46);g.lineTo(cx,cy-T*0.14);g.stroke();
+    if(o.tip===undefined||o.tip>=1){ // erst fertig umgekippt: kleines Kreuz
+      g.strokeStyle="#e6e6e6";g.lineWidth=2.4;
+      g.beginPath();g.moveTo(o.cx-T*0.16,o.cy-T*0.3);g.lineTo(o.cx+T*0.16,o.cy-T*0.3);
+      g.moveTo(o.cx,o.cy-T*0.46);g.lineTo(o.cx,o.cy-T*0.14);g.stroke();
+    }
     return;
   }
+  if(o.face<0)g.scale(-1,1); // Blick in Laufrichtung: Figur spiegeln
+  const bob=o.bob||0;                       // Steh-Atmen / Geh-Wippen
+  const sw=(o.walk===null)?0:Math.sin(o.walk);
+  // Beine: gehen abwechselnd
+  g.fillStyle="#d9d4cc";
+  g.fillRect(-T*0.15-sw*2.5,T*0.24+bob,T*0.12,T*0.09);
+  g.fillRect(T*0.03+sw*2.5,T*0.24+bob,T*0.12,T*0.09);
+  // Rucksack (hinten = bildlinks durch Spiegelung wirksam)
+  g.fillStyle="#c8c2b8";rr(g,-T*0.22,T*0.01+bob,T*0.08,T*0.2,3);g.fill();
   // weißer Anzug mit Farbstreifen
-  g.fillStyle="#f2efe9";rr(g,-T*0.15,T*0.0,T*0.3,T*0.3,T*0.09);g.fill();
-  g.fillStyle=color;g.fillRect(-T*0.15,T*0.1,T*0.3,T*0.07);
-  g.fillStyle="#d9d4cc";g.fillRect(-T*0.15,T*0.24,T*0.12,T*0.08);g.fillRect(T*0.03,T*0.24,T*0.12,T*0.08);
-  // Helm mit grünem Gesicht und zwei Augen
-  g.fillStyle="#f6f4f0";g.beginPath();g.arc(0,-T*0.14,T*0.17,0,7);g.fill();
+  g.fillStyle="#f2efe9";rr(g,-T*0.15,T*0.0+bob,T*0.3,T*0.3,T*0.09);g.fill();
+  g.fillStyle=o.color;g.fillRect(-T*0.15,T*0.1+bob,T*0.3,T*0.07);
+  // Arm: schwingt beim Abbauen ein Werkzeug, sonst hängend
+  if(o.mine){
+    g.save();g.translate(T*0.16,T*0.07+bob);g.rotate(-0.6+1.25*Math.sin(o.walk*0.9));
+    g.strokeStyle="#f2efe9";g.lineWidth=T*0.06;g.beginPath();g.moveTo(0,0);g.lineTo(T*0.16,-T*0.06);g.stroke();
+    g.strokeStyle="#8a6b4d";g.lineWidth=2;g.beginPath();g.moveTo(T*0.16,-T*0.06);g.lineTo(T*0.3,-T*0.2);g.stroke();
+    g.fillStyle="#bfe0f2";g.beginPath();g.arc(T*0.3,-T*0.2,T*0.05,0,7);g.fill();
+    g.restore();
+  }else{
+    g.strokeStyle="#e5e1da";g.lineWidth=T*0.055;g.lineCap="round";
+    g.beginPath();g.moveTo(T*0.15,T*0.05+bob);g.lineTo(T*0.19,T*0.17+bob+sw*1.5);g.stroke();
+  }
+  // Helm mit grünem Gesicht und zwei Augen (zur Blickrichtung verschoben)
+  g.fillStyle="#f6f4f0";g.beginPath();g.arc(0,-T*0.14+bob,T*0.17,0,7);g.fill();
   g.strokeStyle="#c9c3ba";g.lineWidth=1.2;g.stroke();
-  g.fillStyle="#3fbf6f";g.beginPath();g.arc(0,-T*0.14,T*0.115,0,7);g.fill();
+  g.fillStyle="#3fbf6f";g.beginPath();g.arc(T*0.015,-T*0.14+bob,T*0.115,0,7);g.fill();
   g.fillStyle="#12251a";
-  g.beginPath();g.arc(-T*0.045,-T*0.16,T*0.022,0,7);g.arc(T*0.045,-T*0.16,T*0.022,0,7);g.fill();
+  g.beginPath();g.arc(-T*0.03,-T*0.16+bob,T*0.022,0,7);g.arc(T*0.06,-T*0.16+bob,T*0.022,0,7);g.fill();
   g.restore();
 }
-function drawBubble(g,cx,headTop,text,invalid,reason){
-  let txt=trunc(text||"",70);
-  let lines=wrap(txt,24).slice(0,3);
-  if(wrap(txt,24).length>3)lines[2]=lines[2].slice(0,22)+"\u2026";
-  g.save();g.font="11px system-ui,'Segoe UI',sans-serif";
-  let w=40;for(const l of lines)w=Math.max(w,g.measureText(l).width+16);
-  const h=lines.length*14+9;
-  const rl=invalid&&reason?wrap(reason,22).slice(0,2):[];
-  const rh=rl.length?rl.length*12+2:0;
-  let bx=Math.min(Math.max(cx, w/2+4),map.width-w/2-4);
-  let by=Math.max(4,headTop-h-rh-14);
-  g.fillStyle="rgba(240,236,230,0.95)";g.strokeStyle=invalid?"#e05f5f":"rgba(0,0,0,0.25)";g.lineWidth=invalid?2:1;
-  rr(g,bx-w/2,by,w,h,6);g.fill();g.stroke();
-  g.beginPath();g.moveTo(cx-5,by+h);g.lineTo(cx+5,by+h);g.lineTo(cx,by+h+7);g.closePath();
-  g.fillStyle="rgba(240,236,230,0.95)";g.fill();
-  g.fillStyle="#241b15";g.textAlign="center";
-  lines.forEach((l,i)=>g.fillText(l,bx,by+14+i*14));
-  if(rl.length){g.fillStyle="#ff7b6b";rl.forEach((l,i)=>g.fillText(l,bx,by+h+12+i*12));}
+
+// ---- Sprechblasen: fester Platz, keine Überlappung, Linie zum Helm ----
+const MAXBW=210; // max. Blasenbreite in px
+function drawBubble(g,hx,hy,name,color,text,invalid,reason,placed,solNow){
+  g.save();g.font="12px system-ui,'Segoe UI',sans-serif";
+  const lines=wrap(trunc(text||"",170),33).slice(0,3);
+  if(wrap(text||"",33).length>3)lines[2]=trunc(lines[2],31)+"\u2026";
+  let bw=64;
+  bw=Math.max(bw,g.measureText(name).width+16);
+  for(const l of lines)bw=Math.max(bw,Math.min(MAXBW,g.measureText(l).width+16));
+  bw=Math.min(bw,MAXBW);
+  const rl=(invalid&&reason)?wrap(reason,30).slice(0,2):[];
+  const hgt=20+lines.length*14+4+(rl.length?rl.length*12+3:0);
+  // Viele Kandidaten: oben in vier Höhen, jeweils auch seitlich versetzt,
+  // dazu links/rechts/unten — erster Platz ohne Überlappung und im Canvas gewinnt.
+  const hw=Math.round(bw/2);
+  const cands=[[hx,hy-hgt-16],[hx,hy-hgt-64],[hx,hy-hgt-112],[hx,hy-hgt-160],
+    [hx-hw-26,hy-hgt-10],[hx+hw+26,hy-hgt-10],[hx-hw-26,hy-hgt-58],[hx+hw+26,hy-hgt-58],
+    [hx-hw-46,hy-Math.round(hgt/2)],[hx+hw+46,hy-Math.round(hgt/2)],
+    [hx-hw-26,hy+TILE*0.7],[hx+hw+26,hy+TILE*0.7],[hx,hy+TILE*1.3],[hx,hy-hgt-210]];
+  let best=null,bestPen=Infinity,bestD=Infinity;
+  const penOf=(x,y)=>{
+    let p=0;
+    for(const q of placed){
+      const ix=Math.max(0,Math.min(x+bw,q.x+q.w)-Math.max(x,q.x));
+      const iy=Math.max(0,Math.min(y+hgt,q.y+q.h)-Math.max(y,q.y));
+      p+=ix*iy;
+    }
+    return p;
+  };
+  for(const c of cands){
+    let x=Math.min(Math.max(c[0]-hw,4),map.width-bw-4);
+    let y=Math.min(Math.max(c[1],4),map.height-hgt-4);
+    if(y>hy-hgt-2&&hy-y>0&&y<=hy){y=Math.max(4,Math.min(hy-hgt-8,map.height-hgt-4));} // nie mittig über dem Helm
+    const pen=penOf(x,y);
+    if(pen<1){best={x,y,w:bw,h:hgt};bestPen=0;break;}
+    const dist=Math.abs(x+hw-hx)+Math.abs(y+hgt-hy);
+    if(pen<bestPen||(pen===bestPen&&dist<bestD)){bestPen=pen;bestD=dist;best={x,y,w:bw,h:hgt};}
+  }
+  if(bestPen>0){
+    // Fallback: grobe Raster-Suche über die ganze Karte, kleinste Überlappung gewinnt
+    for(let y=4;y<=map.height-hgt-4;y+=24)for(let x=4;x<=map.width-bw-4;x+=24){
+      const pen=penOf(x,y);
+      if(pen<bestPen){bestPen=pen;best={x,y,w:bw,h:hgt};}
+    }
+  }
+  if(bestPen>0){console.warn("bubble overlap",solNow);}
+  placed.push(best);
+  // Verbindungslinie vom Helm zum nächstgelegenen Punkt des Blasenrands
+  const nx=Math.max(best.x,Math.min(hx,best.x+best.w)),ny=Math.max(best.y,Math.min(hy,best.y+best.h));
+  g.strokeStyle=color;g.globalAlpha=0.85;g.lineWidth=1.4;
+  g.beginPath();g.moveTo(hx,hy);g.lineTo(nx,ny);g.stroke();
+  g.globalAlpha=1;
+  // Blase: 2px Rand in Agentenfarbe, NAME fett in Agentenfarbe, Text darunter
+  g.fillStyle="rgba(242,238,232,0.96)";
+  rr(g,best.x,best.y,best.w,best.h,7);g.fill();
+  g.strokeStyle=color;g.lineWidth=2;g.stroke();
+  g.textAlign="left";
+  g.fillStyle=color;g.font="bold 12px system-ui,'Segoe UI',sans-serif";
+  g.fillText(name,best.x+8,best.y+15);
+  g.fillStyle="#241b15";g.font="12px system-ui,'Segoe UI',sans-serif";
+  lines.forEach((l,i)=>g.fillText(l,best.x+8,best.y+15+14+i*14));
+  if(rl.length){g.fillStyle="#d0301f";g.font="bold 11px system-ui,sans-serif";
+    rl.forEach((l,i)=>g.fillText(l,best.x+8,best.y+15+14+lines.length*14+4+i*12));}
   g.restore();
 }
+
+// ---- Gruppenversatz: Agenten auf einem Feld stehen NEBENEINANDER ----
+function groupOffsets(n){
+  if(n<=1)return[[0,0]];
+  if(n===2)return[[-0.28,0],[0.28,0]];
+  if(n===3)return[[0,-0.24],[-0.28,0.22],[0.28,0.22]]; // Dreieck
+  if(n===4)return[[-0.27,-0.22],[0.27,-0.22],[-0.27,0.22],[0.27,0.22]]; // Quadrat
+  return Array.from({length:n},(_,k)=>{const a=k/n*6.283;return[Math.cos(a)*0.3,Math.sin(a)*0.3];});
+}
+
+// ---- Blickrichtung und Todes-Sol vorab bestimmen ----
+const FACING=[];{let cur=D.meta.agents.map(()=>1);
+for(let s=0;s<D.frames.length;s++){
+  const from=D.frames[Math.max(s-1,0)],to=D.frames[s];
+  to.agents.forEach((a,i)=>{const dx=a[0]-from.agents[i][0];if(dx>0)cur[i]=1;else if(dx<0)cur[i]=-1;});
+  FACING.push(cur.slice());
+}}
+const deathSol=D.meta.agents.map((_,i)=>{
+  for(let s=0;s<D.frames.length;s++)if(!D.frames[s].agents[i][4])return s;
+  return Infinity;
+});
 
 // ---- Habitat-Querschnitt (rechts) ----
 function drawHab(f,now){
@@ -468,6 +714,15 @@ const cards=D.meta.agents.map(a=>{
     '<div class="act"></div><div class="rat"></div><div class="st"></div>';
   els("cards").appendChild(d);return d;
 });
+// Fokus-Modus: Klick auf Karte -> nur dieser Agent zeigt Blase, andere blass
+let focusId=null;
+cards.forEach((d,i)=>{
+  d.onclick=()=>{
+    const id=D.meta.agents[i].id;
+    focusId=(focusId===id)?null:id;
+    cards.forEach((c,j)=>{const a=D.meta.agents[j];c.style.borderColor=(focusId&&focusId===a.id)?a.color:"var(--line)";});
+  };
+});
 let lastRendered=-1;
 function updatePanels(sol){
   if(sol===lastRendered)return;lastRendered=sol;
@@ -500,11 +755,10 @@ function updatePanels(sol){
   els("evlist").innerHTML=list.map(e=>"<li><b>Sol "+e.sol+"</b>"+e.text+"</li>").join("");
 }
 
-// ---- Zustand + zeichenschleife ----
+// ---- Zustand + Zeichen-schleife ----
 let sol=0,segT=0,playing=false,speed=1,animT0=0;
-const SOL_DUR=1.2; // Sekunden pro Sol bei 1x
+const SOL_DUR=2.0; // Sekunden pro Sol bei 1x
 const lastTs={t:0};
-const easeOut=t=>1-Math.pow(1-t,3);
 function posAt(i,f){ // interpolierte Kachelkoordinaten von Agent i
   const to=D.frames[sol].agents[i];
   const from=D.frames[Math.max(sol-1,0)].agents[i];
@@ -516,45 +770,145 @@ function render(now){
   g.fillStyle="#17110d";g.fillRect(0,0,map.width,map.height);
   g.drawImage(terr,cx0*TILE,cy0*TILE,VW*TILE,VH*TILE,M,M,VW*TILE,VH*TILE);
   const f=D.frames[sol];
-  // Depots (nur im sichtbaren Ausschnitt)
+  const fpos=playing?Math.min(segT/(0.55*SOL_DUR),1):easeOut(clamp01((now-animT0)/450));
+  const elapsed=now-animT0; // ms seit Ankunft an diesem Sol (für Pop-/Wackel-Effekte)
+  // Depots — Kristallgröße wandert weich vom alten zum neuen Wert
+  const depPrev=sol>0?D.frames[sol-1].dep:null;
+  const depChanged=sol>0&&depPrev!==f.dep;
   for(const k in f.dep){const [x,y]=k.split(",").map(Number);
     if(x<cx0-1||x>cx1+1||y<cy0-1||y>cy1+1)continue;
-    drawIce(g,f.dep[k],(x-cx0+0.5)*TILE+M,(y-cy0+0.5)*TILE+M);}
-  for(const s of f.structures)drawStructure(g,s[0],(s[1]-cx0+0.5)*TILE+M,(s[2]-cy0+0.5)*TILE+M);
-  // Bewegung animiert: weich über ~60% der Sol-Dauer
-  const fpos=playing?Math.min(segT/(0.6*SOL_DUR),1):easeOut(Math.min((now-animT0)/450,1));
-  // Figuren: tote zuerst, dann lebende (Gruppenversatz auf gleicher Kachel)
-  const pts=D.meta.agents.map((a,i)=>posAt(i,fpos));
-  const groups={};pts.forEach(p=>{(groups[p.ex+","+p.ey]=groups[p.ex+","+p.ey]||[]).push(p);});
-  const off=p=>{const gr=groups[p.ex+","+p.ey];if(gr.length<2)return[0,0];
-    const k=gr.indexOf(p),ang=k/gr.length*6.283+0.8;return[Math.cos(ang)*TILE*0.2,Math.sin(ang)*TILE*0.2];};
-  const bubbles=[];let bi=0;
-  for(const pass of [false,true])for(const p of pts){
-    if(p.alive!==pass)continue;
-    const [ox,oy]=off(p),X=px(p)+ox,Y=py(p)+oy;
-    drawAstronaut(g,p,COL[p.id],X,Y);
-    if(!p.alive)continue;
-    const act=f.actions.find(x=>x.a===p.id);
-    if(!act)continue;
-    // Aktions-Symbol neben der Figur
-    g.font=(TILE*0.4)+"px system-ui,sans-serif";g.textAlign="left";
-    if(ICON[act.t])g.fillText(ICON[act.t],X+TILE*0.22,Y-TILE*0.18);
-    if(act.t==="rest"){g.font="italic "+(TILE*0.3)+"px system-ui,sans-serif";g.fillStyle="#cfe0ff";g.fillText("z z",X+TILE*0.2,Y-TILE*0.2);}
-    // Versetze Sprechblasen gestaffelt an, damit sie bei Gedränge nicht stapeln
-    bubbles.push([X,Y-TILE*0.42-Math.min(bi++,3)*42,trunc(act.rat||actLabel(act),70),act.st==="invalid",act.r]);
-  }
-  // Staubsturm: Schleier + treibende Partikel
-  if(f.storm){
-    g.fillStyle="rgba(190,115,55,0.22)";g.fillRect(0,0,map.width,map.height);
-    g.fillStyle="rgba(235,175,105,0.5)";
-    for(let i=0;i<70;i++){
-      const s=h32(i,7,3);
-      const x=(now*0.02*(0.35+s)+s*map.width*3)%map.width;
-      const y=((now*0.012*(0.4+s*0.8)+h32(i,3,1)*map.height*2)%map.height);
-      g.fillRect(x,y,3.5,2);
+    const q=depChanged?Math.round(lerp(depPrev[k]||0,f.dep[k],fpos)):f.dep[k];
+    drawIce(g,q,(x-cx0+0.5)*TILE+M,(y-cy0+0.5)*TILE+M);}
+  // Gebäude: neue "ploppen" mit Überschwingen, mit Staubwolke
+  const prevStruct=new Set(sol>0?D.frames[sol-1].structures.map(s=>s[0]+","+s[1]+","+s[2]):["base,0,0"]);
+  let salt=0;
+  for(const s of f.structures){
+    const key=s[0]+","+s[1]+","+s[2];
+    const isNew=sol>0&&!prevStruct.has(key);
+    const sc=isNew&&elapsed<500?easeOutBack(clamp01(elapsed/450)):1;
+    drawStructure(g,s[0],(s[1]-cx0+0.5)*TILE+M,(s[2]-cy0+0.5)*TILE+M,sc,now,s[1]*13+s[2]*7+salt++);
+    if(isNew&&elapsed<650){ // Staubwolke um die Baustelle
+      const cx=s[1]-cx0,cy=s[2]-cy0;
+      for(let k=0;k<8;k++){
+        const a=k/8*6.283+h32(s[1],s[2],k)*1.4, r=6+elapsed*0.06;
+        g.fillStyle="rgba(222,190,160,"+(0.30*(1-elapsed/650))+")";
+        g.beginPath();g.arc((cx+0.5)*TILE+M+Math.cos(a)*r,(cy+0.5)*TILE+M+Math.sin(a)*r,3+elapsed*0.013,0,7);g.fill();
+      }
     }
   }
-  for(const b of bubbles)drawBubble(g,b[0],b[1],b[2],b[3],b[4]); // Sprechblasen ganz oben
+  // Figuren: tote zuerst, dann lebende; Gruppen bekommen feste Neben-/Dreiecks-/Quadratplätze
+  const pts=D.meta.agents.map((a,i)=>posAt(i,fpos));
+  const groups={};pts.forEach((p,i)=>{(groups[p.ex+","+p.ey]=groups[p.ex+","+p.ey]||[]).push(i);});
+  const bubbles=[];
+  const drawOrder=[];
+  for(const pass of [false,true])for(let i=0;i<NAG;i++){
+    if(pts[i].alive!==pass)continue;
+    drawOrder.push(i);
+  }
+  for(const i of drawOrder){
+    const p=pts[i],a=D.meta.agents[i];
+    const grp=groups[p.ex+","+p.ey];
+    const offs=groupOffsets(grp.length), oi=grp.indexOf(i);
+    const ox=offs[oi][0]*TILE, oy=offs[oi][1]*TILE;
+    const X=px(p)+ox, Y=py(p)+oy;
+    const act=f.actions.find(x=>x.a===a.id);
+    const moving=fpos<0.999&&(D.frames[Math.max(sol-1,0)].agents[i][0]!==p.ex||D.frames[Math.max(sol-1,0)].agents[i][1]!==p.ey);
+    // Animationsoptionen dieser Figur in diesem Sol
+    let alpha=1,tip,shakeX=0;
+    if(focusId&&a.id!==focusId)alpha=0.35;
+    if(!p.alive){
+      tip=(sol===deathSol[i])?easeInOut(clamp01(elapsed/800)):undefined;
+      if(tip===undefined)alpha*=1; // fertig liegend
+    }else if(act&&act.st==="invalid"&&elapsed<520){
+      shakeX=Math.sin(now*0.06)*4*(1-elapsed/520); // kurze Schüttelbewegung
+    }
+    const bob=p.alive?(moving?-Math.abs(Math.sin(now*0.013+i))*2.2:Math.sin(now*0.0021+i*1.7)*1.3):0;
+    // walk: Schritt-Takt während Bewegung; sonst Zahl für Abbau-Schwung, sonst null
+    const walk=(moving&&p.alive)?now*0.014+i:(act&&act.t==="mine"?now*0.012:null);
+    drawAstronaut(g,p.alive,{cx:X,cy:Y,alpha,tip,shakeX,face:FACING[sol][i],
+      walk,bob,color:a.color,mine:p.alive&&act&&act.t==="mine"});
+    if(!p.alive)continue;
+    if(act&&act.st==="invalid"){ // rotes "!" über dem Helm
+      g.save();g.fillStyle="rgba(224,60,40,"+(0.75+0.25*Math.sin(now*0.01))+")";
+      g.font="bold "+(TILE*0.44)+"px system-ui,sans-serif";g.textAlign="center";
+      g.fillText("!",X,Y-TILE*0.52);g.restore();
+    }
+    if(act&&act.t==="mine"){ // hellblaue Eis-Splitter, kontinuierlich
+      const ox2=(p.ex-cx0+0.5)*TILE+M, oy2=(p.ey-cy0+0.5)*TILE+M;
+      for(let k=0;k<6;k++){
+        const ph=((now*0.0016)+h32(i,k,41))%1;
+        const vx=Math.cos(h32(i,k,42)*6.283)*TILE*0.55, vy=-TILE*(0.4+0.4*h32(i,k,43));
+        g.fillStyle="rgba(190,230,255,"+(0.9*(1-ph))+")";
+        g.fillRect(ox2+vx*ph,oy2+vy*ph+TILE*1.1*ph*ph,2.4,2.4);
+      }
+    }
+    if(act&&act.t==="rest"){ // "z" steigen langsam auf und verblassen
+      for(let k=0;k<3;k++){
+        const ph=((now*0.00030)+h32(i,k,44))%1;
+        g.save();g.globalAlpha=(1-ph)*0.9*alpha;g.fillStyle="#cfe0ff";
+        g.font="italic "+(10+7*ph)+"px system-ui,sans-serif";g.textAlign="center";
+        g.fillText("z",X+TILE*0.3+ph*6,Y-TILE*0.45-ph*TILE*0.7);g.restore();
+      }
+    }
+    if(act&&act.t==="wait"){ // Sanduhr dreht sich langsam
+      g.save();g.translate(X+TILE*0.36,Y-TILE*0.42);g.rotate(now*0.0011);
+      g.strokeStyle="#e8d9a8";g.lineWidth=2;
+      g.beginPath();g.moveTo(-6,-8);g.lineTo(6,-8);g.moveTo(-6,8);g.lineTo(6,8);
+      g.moveTo(-5,-7);g.lineTo(0,0);g.lineTo(-5,7);g.moveTo(5,-7);g.lineTo(0,0);g.lineTo(5,7);g.stroke();
+      g.fillStyle="rgba(232,217,168,0.8)";g.beginPath();g.moveTo(-3.4,-6);g.lineTo(3.4,-6);g.lineTo(0,-1);g.closePath();g.fill();
+      g.restore();
+    }
+    if(!focusId||a.id===focusId){
+      bubbles.push({i,X,Y,hx:X,hy:Y-TILE*0.32,name:a.name,color:a.color,
+        text:act?(act.rat||actLabel(act)):"",invalid:act.st==="invalid",reason:act.r});
+    }
+  }
+  // Leichter Dauerstaub + Sturm
+  g.save();
+  for(let i=0;i<24;i++){ // immer present: hauchfeiner treibender Staub
+    const s=h32(i,11,5);
+    const x=(now*0.006*(0.3+s)+s*map.width*3)%map.width;
+    const y=(now*0.002*(0.4+s*0.8)+h32(i,3,6)*map.height*2)%map.height;
+    g.fillStyle="rgba(235,190,150,0.10)";g.fillRect(x,y,2.4,1.2);
+  }
+  if(f.storm){ // deutlich stärker: dichter Schleier, Abdunklung, wirbelnde Bahnen
+    g.fillStyle="rgba(190,112,50,0.45)";g.fillRect(0,0,map.width,map.height);
+    g.fillStyle="rgba(38,14,4,0.30)";g.fillRect(0,0,map.width,map.height);
+    // wandernde Staubwolken in zwei Tiefenebenen
+    for(let i=0;i<6;i++){
+      const s=h32(i,13,8);
+      const x=(now*0.02*(0.5+s)+s*map.width*2)%(map.width+240)-120;
+      const y=(h32(i,14,8)*map.height*1.4+Math.sin(now*0.0008+i)*40)%map.height;
+      const R=TILE*(1.6+2.4*s);
+      const gr=g.createRadialGradient(x,y,2,x,y,R);
+      gr.addColorStop(0,"rgba(216,150,86,0.28)");gr.addColorStop(1,"rgba(216,150,86,0)");
+      g.fillStyle=gr;g.beginPath();g.arc(x,y,R,0,7);g.fill();
+    }
+    g.strokeStyle="rgba(245,190,120,0.6)";g.lineWidth=2;g.lineCap="round";
+    for(let i=0;i<170;i++){
+      const s=h32(i,7,3);
+      const x=(now*0.028*(0.4+s)+s*map.width*3)%map.width;
+      const y=(now*0.014*(0.4+s*0.8)+h32(i,3,1)*map.height*2)%map.height;
+      const wv=Math.sin(now*0.006+i*1.7)*5; // Wirbel-Schwingung
+      g.beginPath();g.moveTo(x,y);g.lineTo(x-12-s*14,y+wv*0.5);g.stroke();
+    }
+  }
+  g.restore();
+  // Leichte Vignette am Kartenrand
+  {
+    if(!render._vig){
+      const gr=g.createRadialGradient(map.width/2,map.height/2,map.width*0.55,map.width/2,map.height/2,map.width*0.78);
+      gr.addColorStop(0,"rgba(0,0,0,0)");gr.addColorStop(1,"rgba(0,0,0,0.30)");
+      render._vig=gr;
+    }
+    g.fillStyle=render._vig;g.fillRect(0,0,map.width,map.height);
+  }
+  // Sprechblasen ganz oben, überlappungsfrei platziert
+  const placed=[];
+  for(const b of bubbles){
+    if(!b.text)continue;
+    drawBubble(g,b.hx,b.hy,b.name,b.color,b.text,b.invalid,b.reason,placed,f.sol);
+  }
   drawHab(f,now);
   updatePanels(sol);
 }
@@ -571,11 +925,14 @@ function loop(ts){
   requestAnimationFrame(loop);
 }
 // ---- Steuerung ----
-function setPlaying(p){playing=p;segT=0;els("btnplay").innerHTML=p?"\u23F8 Pause":"\u9654 Play";}
+function setPlaying(p){playing=p;segT=0;els("btnplay").innerHTML=p?"\u23F8 Pause":"\u25B6 Play";}
 function goSol(j,animate){
   j=Math.max(0,Math.min(LAST,j));
   if(j===sol)return;
-  sol=j;animT0=animate?performance.now():-1e9;segT=0;
+  const back=j<sol;
+  sol=j;
+  // Rückwärts immer ohne Lauf-Animation direkt zeigen
+  animT0=(animate&&!back)?performance.now():-1e9;segT=0;
 }
 els("btnplay").onclick=()=>{if(!playing&&sol>=LAST)sol=0;setPlaying(!playing);};
 els("btnback").onclick=()=>{setPlaying(false);goSol(sol-1,true);};
@@ -602,6 +959,8 @@ requestAnimationFrame(loop);
 
 
 def main():
+    _selftest()  # kleine Eigenprüfung bei jedem Start
+
     ap = argparse.ArgumentParser(description="HTML-Replay aus Mars-Colony-Trace erzeugen")
     ap.add_argument("--trace", required=True, help="Pfad zur .trace.jsonl-Datei")
     ap.add_argument("--out", help="Ziel-HTML (Standard: Trace-Pfad mit .html)")
