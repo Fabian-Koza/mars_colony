@@ -1,0 +1,157 @@
+"""Startet eine Mars-Colony-Episode mit LLM-Agenten -- mit oder ohne Crew-Rollen.
+
+Beispiele (im Ordner ~/razia/mars_colony, nach `source ~/razia/start.sh`):
+    python -m crew.run_crew --sols 3 --parallel                      # kurzer Test mit Rollen
+    python -m crew.run_crew --condition plain --sols 3 --parallel    # 4 identische Agenten
+
+Fabians Engine (marscolony/) bleibt unverändert. Wir verwenden nur seine
+Bausteine: run_episode (Simulation), OpenAICompatClient (LLM-Anfragen).
+"""
+
+import argparse
+import hashlib
+import json
+import os
+import sys
+import urllib.error
+import urllib.request
+
+from marscolony.harness import LLMPolicy, OpenAICompatClient, prompt_info
+from marscolony.runner import run_episode
+
+from crew.role_policy import ROLES_PATH, RolePolicy, load_roles
+
+BASE_URL = "https://api.ai.ustp.host/v1"
+DEFAULT_MODEL = "vllm/Qwen3.8-27B-FP8"
+
+
+class NoThinkClient(OpenAICompatClient):
+    """Wie Fabians Client, schickt aber zusätzlich 'Denkmodus aus' mit.
+
+    Ohne das denkt Qwen3 vor jeder Antwort lange nach (langsam, und der
+    Denk-Text kann das JSON stören). Gleiche Einstellung wie in hello_hermes.py.
+    """
+
+    def complete(self, system: str, messages: list) -> str:
+        payload = {
+            "model": self.model,
+            "temperature": self.temperature,
+            "messages": [{"role": "system", "content": system}] + messages,
+            # <- der einzige Unterschied zu Fabians Version:
+            "chat_template_kwargs": {"enable_thinking": False},
+        }
+        req = urllib.request.Request(
+            self.url,
+            data=json.dumps(payload).encode(),
+            headers={"Content-Type": "application/json",
+                     "Authorization": f"Bearer {self.api_key}"},
+        )
+        for _ in range(2):                      # 1 Wiederholung bei Netzwerkfehler
+            try:
+                with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                    body = json.loads(r.read().decode())
+                return body["choices"][0]["message"]["content"] or ""
+            except (urllib.error.URLError, KeyError, TimeoutError,
+                    json.JSONDecodeError):
+                continue
+        return ""                               # leer -> Engine zählt es als INVALID_JSON
+
+
+def file_sha256(path: str) -> str:
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def print_crew_log(trace_path: str, roles: dict) -> None:
+    """Gibt pro Sol aus: wer hat was gemacht, und warum (rationale)."""
+    with open(trace_path, encoding="utf-8") as f:
+        ticks = [json.loads(line) for line in f]
+    for t in ticks:
+        if t.get("kind") != "tick":
+            continue
+        print(f"\n--- Sol {t['tick']} ---")
+        for a in t["actions"]:
+            name = roles.get(a["agent"], {}).get("name", a["agent"])
+            action = dict(a["action"])
+            why = action.pop("rationale", "")
+            status = "ok" if a["status"] == "ok" else f"ABGELEHNT: {a['reason']}"
+            print(f"  {name:<7} {json.dumps(action):<45} {status}")
+            if why:
+                print(f"          \"{why}\"")
+        for d in t.get("deaths") or []:
+            print(f"  !!! TOD: {d}")
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description="Mars Colony mit Crew-Rollen")
+    p.add_argument("--condition", choices=["roles", "plain"], default="roles",
+                   help="roles = Crew mit Rollen, plain = 4 identische Agenten")
+    p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--agents", type=int, default=4)
+    p.add_argument("--sols", type=int, default=3)
+    p.add_argument("--scenario", default="baseline4")
+    p.add_argument("--model", default=os.environ.get("MARS_MODEL", DEFAULT_MODEL))
+    p.add_argument("--base-url", default=BASE_URL)
+    p.add_argument("--out", default=None,
+                   help="Trace-Datei (Standard: runs/<condition>_s<seed>.trace.jsonl)")
+    p.add_argument("--parallel", action="store_true",
+                   help="die 4 LLM-Anfragen pro Sol gleichzeitig schicken (schneller)")
+    args = p.parse_args(argv)
+
+    # 1) API-Key aus der Umgebung (nie in den Code schreiben!)
+    api_key = os.environ.get("VLLM_API_KEY")
+    if not api_key:
+        sys.exit("Fehler: VLLM_API_KEY fehlt. Zuerst: source ~/razia/start.sh")
+
+    out = args.out or f"runs/{args.condition}_s{args.seed}.trace.jsonl"
+    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+
+    # 2) Ein gemeinsamer LLM-Client für alle Agenten
+    client = NoThinkClient(args.base_url, api_key, args.model)
+
+    # 3) Für jeden Agenten ein Policy-Objekt. Die Engine ruft factory() in der
+    #    Reihenfolge a1, a2, a3, a4 auf (wie in Fabians __main__.py).
+    roles = load_roles() if args.condition == "roles" else {}
+    counter = {"n": 0}
+
+    def factory():
+        counter["n"] += 1
+        agent_id = f"a{counter['n']}"
+        if args.condition == "roles":
+            return RolePolicy(client, agent_id, roles=roles)
+        return LLMPolicy(client, agent_id)      # Vergleichsgruppe: ohne Rolle
+
+    print(f"Starte: {args.condition}, Modell {args.model}, Seed {args.seed}, "
+          f"{args.sols} Sols, {args.agents} Agenten ...")
+
+    # 4) Simulation laufen lassen (Fabians Engine)
+    result = run_episode(
+        args.seed, args.agents, args.sols, out,
+        scenario=args.scenario,
+        policy_factory=factory,
+        llm_log_path=out + ".llm.jsonl",
+        prompt_info=prompt_info(model_id=args.model),
+        parallel=args.parallel,
+    )
+
+    # 5) Experiment-Infos speichern (Fabians Trace-Kopf kennt keine Rollen)
+    meta = {
+        "condition": args.condition,
+        "seed": args.seed, "sols": args.sols, "agents": args.agents,
+        "scenario": args.scenario, "model": args.model,
+        "roles_sha256": file_sha256(ROLES_PATH) if args.condition == "roles" else None,
+        "roles": roles,
+        "trace": out,
+    }
+    with open(out + ".crew.json", "w", encoding="utf-8") as f:
+        json.dump(meta, f, indent=2, ensure_ascii=False)
+
+    # 6) Ausgabe: Crew-Protokoll + Ergebnis
+    print_crew_log(out, roles)
+    print("\n=== Ergebnis ===")
+    print(json.dumps(result, indent=2, sort_keys=True))
+    print(f"\nDateien: {out}  |  {out}.llm.jsonl  |  {out}.crew.json")
+
+
+if __name__ == "__main__":
+    main()
