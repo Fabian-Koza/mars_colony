@@ -16,7 +16,7 @@ import sys
 import urllib.error
 import urllib.request
 
-from marscolony.harness import LLMPolicy, OpenAICompatClient, prompt_info
+from marscolony.harness import OpenAICompatClient, prompt_info
 from marscolony.runner import run_episode
 
 from crew.role_policy import ROLES_PATH, RolePolicy, load_roles
@@ -85,7 +85,7 @@ def print_crew_log(trace_path: str, roles: dict) -> None:
 def main(argv=None):
     p = argparse.ArgumentParser(description="Mars Colony mit Crew-Rollen")
     p.add_argument("--condition", choices=["roles", "plain"], default="roles",
-                   help="roles = Crew mit Rollen, plain = 4 identische Agenten")
+                   help="roles = Crew mit Rollen, plain = ohne Rollen (beide mit Begründung)")
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--agents", type=int, default=4)
     p.add_argument("--sols", type=int, default=3)
@@ -117,9 +117,9 @@ def main(argv=None):
     def factory():
         counter["n"] += 1
         agent_id = f"a{counter['n']}"
-        if args.condition == "roles":
-            return RolePolicy(client, agent_id, roles=roles)
-        return LLMPolicy(client, agent_id)      # Vergleichsgruppe: ohne Rolle
+        # Beide Gruppen nutzen RolePolicy -> beide schreiben eine Begründung.
+        # "plain" bekommt roles = {} -> keine Rolle. Einziger Unterschied: die Rolle.
+        return RolePolicy(client, agent_id, roles=roles)
 
     print(f"Starte: {args.condition}, Modell {args.model}, Seed {args.seed}, "
           f"{args.sols} Sols, {args.agents} Agenten ...")
@@ -141,6 +141,7 @@ def main(argv=None):
         "scenario": args.scenario, "model": args.model,
         "roles_sha256": file_sha256(ROLES_PATH) if args.condition == "roles" else None,
         "roles": roles,
+        "rationale_requested": True,            # beide Gruppen (fairer Vergleich)
         "trace": out,
     }
     with open(out + ".crew.json", "w", encoding="utf-8") as f:
