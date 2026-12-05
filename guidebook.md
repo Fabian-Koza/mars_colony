@@ -1,6 +1,6 @@
 # Mars Colony — Guidebook
 
-> **Engine version this describes:** `0.3.0-engine` (branch `engine`).
+> **Engine version this describes:** `0.4.0-engine` (branch `Nafi`; 0.3.x work lived on `engine`).
 > Maintenance rule: this file is updated in the same commit that bumps
 > `marscolony.__version__`. If guidebook and code disagree, the version
 > stamp above is stale — trust the code and fix this file.
@@ -70,6 +70,7 @@ Position, `energy` 0–100, `health` 0–100.
 | build type | 8 | on your own tile, passable, unoccupied; costs water |
 | rest | 0 | +10 energy |
 | wait | 0 | no-op |
+| repair | 6 | on the tile of a degrading structure; +35 integrity (cap 100); rejected `no_degradation` / `no_structure_here` / `structure_healthy` |
 
 Invalid actions cost nothing and are **logged as behavioral data**
 (`insufficient_energy`, `no_deposit`, `deposit_depleted`, `malformed_move`,
@@ -166,6 +167,14 @@ capping from dying.
 
 ## Version history of this guidebook
 
+- **0.4.0-engine** (2026-12-05, branch `Nafi`) — ADR-0010 maintenance loop:
+  structures carry `integrity` 0–100 **only in scenarios declaring a
+  `degradation` block**; output tiers full 66+ / half 33–65 / dead 0–32;
+  wear per sol (idle corrosion included, +extra in storms); `breakdown`
+  event at zero; new `repair` action (6 energy, +35, on-tile). Observations
+  expose `integrity` per structure. Scenarios without degradation are
+  **byte-identical to 0.3.0** (pinned by test: bot v2 seed 42 final hash).
+  Worldbook 1.1.
 - **0.3.0-engine** (2026-11-25, branch `engine`) — first guidebook.
   Describes: deposits layer & finite mining (ADR-0004), three outcomes
   (ADR-0006), declarative scenarios (ADR-0007), trace attribution

@@ -78,7 +78,7 @@ def prompt_info(path: "str | None" = None,
 # learns from feedback next sol. Retrying them would hand agents free extra
 # attempts per sol and erase decision-quality signal from the trace.
 
-ACTION_TYPES = ("move", "mine", "build", "rest", "wait")
+ACTION_TYPES = ("move", "mine", "build", "rest", "wait", "repair")
 STRUCTURE_TYPES = ("panel", "extractor", "greenhouse")
 
 

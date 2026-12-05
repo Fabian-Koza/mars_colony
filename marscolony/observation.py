@@ -42,8 +42,12 @@ def observation(state: dict, agent_id: str) -> dict:
     ]
     # Structures are colony-shared knowledge (comms assumption for M2;
     # revisit observability of structures in M4 scenario design).
-    structures = [{"type": s["type"], "x": s["x"], "y": s["y"]}
-                  for s in state["structures"]]
+    structures = []
+    for s in state["structures"]:
+        d = {"type": s["type"], "x": s["x"], "y": s["y"]}
+        if "integrity" in s:                  # ADR-0010 worlds only
+            d["integrity"] = s["integrity"]
+        structures.append(d)
 
     sc = state.get("scenario") or DEFAULT
     return {

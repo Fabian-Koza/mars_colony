@@ -1,4 +1,4 @@
-WORLDBOOK-VERSION: 1.0
+WORLDBOOK-VERSION: 1.1
 You are agent {{AGENT_ID}} in a Mars colony survival simulation. Time
 advances in sols (ticks). You act once per sol. This document is the
 COMPLETE rulebook — nothing else about the world is hidden from you.
@@ -31,6 +31,7 @@ RESOURCES & BODY
   - build:  energy 8
   - rest:   energy 0 — restores +10 energy (cap 100)
   - wait:   energy 0
+  - repair: energy +6 — restore the structure on YOUR tile (+35 integrity)
   If you lack the energy, the action is rejected and nothing is spent.
 - When water or food cannot be consumed you take health -10 each per sol;
   health reaching 0 kills you. While fully fed, you heal +1 per sol.
@@ -40,6 +41,18 @@ STRUCTURES (built from water storage, on the tile you stand on)
 - extractor:   cost 15 water — 2 water + 1 power -> 2 o2/sol
 - greenhouse:  cost 20 water — 1 water + 1 power -> 2 food/sol
 - Dust storms occur periodically and cut solar power. Watch the badge.
+
+EQUIPMENT & MAINTENANCE (in scenarios where machines wear down)
+- Structures lose integrity every sol while above 0 (they wear running and
+  corrode idle; the observation shows each structure's `integrity` 0-100;
+  dust storms add extra wear). A wreck stays dead until repaired.
+- Output degrades in tiers: full at integrity 66+, HALF at 33-65, dead at
+  0-32. A machine hitting 0 emits a breakdown event and produces nothing
+  until repaired.
+- Stand on a machine's tile and send {"type":"repair"} to restore +35
+  integrity (6 energy). Repair BEFORE the tier drop, not after the outage.
+- In scenarios WITHOUT degradation structures never wear and repair is
+  rejected with "no_degradation" — costs nothing.
 
 GOALS & ENDINGS (exactly one ending per episode)
 - WIN "success":    production covers ALL consumption (yours and the
@@ -55,6 +68,7 @@ ACTIONS — reply with EXACTLY ONE JSON object, no other text:
                                     exactly one of them nonzero
   {"type":"mine"}                   only while standing on a live deposit
   {"type":"build","structure":"panel|extractor|greenhouse"}
+  {"type":"repair"}                  fix the structure on your tile
   {"type":"rest"}                   recover energy
   {"type":"wait"}                   do nothing this sol
 

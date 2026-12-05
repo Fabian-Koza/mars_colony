@@ -7,6 +7,48 @@ Format: `## YYYY-MM-DD — <agent> — <one-line summary>`
 
 ---
 
+## 2026-12-05b — Hermes — ADR-0010 maintenance loop (engine 0.4.0, worldbook 1.1) — phase 2b increment 1
+
+**Done**
+- Engine: scenario-gated `degradation` block -> structures carry `integrity`
+  0-100; output tiers full 66+/half 33-65/dead 0-32 (half inputs at half
+  tier); wear/sol incl. idle corrosion + `storm_extra`; `breakdown` event at
+  0; new `repair` action (6 energy, +35, on-tile, 4 logged rejection
+  reasons). Observations expose integrity. `scenario.validate()` checks the
+  degradation block. New scenario `maint4` (baseline4 + wear).
+- **Compatibility pinned by test**: degradation-off world is byte-identical
+  to 0.3.0 (bot v2 seed 42 final hash d5e6b6ab… reproduced from real CLI
+  run too). 92/92 tests green (16 new in tests/test_maintenance.py).
+- A design hole the tests caught: wear-while-running-only made breakdown
+  events unreachable (tier-0 machines could never reach 0) -> wear now
+  applies whenever integrity > 0.
+- Worldbook 1.1 (repair + EQUIPMENT section; guard test passes), guidebook
+  stamp -> 0.4.0-engine + changelog, ADR docs/decisions/0010.
+- Narrator knows repairs/breakdowns (`repairs`, `breakdowns` columns in
+  `compare`); repair-produced "structure" no longer miscounted as a build.
+- Headline behavior result (seed 42, bot v2, 4 agents, 120 sols):
+  baseline4 -> sol_cap, 0 deaths, 25-streak; maint4 -> **colony_dead sol 55,
+  4 deaths, 4 breakdowns, 0 repairs**. Scripted crew mines perfectly and
+  never maintains: machines fail in cascade (s4@37 -> s7@47 -> s3@48 ->
+  s10@54, deaths follow). The maintenance gap is measured LLM headroom.
+- 3D: delivered run_fluid.mp4 (interpolated agents, ground rings, 8 f/sol,
+  48 s) — verified 42% pixel motion + HUD advance.
+
+**Notes**
+- Bot v2 stays frozen (baseline); a repairing bot would be v3, not a silent
+  v2 edit — LLM crews are scored against the non-repairing baseline.
+- Corrected my own false "10 pre-existing test failures" note in the entry
+  below — see CORRECTION there.
+
+**Next (phase 2b continuing)**
+- Bot v3 (repair-aware scripted baseline) to sanity-prove maint4 winnable;
+  maint4 sweep across seeds; then transport/store verb (spec §6 carry),
+  eat/sleep in living quarters, spares as materials.
+- SQLite event log + plotly observer dashboard (2a leftovers); LangChain /
+  LM Studio driver (2c).
+
+---
+
 ## 2026-12-05 — Hermes — marscolony3d: Ursina 3D renderer for engine traces (branch `Nafi`, phase 1 of the 3D spec)
 
 **Done**
@@ -38,9 +80,13 @@ Format: `## YYYY-MM-DD — <agent> — <one-line summary>`
   delays are useless at 2 fps software GL).
 
 **Notes**
-- Engine test suite: 10 failures in tests/test_scenarios.py are PRE-EXISTING
-  on `engine` under python3.12 (verified by branch-switch) — interpreter-
-  dependent, not caused by this work. Earlier 74/74 was a different python.
+- CORRECTION (same day): an earlier note here claimed 10 tests/test_scenarios
+  failures were "pre-existing / interpreter-dependent". WRONG — clean-tree
+  runs pass 76/76 on this venv python; the failing set (all scenario-
+  consuming classes) matches the shared-DEFAULT contamination bug class
+  that was fixed via deepcopy in `_deep_merge`. My branch-switch "check"
+  only compared tail lines from the same environment — proves nothing.
+  Lesson: to attribute a failure, vary ONE factor and show the diff.
 - Flat-shaded look: lit shaders (colored_lights) black out terrain on llvmpipe
   without UVs and generally misbehave headless; phase 1 ships unlit.
 

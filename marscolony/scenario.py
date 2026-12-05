@@ -95,6 +95,13 @@ def validate(scenario: dict) -> dict:
             raise ValueError(f"deposit {dtype} yields unknown resource")
         if spec.get("amount_min", 0) > spec.get("amount_max", 0):
             raise ValueError(f"deposit {dtype} amount range inverted")
+    deg = scenario.get("degradation")
+    if deg is not None:
+        if not isinstance(deg, dict):
+            raise ValueError("degradation must be an object")
+        for k, v in deg.items():
+            if not isinstance(v, int) or v < 0:
+                raise ValueError(f"degradation {k} must be int >= 0")
     if scenario["win"].get("sustained_sols", 1) < 1:
         raise ValueError("win.sustained_sols must be >= 1")
     if scenario.get("sol_cap", 1) < 1:

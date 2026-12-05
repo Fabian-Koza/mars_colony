@@ -17,6 +17,15 @@ PASSABLE = ".b"           # terrain is passability only (crater 'c' blocks)
 MAX_DEPOSIT_TYPES = 2     # ADR-0004: max 2 deposit types per tile
 
 
+def _mk_struct(sid: str, stype: str, x: int, y: int, sc: dict) -> dict:
+    """A structure dict. ADR-0010: `integrity` exists ONLY when the
+    scenario enables degradation — old scenarios stay byte-identical."""
+    st = {"id": sid, "type": stype, "x": x, "y": y}
+    if sc.get("degradation"):
+        st["integrity"] = 100
+    return st
+
+
 def make_state(seed: int, agent_ids: list, scenario: "dict | None" = None) -> dict:
     """Build the tick-0 state. Fully determined by (seed, agent_ids, scenario)."""
     sc = scenario or DEFAULT
@@ -73,7 +82,7 @@ def make_state(seed: int, agent_ids: list, scenario: "dict | None" = None) -> di
         "storage": dict(sc["storage"]),
         "caps": dict(sc["caps"]),
         "structures": [
-            {"id": "s1", "type": "base", "x": bx, "y": by},
+            _mk_struct("s1", "base", bx, by, sc),
         ],
         "agents": [
             {"id": a, "x": bx, "y": by, "energy": 100,

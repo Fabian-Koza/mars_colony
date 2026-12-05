@@ -43,6 +43,10 @@ def _fmt_action(agent: str, a: dict) -> str:
     if t == "build":
         p = a.get("produced") or {}
         return f"{agent} BUILT {p.get('structure','?')} #{p.get('built','')}{tag}"
+    if t == "repair":
+        p = a.get("produced") or {}
+        return (f"{agent} repaired {p.get('structure','?')}"
+                f" -> {p.get('integrity','?')}%{tag}")
     if t == "rest":
         return f"{agent} rest{tag}"
     return f"{agent} {t}{tag}"
@@ -63,7 +67,8 @@ def narrate(trace: dict) -> tuple[str, dict]:
         "fail_counts": {},            # agent -> {reason: n}
         "resources_mined": {},        # agent -> {"water": n, ...}
         "structures_built": {},       # structure type -> n
-        "deaths_sol": [], "storms": [], "streak_max": 0,
+        "deaths_sol": [], "storms": [], "breakdowns": [], "repairs": 0,
+        "streak_max": 0,
         "streak_start_sol": None, "final_resources": {},
         "first_build_sol": None, "invalid_pct": 0.0,
     }
@@ -91,6 +96,9 @@ def narrate(trace: dict) -> tuple[str, dict]:
         for ev in evs:
             if ev.get("type") == "storm_start":
                 stats["storms"].append({"sol": sol, "dur": ev.get("duration")})
+            elif ev.get("type") == "breakdown":
+                stats["breakdowns"].append({"sol": sol,
+                                            "structure": ev.get("structure")})
         dts = rec.get("deaths") or []
 
         notable: list[str] = []
@@ -113,11 +121,14 @@ def narrate(trace: dict) -> tuple[str, dict]:
                 for k, v in p.items():
                     if isinstance(v, int) and k != "deposit_left":
                         rm[k] = rm.get(k, 0) + v
-                if "structure" in p:
+                if t == "build" and "built" in p:
                     sb = stats["structures_built"]
                     sb[p["structure"]] = sb.get(p["structure"], 0) + 1
                     if stats["first_build_sol"] is None:
                         stats["first_build_sol"] = sol
+                    notable.append(_fmt_action(ag, a))
+                elif t == "repair":
+                    stats["repairs"] = stats.get("repairs", 0) + 1
                     notable.append(_fmt_action(ag, a))
                 elif t == "mine" and sol % 5 == 1:   # sample mining, not every tile
                     notable.append(_fmt_action(ag, a))
@@ -133,6 +144,8 @@ def narrate(trace: dict) -> tuple[str, dict]:
                 notable.append(f"**DUST STORM** ({ev.get('duration')} sols)")
             elif tp == "storm_end":
                 notable.append("storm ends")
+            elif tp == "breakdown":
+                notable.append(f"**BREAKDOWN** — {ev.get('structure')} at 0%")
         for d in dts:
             ag = d.get("agent") if isinstance(d, dict) else d
             notable.append(f"**{ag} DIED** ({d.get('cause','?') if isinstance(d,dict) else '?'})")
@@ -223,6 +236,8 @@ def compare(stats_paths: list[str]) -> str:
             "streak_max": s.get("streak_max"),
             "deaths": len(s.get("deaths_sol", [])),
             "builds": sum(s.get("structures_built", {}).values()),
+            "repairs": s.get("repairs", 0),
+            "breakdowns": len(s.get("breakdowns", [])),
             "water": sum(r.get("water", 0) for r in s.get("resources_mined", {}).values()),
             "invalid%": s.get("invalid_pct"),
             "mines/agent": "/".join(str(tot(s, a, "mine")) for a in agents),

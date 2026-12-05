@@ -22,10 +22,12 @@ from .world import (
     agent_by_id, deposits_at, passable_at, structure_at,
 )
 
-ACTION_COST = {"move": 2, "mine": 5, "build": 8, "rest": 0, "wait": 0}
+ACTION_COST = {"move": 2, "mine": 5, "build": 8, "rest": 0, "wait": 0,
+               "repair": 6}
 BUILD_COST = {"panel": 10, "extractor": 15, "greenhouse": 20}
 MINE_YIELD = 8
 REST_ENERGY = 10
+REPAIR_YIELD = 35           # integrity restored per repair action
 MAX_ENERGY = 100
 MAX_HEALTH = 100
 CONSUME = {"o2": 1, "water": 1, "food": 1}
@@ -62,30 +64,52 @@ def step(state: dict, actions: list) -> tuple:
         if r["status"] == "ok" and r.get("produced") and r["action"].get("type") == "mine":
             bal["mined_water"] += r["produced"].get("water", 0)
 
-    # 2. production systems (structure id order)
+    # 2. production systems (structure id order). ADR-0010: when the
+    #    scenario enables `degradation`, structures carry `integrity`
+    #    (0-100); output runs in tiers (>=66 full, 33-65 half, <33 off)
+    #    and wear is applied AFTER this sol's output is counted.
     storm = s["weather"]["storm_ticks_left"] > 0
+    deg = s.get("scenario", {}).get("degradation")
     for st in sorted(s["structures"], key=lambda x: x["id"]):
         out = s["storage"]
+        integ = st.get("integrity")
+        tier = 2 if integ is None else (2 if integ >= 66 else
+                                        1 if integ >= 33 else 0)
         if st["type"] == "panel":
-            gain = 1 if storm else 2
-            bal["power_prod"] += gain
-            out["power"] = min(out["power"] + gain, s["caps"]["power"])
-        elif st["type"] == "extractor":
-            if out["water"] >= 2 and out["power"] >= 1:
-                out["water"] -= 2
+            gain = 0 if tier == 0 else (
+                (1 if storm else 2) if tier == 2 else (0 if storm else 1))
+            if gain:
+                bal["power_prod"] += gain
+                out["power"] = min(out["power"] + gain, s["caps"]["power"])
+        elif st["type"] == "extractor" and tier:
+            w = 2 if tier == 2 else 1
+            o2 = 2 if tier == 2 else 1
+            if out["water"] >= w and out["power"] >= 1:
+                out["water"] -= w
                 out["power"] -= 1
-                bal["water_in"] += 2
+                bal["water_in"] += w
                 bal["power_in"] += 1
-                bal["o2_prod"] += 2
-                out["o2"] = min(out["o2"] + 2, s["caps"]["o2"])
-        elif st["type"] == "greenhouse":
+                bal["o2_prod"] += o2
+                out["o2"] = min(out["o2"] + o2, s["caps"]["o2"])
+        elif st["type"] == "greenhouse" and tier:
+            food = 2 if tier == 2 else 1
             if out["water"] >= 1 and out["power"] >= 1:
                 out["water"] -= 1
                 out["power"] -= 1
                 bal["water_in"] += 1
                 bal["power_in"] += 1
-                bal["food_prod"] += 2
-                out["food"] = min(out["food"] + 2, s["caps"]["food"])
+                bal["food_prod"] += food
+                out["food"] = min(out["food"] + food, s["caps"]["food"])
+        # wear: machines degrade by running AND corrode while broken-idle
+        # (ADR-0010) — but only above 0; a wreck stays a wreck until repaired
+        if integ is not None and integ > 0:
+            wear = (deg.get(st["type"], 0) if isinstance(deg, dict) else 0) \
+                 + (deg.get("storm_extra", 1) if storm else 0)
+            new = max(0, integ - wear)
+            if new == 0:
+                events.append({"type": "breakdown", "structure": st["id"],
+                               "sol": s["tick"]})
+            st["integrity"] = new
 
     # 3. consumption + deaths (agent id order)
     for a in sorted(s["agents"], key=lambda x: x["id"]):
@@ -246,8 +270,25 @@ def _resolve_action(state: dict, intent: dict) -> dict:
         state["storage"]["water"] -= cost
         sid = f"s{state['next_entity_id']}"
         state["next_entity_id"] += 1
-        state["structures"].append({"id": sid, "type": stype, "x": a["x"], "y": a["y"]})
+        st = {"id": sid, "type": stype, "x": a["x"], "y": a["y"]}
+        if state.get("scenario", {}).get("degradation"):
+            st["integrity"] = 100          # ADR-0010 (only when enabled)
+        state["structures"].append(st)
         produced = {"built": sid, "structure": stype}
+
+    elif atype == "repair":
+        # ADR-0010: fix the machine standing on my tile (proximity required
+        # by construction; parts modelled as water-free energy cost to keep
+        # the economy closed until spare_parts land in increment 2).
+        st = structure_at(state, a["x"], a["y"])
+        if st is None:
+            return _invalid(intent, "no_structure_here")
+        if "integrity" not in st:
+            return _invalid(intent, "no_degradation")
+        if st["integrity"] >= 100:
+            return _invalid(intent, "structure_healthy")
+        st["integrity"] = min(100, st["integrity"] + REPAIR_YIELD)
+        produced = {"integrity": st["integrity"], "structure": st["id"]}
 
     elif atype == "rest":
         a["energy"] = min(MAX_ENERGY, a["energy"] + REST_ENERGY)
