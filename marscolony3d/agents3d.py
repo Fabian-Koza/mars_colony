@@ -22,13 +22,13 @@ class Agent3D:
     def __init__(self, agent_id, accent, parent=None):
         self.id = agent_id
         self.alive = True
-        # scale 2.0 (was 1.4): at chase/iso video distances the 1.4 figure
-        # reads as a colour blob — behaviour, not anatomy, is the product
+        # 2.0 read as a giant next to the buildings (Fabian, 2026-12-05);
+        # 1.6 keeps figures legible while structures dominate the skyline.
         # parent=None in ursina 8.x = DETACHED entity (never in the render
         # tree — agents were invisible in every video until 2026-12-05)
         from ursina import scene as _scene
         self.root = Entity(parent=parent if parent is not None else _scene,
-                           scale=2.0)
+                           scale=1.6)
         c = self.root
         # legs
         self.leg_l = Entity(model="cube", parent=c, position=(-0.22, 0.55, 0),

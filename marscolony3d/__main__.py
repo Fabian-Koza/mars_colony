@@ -42,8 +42,12 @@ def main():
     ap.add_argument("--video-sols", type=int, default=0,
                     help="record only the first N sols (0 = whole trace; "
                          "for quick previews)")
-    ap.add_argument("--video-cam-dist", type=float, default=16.0,
-                    help="chase-cam distance (follow/director modes)")
+    ap.add_argument("--video-cam-dist", type=float, default=20.0,
+                    help="chase-cam distance (follow/director modes; "
+                         "16 = very close, 28 = wide)")
+    ap.add_argument("--video-agent-scale", type=float, default=None,
+                    help="override astronaut figure scale (default 1.6; "
+                         "smaller = buildings read bigger around them)")
     ap.add_argument("--ffmpeg", default="ffmpeg", help="ffmpeg binary for encoding")
     args = ap.parse_args()
 
@@ -114,6 +118,9 @@ def run_video(app, args):
     from ursina import camera as ucam, Vec3
     from . import agents3d
     agents3d.INSTANT = True
+    if args.video_agent_scale:
+        for ag in app.agents:
+            ag.root.scale = args.video_agent_scale
     app.env.sol_duration = 1e9            # we set env.t by hand
     app.playing = False
     app.rig.mode = "cam"                  # unknown mode -> rig.update() no-op
