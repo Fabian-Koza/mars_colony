@@ -17,6 +17,7 @@ import urllib.error
 import urllib.request
 
 from marscolony.harness import OpenAICompatClient, prompt_info
+import marscolony.runner as runner
 from marscolony.runner import run_episode
 
 from crew.role_policy import ROLES_PATH, Mailbox, RolePolicy, load_roles
@@ -85,12 +86,30 @@ def print_crew_log(trace_path: str, roles: dict) -> None:
             print(f"  !!! TOD: {d}")
 
 
+def add_crew_alive():
+    """Fügt jeder Beobachtung die Zahl der lebenden Astronauten hinzu.
+
+    Fabians Datei bleibt unverändert: Wir ersetzen nur zur Laufzeit die
+    Funktion, mit der der Runner die Beobachtung baut.
+    """
+    original = runner.observation
+
+    def observation_with_crew(state, agent_id):
+        obs = original(state, agent_id)
+        obs["crew_alive"] = sum(1 for a in state["agents"] if a["alive"])
+        return obs
+
+    runner.observation = observation_with_crew
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description="Mars Colony mit Crew-Rollen")
     p.add_argument("--condition", choices=["roles", "plain"], default="roles",
                    help="roles = Crew mit Rollen, plain = ohne Rollen (beide mit Begründung)")
     p.add_argument("--talk", action="store_true",
                    help="Agenten können miteinander reden (Nachricht kommt im nächsten Sol an)")
+    p.add_argument("--report", action="store_true",
+                   help="Agenten sehen jeden Sol, für wie viele die Produktion reicht")
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--agents", type=int, default=4)
     p.add_argument("--sols", type=int, default=3)
@@ -109,7 +128,7 @@ def main(argv=None):
         sys.exit("Fehler: VLLM_API_KEY fehlt. Zuerst: source ~/razia/start.sh")
 
     # eigener Dateiname, damit Läufe ohne Reden nicht überschrieben werden
-    tag = args.condition + ("_talk" if args.talk else "")
+    tag = args.condition + ("_talk" if args.talk else "") + ("_report" if args.report else "")
     out = args.out or f"runs/{tag}_s{args.seed}.trace.jsonl"
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
 
@@ -120,6 +139,8 @@ def main(argv=None):
     #    Reihenfolge a1, a2, a3, a4 auf (wie in Fabians __main__.py).
     roles = load_roles() if args.condition == "roles" else {}
     counter = {"n": 0}
+    if args.report:
+        add_crew_alive()
     mailbox = Mailbox() if args.talk else None     # EIN Postfach für alle
 
     def factory():
@@ -127,7 +148,8 @@ def main(argv=None):
         agent_id = f"a{counter['n']}"
         # Beide Gruppen nutzen RolePolicy -> beide schreiben eine Begründung.
         # "plain" bekommt roles = {} -> keine Rolle. Einziger Unterschied: die Rolle.
-        return RolePolicy(client, agent_id, roles=roles, mailbox=mailbox)
+        return RolePolicy(client, agent_id, roles=roles, mailbox=mailbox,
+                          report=args.report)
 
     print(f"Starte: {tag}, Modell {args.model}, Seed {args.seed}, "
           f"{args.sols} Sols, {args.agents} Agenten ...")
@@ -146,6 +168,7 @@ def main(argv=None):
     meta = {
         "condition": args.condition,
         "talk": args.talk,
+        "report": args.report,
         "seed": args.seed, "sols": args.sols, "agents": args.agents,
         "scenario": args.scenario, "model": args.model,
         "roles_sha256": file_sha256(ROLES_PATH) if args.condition == "roles" else None,

@@ -38,6 +38,28 @@ TALK_INSTRUCTION = (
 MAX_SAY_CHARS = 200
 
 
+def supply_report(obs: dict) -> str:
+    """Kurzer Bericht: Für wie viele Astronauten reicht die Produktion?
+
+    Nur Fakten, kein Rat. Zahlen aus dem Regelwerk: Sauerstoffanlage 2 O2,
+    Gewächshaus 2 Nahrung pro Sol, jeder lebende Astronaut verbraucht je 1.
+    """
+    types = [s["type"] for s in obs["structures"]]
+    alive = obs.get("crew_alive", 4)          # kommt aus run_crew.py
+
+    def line(name, enough):
+        gap = alive - enough
+        status = f"SHORT by {gap}" if gap > 0 else "OK"
+        return f"  {name}: enough for {enough} of {alive} alive astronauts -> {status}"
+
+    return (
+        "SUPPLY REPORT (if machines have water and power):\n"
+        + line("O2  ", 2 * types.count("extractor")) + "\n"
+        + line("food", 2 * types.count("greenhouse")) + "\n"
+        + f"  water storage: {obs['colony_storage']['water']} of {obs['caps']['water']}"
+    )
+
+
 class Mailbox:
     """Gemeinsames Postfach der Crew. Es gibt EIN Objekt pro Lauf.
 
@@ -77,16 +99,19 @@ class RolePolicy(LLMPolicy):
                    Begründung. So unterscheiden sich beide Gruppen NUR in der Rolle.
     """
 
-    def __init__(self, client, agent_id: str, roles: dict, mailbox=None, **kwargs):
+    def __init__(self, client, agent_id: str, roles: dict, mailbox=None, report=False, **kwargs):
         # Alles Normale erledigt Fabians Konstruktor (Verlauf, Log, Worldbook ...)
         super().__init__(client, agent_id, **kwargs)
         # Unsere Ergänzung: die Rolle dieses Agenten (None, falls keine definiert)
         self.role = roles.get(agent_id)
         # None = Reden ist ausgeschaltet
         self.mailbox = mailbox
+        self.report = report            # True = Versorgungsbericht zeigen
         self.name = self.role["name"] if self.role else agent_id
 
     def __call__(self, obs: dict, mem: dict) -> dict:
+        if self.report:
+            self._add_note(supply_report(obs))
         if self.mailbox is None:
             return super().__call__(obs, mem)
 
@@ -96,7 +121,7 @@ class RolePolicy(LLMPolicy):
         if heard:
             radio = "CREW RADIO (said last sol):\n" + "\n".join(
                 f'  {name}: "{text}"' for name, text in heard)
-            self.pending_note = "\n".join(filter(None, [self.pending_note, radio]))
+            self._add_note(radio)
 
         # 2) ENTSCHEIDEN: wie bisher
         action = super().__call__(obs, mem)
@@ -107,6 +132,10 @@ class RolePolicy(LLMPolicy):
             text = " ".join(text.split())[:MAX_SAY_CHARS]
             self.mailbox.post(obs["sol"], self.agent_id, self.name, text)
         return action
+
+    def _add_note(self, text: str) -> None:
+        """Hängt Text an die Notiz an, die Fabians Code vor die Beobachtung setzt."""
+        self.pending_note = "\n".join(filter(None, [self.pending_note, text]))
 
     def _system(self, obs: dict) -> str:
         # 1) Fabians kompletter System-Prompt (Regelwerk) bleibt unverändert
