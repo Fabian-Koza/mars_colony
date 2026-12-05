@@ -207,7 +207,9 @@ def run_video(app, args):
 
     out0 = os.path.abspath(args.video)
     total_all = len(app.source)
-    total = min(total_all, args.video_sols) if args.video_sols else total_all
+    start = max(0, min(args.sol, total_all - 1))     # --sol = video start
+    total = min(total_all - start, args.video_sols) if args.video_sols \
+        else total_all - start
     per_sol = max(1, args.video_fps_sol)
     ticks = _trace_ticks(args.trace)
     ids = [a["id"] for a in ticks[0]["state"]["agents"]] if ticks else []
@@ -230,7 +232,7 @@ def run_video(app, args):
                   for k in idxs]
     else:
         passes = [(-1, out0, out0 + "_frames")]
-    dmap = _director_map(ticks, total) if args.video_mode == "director" else None
+    dmap = _director_map(ticks, total_all) if args.video_mode == "director" else None
 
     st = {"n": 0, "phase": 0, "t0": _t.time(), "pass": 0, "yaw": None}
 
@@ -269,9 +271,10 @@ def run_video(app, args):
                       f"{_t.time() - st['t0']:.0f}s", flush=True)
                 sys.exit(0)
             st["n"], st["yaw"] = 0, None
-            app.update_snapshot(0)
+            app.update_snapshot(start)
             return task.cont
         sol, j = divmod(n, per_sol)
+        sol += start                        # trace-absolute sol index
         f = (j + 0.5) / per_sol
         if sol != app.sol:
             app.update_snapshot(sol)
@@ -300,7 +303,7 @@ def run_video(app, args):
             app.rig.follow = t_idx      # keep the HUD label honest
         # ---- camera ----
         if args.video_mode == "orbit":
-            yaw = math.radians(15.0 + 300.0 * (sol + f) / max(1, total - 1))
+            yaw = math.radians(15.0 + 300.0 * (sol - start + f) / max(1, total - 1))
             dist = 150.0
             ctr = app.colony_center
             ucam.position = (ctr[0] + math.sin(yaw) * dist * 0.9,

@@ -16,6 +16,7 @@ from . import __version__
 from .sim_bridge import TraceSource
 from .terrain import MarsTerrain, scatter_rocks, build_mountains, CELL
 from .colony import build_colony
+from .structures3d import Village
 from .agents3d import Agent3D, AGENT_COLORS
 from .camera_rig import CameraRig
 from .env import MarsEnv
@@ -46,8 +47,12 @@ class MarsColonyApp(Entity):
         self.terrain = MarsTerrain(snap0["grid"], snap0["deposits"])
         scatter_rocks(self.terrain)
         build_mountains(self.terrain)
-        self.buildings, self.colony_group = build_colony(
-            scene_root(), self.colony_center, roofs=roofs)
+        if kw.pop("big_colony", False):     # legacy phase-1 architecture
+            self.buildings, self.colony_group = build_colony(
+                scene_root(), self.colony_center, roofs=roofs)
+        else:
+            self.buildings, self.colony_group = {}, None
+        self.village = Village(scene_root(), self.colony_center, self.terrain)
         self._deposit_marks = {}
         self._struct_props = {}
         self.env = MarsEnv(self)
@@ -111,18 +116,8 @@ class MarsColonyApp(Entity):
             ag.set_engine_pose(wx, wz, 0.35 if abs(wx - cx) < 56 and abs(wz - cz) < 56 else y,
                                alive=eng["alive"])
             ag.set_status(eng.get("energy", 0), eng.get("health", 0))
-        # engine-built structures -> props
-        seen = set()
-        for st in s["structures"]:
-            key = (st["x"], st["y"], st["type"])
-            seen.add(key)
-            if key in self._struct_props:
-                continue
-            wx = (st["x"] + 0.5) * CELL
-            wz = (st["y"] + 0.5) * CELL
-            y = 0.4 if abs(wx - cx) < 56 and abs(wz - cz) < 56 else self.terrain.height(wx, wz)
-            prop = self._struct_prop(st["type"], wx, y, wz)
-            self._struct_props[key] = prop
+        # engine-built structures -> walkable rooms (phase 3)
+        self.village.sync(s["structures"], s["sol"], s["storage"])
         # deposits glow / depletion
         for dkey, dep in s["deposits"].items():
             gx, gy = (int(v) for v in dkey.split(","))
@@ -174,10 +169,19 @@ class MarsColonyApp(Entity):
                       color=C(0.85, 0.65, 0.15))
 
     # ------------------------------------------------------------------
+    def focus_agent_pos(self, idx):
+        p = self.agent_positions(self.sol)
+        a = p[idx] if 0 <= idx < len(p) else None
+        return (a[0], a[1]) if a else None
+
     def update(self):
         dt = time_step = utime.dt
         self.rig.handle_input(dt)
         self.rig.update()
+        if not getattr(self, "_manual_roofs", False):
+            from ursina import camera as _cam
+            self.village.cutaway(self.focus_agent_pos(self.rig.follow),
+                                 (_cam.world_position.x, _cam.world_position.z))
         sun_el = self.env.update(dt)
         for ag in self.agents:
             ag.animate(dt)
@@ -202,6 +206,8 @@ class MarsColonyApp(Entity):
             self.playing = not self.playing
         elif key == "r":
             self.roofs_on = not self.roofs_on
+            self._manual_roofs = True       # stop auto cutaway
+            self.village.set_all_roofs(self.roofs_on)
             for b in self.buildings.values():
                 b.set_roof(self.roofs_on)
         elif key == "v":
