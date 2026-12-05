@@ -47,6 +47,7 @@ layer diagram: [notes/simulation-engine-approach.md](notes/simulation-engine-app
 | M3 — LLM harness | Observation builder, action validator, run a real model in the sim | Done (2026-11-05) |
 | M4 — Scenarios & events | Seeded random events (dust storms etc.), scenario configs, multi-agent if decided | Not started |
 | M5 — Analysis | Offline metrics from traces, experiment runner, optional trace visualizer | Partial (visualizer + sweep runner done, 2026-11-05) |
+| Phase 3 — Interior view | Walkable structure interiors: rooms with walls/ceilings, color-coded function zones (botany green, maintenance blue, storage amber per Fabian's task-manager reference), interior task stations, crew figures scaled to walk inside; cameras that follow agents indoors | Not started (scoped 2026-12-05; refs in docs/notes/ref_*) |
 
 > **Engine branch (2026-11-26):** `engine` branch carries `0.3.0-engine` —
 > the first build implementing the draft ADRs 0004–0008 (deposit layering,
