@@ -18,6 +18,7 @@ Schema (all keys optional, merged over DEFAULT):
   sol_cap             int                  hard episode ceiling (ADR-0006)
 """
 
+import copy
 import hashlib
 import json
 import os
@@ -40,12 +41,18 @@ DEFAULT = {
 
 
 def _deep_merge(base: dict, over: dict) -> dict:
-    out = dict(base)
+    # Never share nested containers with `base` (which may be module-level
+    # DEFAULT): copy every mutable value so callers mutating a loaded
+    # scenario cannot poison DEFAULT for the whole process. Lists too —
+    # a fixed-map `terrain` row list must not be a live reference either.
+    out = {}
+    for k, v in base.items():
+        out[k] = copy.deepcopy(v)
     for k, v in over.items():
         if isinstance(v, dict) and isinstance(out.get(k), dict):
-            out[k] = _deep_merge(out[k], v)
+            out[k] = _deep_merge(out[k], copy.deepcopy(v))
         else:
-            out[k] = v
+            out[k] = copy.deepcopy(v)
     return out
 
 
