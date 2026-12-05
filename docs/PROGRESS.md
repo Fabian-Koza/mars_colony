@@ -7,6 +7,47 @@ Format: `## YYYY-MM-DD — <agent> — <one-line summary>`
 
 ---
 
+## 2026-12-05c — Hermes — bot v3 + agent-camera video modes — phase 2b/2c
+
+**Phase note (Fabian):** the observation target is the AGENT, not the world
+panorama — every future viz work serves per-agent visibility.
+
+**Done — phase 2b increment 2 (bot v3, maint4 tuned)**
+- `bots.py`: scripted_policy_v3 — division of labour: mechanic = id%4==3
+  travels to most-broken machine (panels -20 priority), crew mines +
+  opportunistic repair (<=45 integrity, <=2 tiles). v2 stays FROZEN as the
+  non-repairing scoring reference.
+- maint4 wear retuned to panel/ext/gh 1/sol; REPAIR_TRIGGER 66 keeps
+  machines in full-output tier.
+- Matrix maint4 (4 agents, 120 sols, seeds 42/7/13/50/51):
+  v2: colony_dead sols 60-72 every seed, 0 repairs;
+  v3: sols 102-107 + 2x sol_cap, 11-24 repairs, 0 breakdowns,
+  seed 50 = sol_cap with ZERO deaths. `TestBotV3` pins baseline4 byte-
+  identity (d5e6b6ab...) + seed-50 outcome. Suite green (94 tests).
+
+**Done — phase 2c agent cameras (marscolony3d)**
+- `--video-mode follow --video-agent N|all`: chase cam per agent
+  (behind-follow yaw lerp, terrain clamp on the CAMERA tile), one mp4 per
+  agent per render. `--video-mode director`: one mp4 cutting per sol to the
+  agent with the most valuable ok-action (repair 3 > build 2 > mine 1).
+  `--video-sols N` previews, `--video-cam-dist` distance. Interactive
+  equivalent already existed: [4] third / [5] first + Q next agent.
+- ROOT CAUSE of "no agent work visible" in every video so far:
+  `Agent3D(root parent=None)` in ursina 8.x = DETACHED entity — astronauts
+  were literally never in the render tree. Fixed (root -> scene).
+  Also scale 1.4 -> 2.0 for readability; HUD video label now driven via
+  rig.mode/rig.follow (app.update rewrites hud2 every tick).
+- Verified by vision pass: chase frame shows centered humanoid with orange
+  accent on agent ring; smoke suite green after fix.
+
+**Next**
+- Full-length follow x4 + director renders of maint4 seed 50 v3 (the
+  mechanic repairing machines = the money shot) -> deliver via ~/viz.
+- 2b remainder: SQLite event log, Plotly dashboard, transport/eat/sleep,
+  LangChain/LM Studio driver (§9).
+
+---
+
 ## 2026-12-05b — Hermes — ADR-0010 maintenance loop (engine 0.4.0, worldbook 1.1) — phase 2b increment 1
 
 **Done**

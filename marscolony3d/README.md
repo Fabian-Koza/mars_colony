@@ -38,14 +38,29 @@ Headless CI smoke (six camera captures, exit 0 = render pipeline healthy):
 xvfb-run -a ~/.venvs/ursina3d/bin/python -m marscolony3d --trace T --smoke OUTDIR
 ```
 
-Full-run video (one entire trace -> mp4; orbiting iso camera, day/night
-time-lapse, engine storms/HUD included; needs ffmpeg on PATH):
+Full-run video (one entire trace -> mp4; needs ffmpeg on PATH):
 
 ```
 python -m marscolony3d --trace run.trace.jsonl --video run.mp4
 # tuning: --video-fps-sol 4 (frames per sol) --video-fps 24 --video-size 1280x720
 # headless: wrap in xvfb-run; expect ~1-3 s/frame on software GL
 ```
+
+Camera modes for watching AGENTS (not the panorama):
+
+```
+# chase cam, one mp4 per agent:  run_follow_a1.mp4 ... _a4.mp4
+python -m marscolony3d --trace run.trace.jsonl --video run_follow.mp4 \
+    --video-mode follow --video-agent all          # or: 2 (just a2)
+# single "director" mp4: cuts to the most active agent each sol
+# (repair > build > mine) — per-agent feeds woven together
+python -m marscolony3d --trace run.trace.jsonl --video run_dir.mp4 \
+    --video-mode director
+# quick previews: --video-sols 10 (first 10 sols) --video-cam-dist 12
+```
+
+Live equivalent while exploring: keys `4` third-person / `5` first-person,
+`Q` cycles which agent the camera follows.
 
 ## Engine quirks found (ursina 8.3.0, keep in mind)
 

@@ -32,6 +32,18 @@ def main():
                     help="rendered frames per sol (higher = smoother/longer encode)")
     ap.add_argument("--video-size", type=_size, default=None, metavar="WxH",
                     help="render resolution (default 1280x720)")
+    ap.add_argument("--video-mode", choices=["orbit", "follow", "director"],
+                    default="orbit",
+                    help="orbit: wide context sweep; follow: one mp4 per agent "
+                         "with close chase cam; director: single mp4 cutting "
+                         "each sol to the most active agent")
+    ap.add_argument("--video-agent", default="all",
+                    help="with --video-mode follow: 'all' or agent number 1-4")
+    ap.add_argument("--video-sols", type=int, default=0,
+                    help="record only the first N sols (0 = whole trace; "
+                         "for quick previews)")
+    ap.add_argument("--video-cam-dist", type=float, default=16.0,
+                    help="chase-cam distance (follow/director modes)")
     ap.add_argument("--ffmpeg", default="ffmpeg", help="ffmpeg binary for encoding")
     args = ap.parse_args()
 
@@ -51,39 +63,126 @@ def main():
     sys.exit(app.engine.run())
 
 
+def _trace_ticks(path):
+    import json
+    ticks = []
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            r = json.loads(line)
+            if r.get("kind") == "tick":
+                ticks.append(r)
+    return ticks
+
+
+def _director_map(ticks, n):
+    """sol -> which agent is worth watching that sol (repair > build > mine
+    ok). Carries the previous pick when nothing notable; starts with agent 1."""
+    score = {"repair": 3, "build": 2, "mine": 1}
+    out, prev = [], 0
+    ids = [a["id"] for a in ticks[0]["state"]["agents"]] if ticks else []
+    for r in ticks[:n]:
+        best, bs = None, 0
+        for a in r.get("actions") or []:
+            if a.get("status") != "ok":
+                continue
+            s = score.get((a.get("action") or {}).get("type"), 0)
+            if s > bs:
+                best, bs = a.get("agent"), s
+        if best in ids:
+            prev = ids.index(best)
+        out.append(prev)
+    while len(out) < n:
+        out.append(prev)
+    return out
+
+
+def _ang_lerp(cur, tgt, k):
+    d = (tgt - cur + 180.0) % 360.0 - 180.0
+    return cur + d * k
+
+
 def run_video(app, args):
-    """Record the whole trace: per sol N frames, orbiting iso camera,
-    sun sweeping a full day each sol (time-lapse). Encode with ffmpeg."""
-    import subprocess
+    """Record the trace to mp4. Three camera styles (--video-mode):
+    orbit    — wide 300° sweep, colony context (the classic)
+    follow   — close chase cam, ONE mp4 per agent: who did what, up close
+    director — one mp4 that cuts each sol to the most active agent
+    Agents interpolate between sols; the sun sweeps a day per --video-day-sols.
+    """
     import shutil
     import time as _t
+    import math
+    from ursina import camera as ucam, Vec3
     from . import agents3d
     agents3d.INSTANT = True
     app.env.sol_duration = 1e9            # we set env.t by hand
     app.playing = False
+    app.rig.mode = "cam"                  # unknown mode -> rig.update() no-op
 
-    out = os.path.abspath(args.video)
-    frames = out + "_frames"
-    shutil.rmtree(frames, ignore_errors=True)
-    os.makedirs(frames, exist_ok=True)
-    total = len(app.source)
+    out0 = os.path.abspath(args.video)
+    total_all = len(app.source)
+    total = min(total_all, args.video_sols) if args.video_sols else total_all
     per_sol = max(1, args.video_fps_sol)
-    n_frames = total * per_sol
-    st = {"n": 0, "phase": 0, "t0": _t.time()}
+    ticks = _trace_ticks(args.trace)
+    ids = [a["id"] for a in ticks[0]["state"]["agents"]] if ticks else []
+
+    stem, ext = os.path.splitext(out0)
+    if args.video_mode == "follow":
+        if args.video_agent == "all":
+            idxs = list(range(len(app.agents)))
+        else:
+            try:
+                k = int(args.video_agent) - 1
+            except ValueError:
+                print(f"[video] bad --video-agent {args.video_agent!r}", flush=True)
+                sys.exit(2)
+            idxs = [max(0, min(len(app.agents) - 1, k))]
+        passes = [(k, f"{stem}_a{k + 1}{ext}", f"{stem}_a{k + 1}_frames")
+                  for k in idxs]
+    else:
+        passes = [(-1, out0, out0 + "_frames")]
+    dmap = _director_map(ticks, total) if args.video_mode == "director" else None
+
+    st = {"n": 0, "phase": 0, "t0": _t.time(), "pass": 0, "yaw": None}
+
+    def _encode(frames, out, label):
+        import subprocess
+        ff = args.ffmpeg
+        if shutil.which(ff) is None and os.path.isfile(
+                "/home/operations/.hermes/tools/ffmpeg-9.0.1-linux-x64/bin/ffmpeg"):
+            ff = "/home/operations/.hermes/tools/ffmpeg-9.0.1-linux-x64/bin/ffmpeg"
+        cmd = [ff, "-y", "-loglevel", "error", "-framerate",
+               str(args.video_fps), "-i", os.path.join(frames, "f%05d.png"),
+               "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
+               "-pix_fmt", "yuv420p", out]
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        if r.returncode == 0 and os.path.isfile(out):
+            print(f"[video] wrote {os.path.basename(out)} "
+                  f"({os.path.getsize(out) / 1e6:.1f} MB) [{label}]", flush=True)
+            shutil.rmtree(frames, ignore_errors=True)
+        else:
+            print(f"[video] ffmpeg FAILED for {out}, frames kept\n"
+                  f"{r.stderr[-400:]}", flush=True)
 
     def vid_task(task=None):
         st["phase"] += 1
         if st["phase"] < 2:               # let the previous frame render out
             return task.cont
         st["phase"] = 0
+        t_idx, out, frames = passes[st["pass"]]
+        os.makedirs(frames, exist_ok=True)
         n = st["n"]
-        if n >= n_frames:
-            return _finish_video(app, args, frames, out, n_frames, st)
+        if n >= total * per_sol:
+            _encode(frames, out, args.video_mode)
+            st["pass"] += 1
+            if st["pass"] >= len(passes):
+                print(f"[video] all {len(passes)} clip(s) done in "
+                      f"{_t.time() - st['t0']:.0f}s", flush=True)
+                sys.exit(0)
+            st["n"], st["yaw"] = 0, None
+            app.update_snapshot(0)
+            return task.cont
         sol, j = divmod(n, per_sol)
         f = (j + 0.5) / per_sol
-        app.rig.set_mode("iso")
-        app.rig.iso_yaw = 15.0 + 300.0 * (sol + f) / max(1, total - 1)
-        app.rig.iso_dist = 150.0
         if sol != app.sol:
             app.update_snapshot(sol)
         # smooth agent motion: interpolate engine grid positions in-sol
@@ -94,48 +193,89 @@ def run_video(app, args):
                 continue
             if a1 is None:
                 a1 = a0
-            ag.set_engine_pose(a0[0] + (a1[0] - a0[0]) * f,
-                               a0[1] + (a1[1] - a0[1]) * f,
+            dx, dz = a1[0] - a0[0], a1[1] - a0[1]
+            facing = (math.degrees(math.atan2(dx, dz))
+                      if abs(dx) + abs(dz) > 0.05 else None)
+            ag.set_engine_pose(a0[0] + dx * f, a0[1] + dz * f,
                                a0[2] + (a1[2] - a0[2]) * f,
-                               alive=a1[3])
+                               facing_deg=facing, alive=a1[3])
             ag.set_status(a1[4].get("energy", 0), a1[4].get("health", 0))
         # day/night sweep period (--video-day-sols)
         app.env.t = (0.02 + 0.96 * ((sol + f) / max(0.5, args.video_day_sols)) % 1.0) % 1.0
         app.env.update(0.4)               # push sky/fog/sun for this t
+        # ---- camera ----
+        if args.video_mode == "orbit":
+            yaw = math.radians(15.0 + 300.0 * (sol + f) / max(1, total - 1))
+            dist = 150.0
+            ctr = app.colony_center
+            ucam.position = (ctr[0] + math.sin(yaw) * dist * 0.9,
+                             dist * 0.32,
+                             ctr[1] + math.cos(yaw) * dist * 0.9)
+            ucam.look_at(Vec3(ctr[0], 2, ctr[1]))
+            ucam.rotation_z = 0
+            label = "orbit"
+        else:
+            tgt = t_idx if dmap is None else dmap[sol]
+            aid = ids[tgt] if tgt < len(ids) else f"agent{tgt + 1}"
+            label = f"{args.video_mode} -> {aid}"
+            a0, a1 = p0[tgt], p1[tgt]
+            if a0 is not None:
+                if a1 is None:
+                    a1 = a0
+                ax = a0[0] + (a1[0] - a0[0]) * f
+                az = a0[1] + (a1[1] - a0[1]) * f
+                ay = a0[2] + (a1[2] - a0[2]) * f
+                dx, dz = a1[0] - a0[0], a1[1] - a0[1]
+                if abs(dx) + abs(dz) > 0.05:
+                    yaw_t = math.degrees(math.atan2(dx, dz))
+                    st["yaw"] = (yaw_t if st["yaw"] is None
+                                 else _ang_lerp(st["yaw"], yaw_t, 0.18))
+                if st["yaw"] is None:
+                    st["yaw"] = 0.0
+                yr = math.radians(st["yaw"])
+                d = max(6.0, args.video_cam_dist)
+                cx = ax - math.sin(yr) * d
+                cz = az - math.cos(yr) * d
+                cy = ay + d * 0.38
+                try:  # clamp against the CAMERA's tile, not the agent's —
+                    # a boom over a rock buries the cam inside the hillfill
+                    cy = max(cy, app.terrain.height(cx, cz) + 2.2,
+                             app.terrain.height(ax, az) + 2.2)
+                except Exception:
+                    pass
+                ucam.position = (cx, cy, cz)
+                ucam.look_at(Vec3(ax, ay + 1.6, az))
+                ucam.rotation_z = 0
+                if os.environ.get("MARS3D_DEBUG") and n < 3:
+                    rp = app.agents[tgt].root
+                    print(f"[dbg] tgt=({ax:.1f},{ay:.1f},{az:.1f}) "
+                          f"cam={tuple(round(v,1) for v in ucam.position)} "
+                          f"rot={tuple(round(v,1) for v in ucam.rotation)} "
+                          f"rootpos={tuple(round(v,1) for v in rp.position)} "
+                          f"enabled={rp.enabled} alpha={rp.alpha} "
+                          f"scale={tuple(round(v,2) for v in rp.scale)}",
+                          flush=True)
+        # HUD label: app.update() rewrites hud2 every tick from rig.mode +
+        # rig.follow, so drive those fields — writing hud2 here loses the
+        # race against the async screenshot buffer.
+        app.rig.mode = "orbit" if args.video_mode == "orbit" else (
+            "chase" if args.video_mode == "follow" else "director")
+        if args.video_mode == "director" and dmap is not None:
+            app.rig.follow = dmap[sol]
         app.engine.screenshot(os.path.join(frames, f"f{n:05d}.png"),
                               defaultFilename=False)
         st["n"] += 1
         if sol % 10 == 0 and j == 0:
             el = _t.time() - st["t0"]
-            eta = el / max(1, sol) * (total - sol)
-            print(f"[video] sol {sol}/{total} frame {n}/{n_frames} "
-                  f"elapsed {el:.0f}s eta {eta:.0f}s", flush=True)
+            done = st["pass"] * total * per_sol + n
+            allf = len(passes) * total * per_sol
+            eta = el / max(1, done) * (allf - done)
+            print(f"[video] [{label}] sol {sol}/{total} frame {n}/"
+                  f"{total * per_sol} elapsed {el:.0f}s eta {eta:.0f}s",
+                  flush=True)
         return task.cont
 
     app.engine.taskMgr.add(vid_task, "mars3d_video")
-
-
-def _finish_video(app, args, frames, out, n_frames, st):
-    import subprocess
-    import shutil
-    import time as _t
-    print(f"[video] rendered {n_frames} frames in "
-          f"{_t.time() - st['t0']:.0f}s; encoding...", flush=True)
-    ff = args.ffmpeg
-    if shutil.which(ff) is None and os.path.isfile("/home/operations/.hermes/tools/ffmpeg-9.0.1-linux-x64/bin/ffmpeg"):
-        ff = "/home/operations/.hermes/tools/ffmpeg-9.0.1-linux-x64/bin/ffmpeg"
-    cmd = [ff, "-y", "-loglevel", "error", "-framerate", str(args.video_fps),
-           "-i", os.path.join(frames, "f%05d.png"),
-           "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
-           "-pix_fmt", "yuv420p", out]
-    r = subprocess.run(cmd, capture_output=True, text=True)
-    if r.returncode == 0 and os.path.isfile(out):
-        print(f"[video] wrote {out} ({os.path.getsize(out)/1e6:.1f} MB)", flush=True)
-        shutil.rmtree(frames, ignore_errors=True)
-    else:
-        print(f"[video] ffmpeg FAILED, frames kept in {frames}\n{r.stderr[-500:]}",
-              flush=True)
-    sys.exit(0)
 
 
 def _dbg(app):
