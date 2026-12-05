@@ -45,6 +45,17 @@ def main(argv=None):
     mp = sub.add_parser("metrics", help="offline metrics from a trace file")
     mp.add_argument("--trace", required=True)
 
+    nr = sub.add_parser("narrate",
+                        help="text narrative of what the agents did + stats json")
+    nr.add_argument("--trace", required=True)
+    nr.add_argument("--out", default=None, help="write markdown narrative here")
+    nr.add_argument("--json", default=None, help="write comparable stats json here")
+
+    cp = sub.add_parser("compare",
+                        help="side-by-side table of narrate --json stats")
+    cp.add_argument("--stats", nargs="+", required=True,
+                    help="stats .json files produced by narrate")
+
     vz = sub.add_parser("visualize",
                         help="standalone HTML replay of a trace "
                              "(+ raw-LLM sidecar if present)")
@@ -111,6 +122,16 @@ def main(argv=None):
         return 0 if verdict == "OK" else 1
     elif args.cmd == "metrics":
         print(json.dumps(metrics_from_trace(args.trace), indent=2, sort_keys=True))
+    elif args.cmd == "narrate":
+        from .narrate import narrate_file
+        md = narrate_file(args.trace, args.out, args.json)
+        if args.out:
+            print(f"wrote {args.out}" + (f" and {args.json}" if args.json else ""))
+        else:
+            print(md)
+    elif args.cmd == "compare":
+        from .narrate import compare
+        print(compare(args.stats))
     elif args.cmd == "visualize":
         from .viz import build_html
         out, n, had_raw = build_html(args.trace, args.out)

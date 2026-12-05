@@ -27,6 +27,11 @@ Format: `## YYYY-MM-DD — <agent> — <one-line summary>`
   300° iso orbit, sun sweeps one day per sol (time-lapse), agent tweens
   disabled (agents3d.INSTANT), ffmpeg libx264 encode. Validated end-to-end
   on a 6-sol stub; full demo run rendering.
+- `marscolony/narrate.py` + CLI `narrate`/`compare` (spec §10): trace ->
+  markdown narrative (builds, mines, invalids w/ reasons, storms, deaths,
+  streak start, per-agent action profile + inferred role) + stats .json;
+  `compare --stats a.json b.json ...` prints a side-by-side table. Verified
+  on 3 baseline4 bot seeds (42/7/13).
 - README documents the ursina-8.3.0 API traps (singleton Ursina, no
   color.color(), procedural Cone/Cylinder, animate_* tweens, linear-fog
   tuple for fog_density, screenshot API, frame-counted smoke steps — time
