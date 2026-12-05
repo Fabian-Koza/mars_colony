@@ -42,12 +42,14 @@ def main():
     ap.add_argument("--video-sols", type=int, default=0,
                     help="record only the first N sols (0 = whole trace; "
                          "for quick previews)")
-    ap.add_argument("--video-cam-dist", type=float, default=20.0,
+    ap.add_argument("--video-cam-dist", type=float, default=12.0,
                     help="chase-cam distance (follow/director modes; "
-                         "16 = very close, 28 = wide)")
+                         "8 = near, 22 = wide)")
     ap.add_argument("--video-agent-scale", type=float, default=None,
-                    help="override astronaut figure scale (default 1.6; "
-                         "smaller = buildings read bigger around them)")
+                    help="override crew figure scale (bean default 0.85)")
+    ap.add_argument("--no-taskbar", action="store_true",
+                    help="disable the TASKS right rail in follow/director "
+                         "video modes")
     ap.add_argument("--ffmpeg", default="ffmpeg", help="ffmpeg binary for encoding")
     args = ap.parse_args()
 
@@ -105,6 +107,84 @@ def _ang_lerp(cur, tgt, k):
     return cur + d * k
 
 
+def _make_taskbar(ids, colors):
+    """Lockdown-style right rail (Fabian ref, 2026-12-05): one row per
+    agent — what they did this sol, running totals, energy. Text rows on a
+    translucent quad; built once, updated per sol."""
+    from ursina import camera, Entity, Text, color
+    from .c3 import C
+    ui = camera.ui
+    panel = Entity(parent=ui, model="quad", position=(0.72, 0.16),
+                   scale=(0.52, 0.62), color=C(0, 0, 0, 0.6))
+    header = Text(text="TASKS", parent=ui, position=(0.48, 0.42),
+                  scale=0.95, color=color.white, origin=(0, 0))
+    rows, rowc = [], []
+    for i in range(len(ids)):
+        t = Text(text="", parent=ui, position=(0.48, 0.34 - i * 0.075),
+                 scale=0.8, origin=(0, 0))
+        rows.append(t)
+        rowc.append(colors[i % len(colors)])
+    return {"panel": panel, "header": header, "rows": rows,
+            "colors": rowc, "sol": -1}
+
+
+def _update_taskbar(bars, ticks, sol, ids, cam_target):
+    if bars is None or bars["sol"] == sol:
+        return
+    bars["sol"] = sol
+    ok = {aid: {"mine": 0, "build": 0, "repair": 0, "rest": 0} for aid in ids}
+    rej = {aid: 0 for aid in ids}
+    for r in ticks[:sol + 1]:
+        for a in r.get("actions") or []:
+            aid = a.get("agent")
+            if aid not in ok:
+                continue
+            if a.get("status") == "ok":
+                t = (a.get("action") or {}).get("type")
+                if t in ok[aid]:
+                    ok[aid][t] += 1
+            else:
+                rej[aid] += 1
+    tick = ticks[min(sol, len(ticks) - 1)]
+    this = {}
+    for a in tick.get("actions") or []:
+        aid = a.get("agent")
+        if aid and aid not in this:
+            this[aid] = a
+    alive = {a["id"]: a.get("alive", True)
+             for a in tick["state"]["agents"]}
+    energy = {a["id"]: int(a.get("energy", 0))
+              for a in tick["state"]["agents"]}
+    tot = {t: sum(ok[a][t] for a in ids) for t in ("mine", "build", "repair")}
+    bars["header"].text = (f"TASKS  SOL {sol}   mn {tot['mine']} "
+                           f"bd {tot['build']} rp {tot['repair']} "
+                           f"rj {sum(rej.values())}")
+    from .c3 import C
+    for i, aid in enumerate(ids):
+        a = this.get(aid) or {}
+        act = a.get("action") or {}
+        st = a.get("status")
+        if not alive.get(aid, False):
+            verb, col = "DEAD", C(0.45, 0.45, 0.45)
+        elif st == "ok":
+            verb = act.get("type", "wait")
+            if verb == "build":
+                verb = "build " + str(act.get("structure", ""))[:4]
+            elif verb == "repair":
+                verb = "repair " + str((a.get("produced") or {}).get(
+                    "structure", ""))
+            col = bars["colors"][i]
+        else:
+            verb, col = ("REJ " + str(a.get("reason", "?"))[:13],
+                         C(0.95, 0.30, 0.25))
+        s = ok[aid]
+        mark = "> " if i == cam_target else "  "
+        bars["rows"][i].text = (f"{mark}{aid}  {verb:<16}"
+                                f"{s['mine']:>3}m {s['build']:>2}b "
+                                f"{s['repair']:>2}r  {energy.get(aid, 0):>3}e")
+        bars["rows"][i].color = col
+
+
 def run_video(app, args):
     """Record the trace to mp4. Three camera styles (--video-mode):
     orbit    — wide 300° sweep, colony context (the classic)
@@ -131,6 +211,9 @@ def run_video(app, args):
     per_sol = max(1, args.video_fps_sol)
     ticks = _trace_ticks(args.trace)
     ids = [a["id"] for a in ticks[0]["state"]["agents"]] if ticks else []
+    bars = None
+    if args.video_mode != "orbit" and not args.no_taskbar and ids:
+        bars = _make_taskbar(ids, agents3d.AGENT_COLORS)
 
     stem, ext = os.path.splitext(out0)
     if args.video_mode == "follow":
@@ -210,6 +293,11 @@ def run_video(app, args):
         # day/night sweep period (--video-day-sols)
         app.env.t = (0.02 + 0.96 * ((sol + f) / max(0.5, args.video_day_sols)) % 1.0) % 1.0
         app.env.update(0.4)               # push sky/fog/sun for this t
+        _update_taskbar(bars, ticks, sol, ids,
+                        (t_idx if dmap is None else dmap[sol])
+                        if args.video_mode != "orbit" else -1)
+        if args.video_mode == "follow":
+            app.rig.follow = t_idx      # keep the HUD label honest
         # ---- camera ----
         if args.video_mode == "orbit":
             yaw = math.radians(15.0 + 300.0 * (sol + f) / max(1, total - 1))
@@ -243,7 +331,8 @@ def run_video(app, args):
                 d = max(6.0, args.video_cam_dist)
                 cx = ax - math.sin(yr) * d
                 cz = az - math.cos(yr) * d
-                cy = ay + d * 0.38
+                cy = ay + d * 0.5   # higher boom looks down slightly: the
+                                    # bean stays visible over walkway roofs
                 try:  # clamp against the CAMERA's tile, not the agent's —
                     # a boom over a rock buries the cam inside the hillfill
                     cy = max(cy, app.terrain.height(cx, cz) + 2.2,

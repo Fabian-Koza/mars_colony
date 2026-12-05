@@ -1,5 +1,8 @@
-"""Four humanoid agents (spec §5): suit, helmet, reflective visor,
-backpack, ID number, accent colour, nameplate, walk animation.
+"""Crew figures — bean-suit style (Fabian's reference, 2026-12-05):
+domed pill body (head+torso merged, no arms), silver visor bump front,
+backpack box back in a darker suit shade, two stubby legs with boot
+bands. Body color = the agent's accent (Among Us style read at distance);
+ID on the chest, nameplate overhead, ground ring for iso distance.
 Positions are driven ONLY by engine state — this module never moves them
 itself; it lerps toward whatever the sim reports.
 """
@@ -13,64 +16,68 @@ AGENT_COLORS = [C(0.20, 0.45, 0.95),   # 01 blue
                 C(0.95, 0.55, 0.10),   # 02 orange
                 C(0.20, 0.75, 0.35),   # 03 green
                 C(0.65, 0.35, 0.90)]   # 04 purple
-SUIT = C(0.90, 0.90, 0.92)
-VISOR = C(0.30, 0.50, 0.65)
+VISOR = C(0.78, 0.82, 0.88)
+BOOT = C(0.22, 0.22, 0.26)
 INSTANT = False   # True = snap agents (video mode); False = tween walks
+
+
+def _mix(a, b, k):
+    return C(a.r + (b.r - a.r) * k, a.g + (b.g - a.g) * k,
+             a.b + (b.b - a.b) * k)
 
 
 class Agent3D:
     def __init__(self, agent_id, accent, parent=None):
         self.id = agent_id
         self.alive = True
-        # 2.0 read as a giant next to the buildings (Fabian, 2026-12-05);
-        # 1.6 keeps figures legible while structures dominate the skyline.
         # parent=None in ursina 8.x = DETACHED entity (never in the render
-        # tree — agents were invisible in every video until 2026-12-05)
+        # tree — agents were invisible in every video until 2026-12-05).
+        # 0.85 x 1.9u bean = 1.6u tall vs ~2.4u buildings: crew walk INTO
+        # doors instead of towering over the dome (old humanoid was 5.3u).
         from ursina import scene as _scene
         self.root = Entity(parent=parent if parent is not None else _scene,
-                           scale=1.6)
+                           scale=0.85)
         c = self.root
-        # legs
-        self.leg_l = Entity(model="cube", parent=c, position=(-0.22, 0.55, 0),
-                            scale=(0.34, 1.1, 0.4), color=SUIT)
-        self.leg_r = Entity(model="cube", parent=c, position=(0.22, 0.55, 0),
-                            scale=(0.34, 1.1, 0.4), color=SUIT)
-        # torso + accent chest plate
-        Entity(model="cube", parent=c, position=(0, 1.55, 0),
-               scale=(0.95, 1.05, 0.6), color=SUIT)
-        Entity(model="cube", parent=c, position=(0, 1.65, 0.31),
-               scale=(0.6, 0.5, 0.08), color=accent)
-        # arms
-        self.arm_l = Entity(model="cube", parent=c, position=(-0.62, 1.6, 0),
-                            scale=(0.28, 0.95, 0.34), color=SUIT)
-        self.arm_r = Entity(model="cube", parent=c, position=(0.62, 1.6, 0),
-                            scale=(0.28, 0.95, 0.34), color=SUIT)
-        # backpack (O2) + accent stripe
-        Entity(model="cube", parent=c, position=(0, 1.65, -0.45),
-               scale=(0.7, 0.9, 0.35), color=C(0.65, 0.66, 0.70))
-        Entity(model="cube", parent=c, position=(0, 1.65, -0.64),
-               scale=(0.7, 0.15, 0.05), color=accent)
-        # helmet + reflective visor + accent ring
-        Entity(model="sphere", parent=c, position=(0, 2.45, 0), scale=0.78,
-               color=SUIT, smooth=True)
-        Entity(model="sphere", parent=c, position=(0, 2.45, 0.24), scale=0.60,
-               color=VISOR, shininess=100, smooth=True)
-        Entity(model=Cylinder(resolution=10, radius=0.5, start=-0.5, height=1), parent=c, position=(0, 2.12, 0),
-               scale=(0.62, 0.14, 0.62), color=accent)
-        # ID number on chest + nameplate overhead
-        Text(text=f"A{agent_id:02d}", parent=c, position=(0, 1.62, 0.37),
-             scale=0.28, color=color.black, origin=(0, 0))
+        suit = accent
+        pack = _mix(accent, C(0.25, 0.25, 0.30), 0.45)
+        # --- stubby legs (swing while walking) + boot bands
+        self.leg_l = Entity(model=Cylinder(resolution=10, radius=0.13,
+                                           start=0, height=0.46),
+                            parent=c, position=(-0.14, 0.46, 0), color=suit)
+        self.leg_r = Entity(model=Cylinder(resolution=10, radius=0.13,
+                                           start=0, height=0.46),
+                            parent=c, position=(0.14, 0.46, 0), color=suit)
+        for lx in (-0.14, 0.14):
+            Entity(model=Cylinder(resolution=10, radius=0.145, start=0,
+                                  height=0.13), parent=c,
+                   position=(lx, 0.13, 0), color=BOOT)
+        # --- bean body: column + dome (head and torso are one mass)
+        Entity(model=Cylinder(resolution=14, radius=0.36, start=0,
+                              height=0.80), parent=c,
+               position=(0, 0.46, 0), color=suit, smooth=True)
+        Entity(model="sphere", parent=c, position=(0, 1.26, 0), scale=0.72,
+               color=suit, smooth=True)
+        # --- visor bump (front, upper third): wide silver capsule
+        Entity(model="sphere", parent=c, position=(0, 1.32, 0.28),
+               scale=(0.44, 0.28, 0.26), color=VISOR, shininess=90,
+               smooth=True)
+        # --- backpack box (back, mid height) in a darker suit shade
+        Entity(model="cube", parent=c, position=(0, 1.00, -0.40),
+               scale=(0.42, 0.44, 0.22), color=pack)
+        # --- ID on the belly + nameplate/status overhead
+        Text(text=f"A{agent_id:02d}", parent=c, position=(0, 0.85, 0.38),
+             scale=0.24, color=color.black, origin=(0, 0))
         self.name_label = Text(text=f"AGENT {agent_id:02d}", parent=c,
-                               position=(0, 3.3, 0), scale=0.9,
+                               position=(0, 2.15, 0), scale=0.9,
                                color=accent, origin=(0, 0), billboard=True)
-        self.status_label = Text(text="", parent=c, position=(0, 3.0, 0),
+        self.status_label = Text(text="", parent=c, position=(0, 1.95, 0),
                                  scale=0.7, color=color.white, origin=(0, 0),
                                  billboard=True)
         self._phase = agent_id * 1.7
         self._moving = False
         # ground ring so the agent reads from orbit/iso distance
         Entity(model=Cylinder(resolution=16, radius=0.5, start=-0.5, height=1),
-               parent=self.root, position=(0, 0.06, 0), scale=(3.4, 0.12, 3.4),
+               parent=self.root, position=(0, 0.06, 0), scale=(2.6, 0.12, 2.6),
                color=C(accent.r, accent.g, accent.b, 0.5), transparent=True)
 
     def set_engine_pose(self, x, z, y_ground, facing_deg=None, alive=True):
@@ -90,17 +97,17 @@ class Agent3D:
                 self.root.rotation_y = facing_deg
 
     def animate(self, dt):
+        # bean walk: leg swing + a slight waddle roll (no arms to pump)
         if not self._moving:
-            for part in (self.leg_l, self.leg_r, self.arm_l, self.arm_r):
-                part.rotation_x = lerp3(part.rotation_x, 0)
+            self.leg_l.rotation_x = lerp3(self.leg_l.rotation_x, 0)
+            self.leg_r.rotation_x = lerp3(self.leg_r.rotation_x, 0)
+            self.root.rotation_z = lerp3(self.root.rotation_z, 0)
             return
-        import ursina
         self._phase += dt * 9
-        s = math.sin(self._phase) * 28
+        s = math.sin(self._phase) * 24
         self.leg_l.rotation_x = s
         self.leg_r.rotation_x = -s
-        self.arm_l.rotation_x = -s * 0.7
-        self.arm_r.rotation_x = s * 0.7
+        self.root.rotation_z = math.sin(self._phase) * 3
 
     def set_status(self, energy, health):
         self.status_label.text = f"E{int(energy)} H{int(health)}"
