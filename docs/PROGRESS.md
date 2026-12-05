@@ -26,11 +26,21 @@ Format: `## YYYY-MM-DD — <agent> — <one-line summary>`
   stamp -> 0.4.0-engine + changelog, ADR docs/decisions/0010.
 - Narrator knows repairs/breakdowns (`repairs`, `breakdowns` columns in
   `compare`); repair-produced "structure" no longer miscounted as a build.
-- Headline behavior result (seed 42, bot v2, 4 agents, 120 sols):
-  baseline4 -> sol_cap, 0 deaths, 25-streak; maint4 -> **colony_dead sol 55,
-  4 deaths, 4 breakdowns, 0 repairs**. Scripted crew mines perfectly and
-  never maintains: machines fail in cascade (s4@37 -> s7@47 -> s3@48 ->
-  s10@54, deaths follow). The maintenance gap is measured LLM headroom.
+- Headline behavior result, FINAL tuned scenario (seeds 42/7/13/50/51, 4
+  agents, 120 sols): baseline4 v2 -> sol_cap 0 deaths (unchanged, hash
+  pinned). On maint4: **bot v2 (never repairs) dies on 5/5 seeds (sols
+  82-95)** — half-tier output starves the ledger; **bot v3 (v2 + one
+  dedicated mechanic + storage-aware triage) caps 5/5 seeds**, 18-25
+  repairs, 0 breakdowns, <=1 death. Same seeds, same world: the only
+  difference is the maintenance instinct. v3 is byte-identical to v2 on
+  non-degradation worlds (pinned hash test).
+- Bot v3 (`--bot v3`): mechanic = agent id ending '3'; everyone else keeps
+  v2 mining + opportunistic repairs (<=45 integrity within 2 tiles).
+  Triage orders machines by what storage is LOW on — the first version
+  chased lowest integrity and starved the colony beside 100% power.
+- maint4 tuning trail (measured): wear 1/2/3 unsurvivable for any scripted
+  4-crew (1 mechanic ~6 wear/sol vs ~15 demand); 1/1/1 gives the clean
+  v2-dies / v3-caps separation. Details in ADR-0010.
 - 3D: delivered run_fluid.mp4 (interpolated agents, ground rings, 8 f/sol,
   48 s) — verified 42% pixel motion + HUD advance.
 

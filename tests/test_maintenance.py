@@ -81,14 +81,16 @@ class TestDegradation(unittest.TestCase):
         st = _world(integrity=100)
         st, rep = step(st, [act("a1", type="wait")])
         st0 = rep["state"]["structures"][0]
-        self.assertEqual(st0["integrity"], 100 - 2)      # extractor wear 2
+        self.assertEqual(st0["integrity"],
+                         100 - scen.load(MAINT)["degradation"]["extractor"])
 
     def test_storm_extra_wear(self):
         st = _world(integrity=100)
         st["weather"]["storm_ticks_left"] = 3
         _, rep = step(st, [act("a1", type="wait")])
+        deg = scen.load(MAINT)["degradation"]
         self.assertEqual(rep["state"]["structures"][0]["integrity"],
-                         100 - 2 - 1)                    # + storm_extra
+                         100 - deg["extractor"] - deg["storm_extra"])
 
     def test_half_tier_output_below_66(self):
         st = _world(integrity=65, storage={"power": 20, "water": 60,
@@ -101,8 +103,9 @@ class TestDegradation(unittest.TestCase):
     def test_dead_tier_no_output_no_wear(self):
         st = _world(integrity=30)
         _, rep = step(st, [act("a1", type="wait")])
+        deg = scen.load(MAINT)["degradation"]
         self.assertEqual(rep["state"]["structures"][0]["integrity"],
-                         30 - 2)                         # still wears at tier1
+                         30 - deg["extractor"])          # still wears at tier1
         st = _world(integrity=0)
         w0 = st["storage"]["water"]
         _, rep = step(st, [act("a1", type="wait")])
@@ -110,7 +113,8 @@ class TestDegradation(unittest.TestCase):
         self.assertEqual(rep["state"]["structures"][0]["integrity"], 0)
 
     def test_breakdown_event_fires_once_at_zero(self):
-        st = _world(integrity=2)                          # wear 2 -> 0
+        wear = scen.load(MAINT)["degradation"]["extractor"]
+        st = _world(integrity=wear)                       # wear -> 0
         _, rep = step(st, [act("a1", type="wait")])
         bds = [e for e in rep["events"] if e["type"] == "breakdown"]
         self.assertEqual(len(bds), 1)
@@ -178,11 +182,51 @@ class TestScenarioAndDocs(unittest.TestCase):
         self.assertRegex(wb, r"66\+.*HALF at 33-65")
         self.assertRegex(wb, rf"repair.*\+{rules.REPAIR_YIELD}\s+integrity")
         # the scenario file itself must keep its documented numbers
-        self.assertEqual(deg["extractor"], 2)
+        self.assertEqual(deg["extractor"], 1)
+        self.assertEqual(deg["greenhouse"], 1)
 
     def test_harness_shape_accepts_repair(self):
         from marscolony.harness import validate_action_shape
         self.assertIsNone(validate_action_shape({"type": "repair"}))
+
+
+class TestBotV3(unittest.TestCase):
+    """Bot v3 = v2 + one dedicated mechanic (ADR-0010). On old worlds it
+    must be byte-identical to v2; on maint4 it must actually maintain."""
+
+    def test_v3_byte_identical_to_v2_without_degradation(self):
+        from marscolony.bots import (new_memory_v2, new_memory_v3,
+                                     scripted_policy_v2, scripted_policy_v3)
+        from marscolony.runner import metrics_from_trace
+        path = tmp("v3ident.jsonl")
+        run_episode(seed=42, n_agents=4, max_ticks=120, trace_path=path,
+                    scenario="baseline4", policy=scripted_policy_v3,
+                    memory_factory=new_memory_v3)
+        self.assertEqual(
+            metrics_from_trace(path)["final_state_hash"],
+            "d5e6b6ab6dd2326809beb554672ece41e9cf2023a52bdf59ac79df75a1d21d34")
+
+    def test_v3_survives_maint4_seed50(self):
+        """Pinned reference: seed 50, 4 agents, 120 sols — v2 dies at ~70
+        sols; v3's mechanic keeps every machine out of breakdown."""
+        from marscolony.bots import new_memory_v3, scripted_policy_v3
+        path = tmp("v3maint.jsonl")
+        res = run_episode(seed=50, n_agents=4, max_ticks=120, trace_path=path,
+                          scenario=MAINT, policy=scripted_policy_v3,
+                          memory_factory=new_memory_v3)
+        self.assertEqual(res["outcome"], "sol_cap")
+        self.assertEqual(res["deaths"], [])
+        with open(path) as f:
+            ticks = [json.loads(l) for l in f
+                     if json.loads(l).get("kind") == "tick"]
+        repairs = sum(1 for r in ticks for a in r["actions"]
+                      if a["action"]["type"] == "repair"
+                      and a["status"] == "ok")
+        breakdowns = sum(1 for r in ticks
+                         for e in (r.get("events") or [])
+                         if e["type"] == "breakdown")
+        self.assertGreater(repairs, 10)
+        self.assertEqual(breakdowns, 0)
 
 
 if __name__ == "__main__":

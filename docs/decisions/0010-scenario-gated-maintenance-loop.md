@@ -36,20 +36,27 @@ this decision must not disturb that.
    `no_degradation`, `structure_healthy`, `insufficient_energy`.
 6. Observations expose `integrity` per structure **only when present**, so
    agent-facing observation hashes for old scenarios are unchanged.
-7. First scenario: `maint4` = baseline4 + wear (panel 1, extractor 2,
-   greenhouse 3, storm +1). Numbers live in the scenario file and are
-   asserted against the worldbook text by the guard tests.
+7. First scenario: `maint4` = baseline4 + wear (panel/extractor/greenhouse
+   all 1/sol, storms +1). The FIRST draft (1/2/3) was unsurvivable by any
+   4-agent scripted crew: one mechanic neutralises ~6 wear/sol against a
+   ~15/sol demand — measured, not assumed. Tuning to 1/1/1 keeps the
+   pressure honest: the non-repairing bot still dies on 5/5 seeds (sols
+   82-95, starvation as half-tier output undershoots the ledger), while a
+   crew with one mechanic caps 5/5 seeds. Numbers live in the scenario
+   file and are asserted against the worldbook text by the guard tests.
 
 ## Consequences
 
 - Old traces replay bit-exact (degradation absent); 0.4.0 traces from
   maint4 replay only with >= 0.4.0 (engine version pin in trace header
   already refuses mismatches, ADR-0008).
-- Bot v2 has **no repair instinct** — on maint4 its machines grind to 0 and
-  the colony dies or limps. That is the behavioral headroom the LLM agents
-  are meant to fill ("noticed integrity dropping, walked over, repaired").
-  A scripted repair policy, if ever needed, becomes bot v3 — never a silent
-  v2 change (baselines must stay frozen).
+- Bot v2 has **no repair instinct** — on maint4 its machines drop through
+  the half-output tiers and the colony starves (5/5 seeds die sols 82-95
+  while still producing at half rate — dying of TIERS, not wrecks).
+  Bot v3 (one dedicated mechanic) caps the same 5/5 seeds. That gap is
+  the behavioral headroom the LLM agents are meant to fill ("noticed
+  integrity dropping, walked over, repaired"). A scripted repair policy
+  became bot v3 — never a silent v2 change (baselines must stay frozen).
 - The maintenance loop is the template for the remaining §6 verbs:
   scenario-gated state keys, tiered/validated effects, logged rejections,
   event on threshold, engine-first + tests + narrator support per verb.

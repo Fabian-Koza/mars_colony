@@ -503,3 +503,69 @@ def scripted_policy_v2(obs: dict, mem: dict) -> dict:
     if tgt is not None:
         return _steer(obs, mem, tgt)
     return _steer(obs, mem, None, id_off)     # seek: expanding spiral
+
+
+# ---------------------------------------------------------------- bot v3
+# ADR-0010: v2 + a maintenance instinct, so maint4 has a scripted
+# reference that MAINTAINS. v2 stays frozen as the non-repairing baseline —
+# LLM crews are scored against v2's "mines perfectly, never repairs".
+
+REPAIR_TRIGGER = 66        # mechanic attends machines at/below this integrity
+REPAIR_TRIGGER_OPP = 45    # non-mechanics only self-initiate below this…
+REPAIR_OPP_RANGE = 2       # …and only for machines within this many tiles
+REPAIR_MIN_ENERGY = 8      # repair costs 6; +2 margin to not strand myself
+
+
+def new_memory_v3() -> dict:
+    return new_memory_v2()                   # v3 adds no memory keys
+
+
+def _repair_priority_key(obs: dict):
+    """Triage by WHAT THE COLONY IS RUNNING LOW ON, not lowest integrity:
+    a colony drowning in surplus power dies of starvation while the
+    mechanic services panels (measured). Urgent type first, then worst."""
+    st = obs["colony_storage"]
+    urgent = (("greenhouse", st.get("food", 99) <= 12),
+              ("extractor", st.get("o2", 99) <= 12),
+              ("panel", st.get("power", 99) <= 15))
+
+    def key(s):
+        u = any(t == s["type"] and low for t, low in urgent if low)
+        return (0 if u else 1, s["integrity"], s["x"], s["y"])
+    return key
+
+
+def scripted_policy_v3(obs: dict, mem: dict) -> dict:
+    """v2 + division of labour (ADR-0010): the agent whose id ends in '3'
+    (ord % 4 == 3) is the MECHANIC — it travels to the most-broken machine
+    and repairs it; everyone else keeps v2's mining economy and only fixes
+    a badly-hurt (<=45) machine within 2 tiles in passing. One mechanic
+    costs the crew at most 25% of mining throughput; a repair-all crew
+    starves the water ledger trying to be tidy (measured under maint4
+    tuning: dead by sol 38). With the tuned maint4: v2 dies 5/5 seeds,
+    v3 caps 5/5. In non-degradation worlds no structure carries integrity,
+    so this is literally scripted_policy_v2 — byte-identical."""
+    me = obs["self"]
+    x, y = me["x"], me["y"]
+    broken = sorted(
+        (s for s in obs["structures"]
+         if isinstance(s.get("integrity"), int)
+         and s["integrity"] <= REPAIR_TRIGGER),
+        key=_repair_priority_key(obs))
+    if broken:
+        mechanic = ord(me["id"][-1]) % 4 == 3
+        target = broken[0] if mechanic else next(
+            (s for s in broken
+             if s["integrity"] <= REPAIR_TRIGGER_OPP
+             and abs(s["x"] - x) + abs(s["y"] - y) <= REPAIR_OPP_RANGE),
+            None)
+        if target is not None:
+            tgt = (target["x"], target["y"])
+            if (x, y) == tgt:
+                if me["energy"] >= REPAIR_MIN_ENERGY:
+                    return {"type": "repair"}
+                return {"type": "rest"}
+            if me["energy"] >= 12:          # one step (2) + reserve
+                return _steer(obs, mem, tgt)
+            return {"type": "rest"}          # too tired: recover, retry next sol
+    return scripted_policy_v2(obs, mem)

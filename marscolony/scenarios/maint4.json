@@ -1,13 +1,13 @@
 {
   "name": "maint4",
-  "comment": "baseline4 + maintenance loop (ADR-0010). Same 4-crew water-ledger world as baseline4, but every machine wears down while running: panel -1, extractor -2, greenhouse -3 integrity per operating sol, +1 extra during dust storms. Output halves below 66 integrity and stops below 33; a machine at 0 emits a breakdown event and stays dark until repaired (repair: 6 energy, +35 integrity, agent must stand on the tile). The skill being tested shifts from 'keep the water ledger positive' to 'keep it positive WHILE servicing equipment' — the maintenance duty is the behavioral differentiator between scripted and LLM crews. Wear numbers here are mirrored in worldbook.md and asserted by tests/test_maintenance.py.",
+  "comment": "baseline4 + maintenance loop (ADR-0010). Same 4-crew water-ledger world as baseline4, but every machine wears down: panel, extractor and greenhouse all lose 1 integrity per operating sol, +1 extra during dust storms. Output halves below 66 integrity and stops below 33; a machine at 0 emits a breakdown event and stays dark until repaired (repair: 6 energy, +35 integrity, agent must stand on the tile). The skill being tested shifts from 'keep the water ledger positive' to 'keep it positive WHILE servicing equipment' — bot v2 (never repairs) dies here while maintaining crews survive; the maintenance duty is the behavioral differentiator between scripted and LLM crews. Wear numbers here are mirrored in worldbook.md and asserted by tests/test_maintenance.py.",
   "deposits": {
     "ice": {"density_pct": 20, "amount_min": 100, "amount_max": 260}
   },
   "degradation": {
     "panel": 1,
-    "extractor": 2,
-    "greenhouse": 3,
+    "extractor": 1,
+    "greenhouse": 1,
     "storm_extra": 1
   }
 }
