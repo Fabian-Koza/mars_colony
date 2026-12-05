@@ -38,6 +38,15 @@ Headless CI smoke (six camera captures, exit 0 = render pipeline healthy):
 xvfb-run -a ~/.venvs/ursina3d/bin/python -m marscolony3d --trace T --smoke OUTDIR
 ```
 
+Full-run video (one entire trace -> mp4; orbiting iso camera, day/night
+time-lapse, engine storms/HUD included; needs ffmpeg on PATH):
+
+```
+python -m marscolony3d --trace run.trace.jsonl --video run.mp4
+# tuning: --video-fps-sol 4 (frames per sol) --video-fps 24 --video-size 1280x720
+# headless: wrap in xvfb-run; expect ~1-3 s/frame on software GL
+```
+
 ## Engine quirks found (ursina 8.3.0, keep in mind)
 
 * `Ursina` is a singleton — cannot subclass; compose it inside an `Entity`.

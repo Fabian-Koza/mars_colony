@@ -15,6 +15,7 @@ AGENT_COLORS = [C(0.20, 0.45, 0.95),   # 01 blue
                 C(0.65, 0.35, 0.90)]   # 04 purple
 SUIT = C(0.90, 0.90, 0.92)
 VISOR = C(0.30, 0.50, 0.65)
+INSTANT = False   # True = snap agents (video mode); False = tween walks
 
 
 class Agent3D:
@@ -69,12 +70,14 @@ class Agent3D:
         self.alive = alive
         self.root.enabled = True
         self.root.alpha = 1.0 if alive else 0.35
-        if self._moving:
+        if self._moving and not INSTANT:
             self.root.animate_position(target, 0.45, curve=curve.in_out_quad)
             if facing_deg is not None:
                 self.root.animate_rotation_y(facing_deg, 0.3)
         else:
             self.root.position = target
+            if facing_deg is not None:
+                self.root.rotation_y = facing_deg
 
     def animate(self, dt):
         if not self._moving:

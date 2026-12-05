@@ -23,6 +23,10 @@ Format: `## YYYY-MM-DD — <agent> — <one-line summary>`
 - Headless CI smoke: `--smoke OUTDIR` under xvfb captures 6 camera modes,
   exit 0 = healthy. Verified visually per capture. Runnable on this
   headless host: `~/.venvs/ursina3d/bin/python -m marscolony3d --trace T`.
+- `--video OUT.mp4` (2026-12-05b): records a WHOLE run — N frames/sol, slow
+  300° iso orbit, sun sweeps one day per sol (time-lapse), agent tweens
+  disabled (agents3d.INSTANT), ffmpeg libx264 encode. Validated end-to-end
+  on a 6-sol stub; full demo run rendering.
 - README documents the ursina-8.3.0 API traps (singleton Ursina, no
   color.color(), procedural Cone/Cylinder, animate_* tweens, linear-fog
   tuple for fog_density, screenshot API, frame-counted smoke steps — time
