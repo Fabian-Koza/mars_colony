@@ -25,8 +25,10 @@ def main():
                     help="capture demo screenshots headless and exit")
     ap.add_argument("--video", metavar="OUT.mp4", default=None,
                     help="record the ENTIRE trace to an mp4 (headless-friendly) and exit")
-    ap.add_argument("--video-fps", type=int, default=30, help="mp4 frame rate")
-    ap.add_argument("--video-fps-sol", type=int, default=3,
+    ap.add_argument("--video-fps", type=int, default=20, help="mp4 frame rate")
+    ap.add_argument("--video-day-sols", type=float, default=6.0,
+                    help="sols per full day/night sweep in the video")
+    ap.add_argument("--video-fps-sol", type=int, default=8,
                     help="rendered frames per sol (higher = smoother/longer encode)")
     ap.add_argument("--video-size", type=_size, default=None, metavar="WxH",
                     help="render resolution (default 1280x720)")
@@ -78,12 +80,27 @@ def run_video(app, args):
         if n >= n_frames:
             return _finish_video(app, args, frames, out, n_frames, st)
         sol, j = divmod(n, per_sol)
+        f = (j + 0.5) / per_sol
         app.rig.set_mode("iso")
-        app.rig.iso_yaw = 15.0 + 300.0 * sol / max(1, total - 1)
+        app.rig.iso_yaw = 15.0 + 300.0 * (sol + f) / max(1, total - 1)
         app.rig.iso_dist = 150.0
         if sol != app.sol:
             app.update_snapshot(sol)
-        app.env.t = (0.02 + 0.96 * (j + 0.5) / per_sol) % 1.0
+        # smooth agent motion: interpolate engine grid positions in-sol
+        p0, p1 = app.agent_positions(sol), app.agent_positions(sol + 1)
+        for ag, a0, a1 in zip(app.agents, p0, p1):
+            if a0 is None:
+                ag.root.enabled = False
+                continue
+            if a1 is None:
+                a1 = a0
+            ag.set_engine_pose(a0[0] + (a1[0] - a0[0]) * f,
+                               a0[1] + (a1[1] - a0[1]) * f,
+                               a0[2] + (a1[2] - a0[2]) * f,
+                               alive=a1[3])
+            ag.set_status(a1[4].get("energy", 0), a1[4].get("health", 0))
+        # day/night sweep period (--video-day-sols)
+        app.env.t = (0.02 + 0.96 * ((sol + f) / max(0.5, args.video_day_sols)) % 1.0) % 1.0
         app.env.update(0.4)               # push sky/fog/sun for this t
         app.engine.screenshot(os.path.join(frames, f"f{n:05d}.png"),
                               defaultFilename=False)

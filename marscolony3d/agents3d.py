@@ -62,6 +62,10 @@ class Agent3D:
                                  billboard=True)
         self._phase = agent_id * 1.7
         self._moving = False
+        # ground ring so the agent reads from orbit/iso distance
+        Entity(model=Cylinder(resolution=16, radius=0.5, start=-0.5, height=1),
+               parent=self.root, position=(0, 0.06, 0), scale=(3.4, 0.12, 3.4),
+               color=C(accent.r, accent.g, accent.b, 0.5), transparent=True)
 
     def set_engine_pose(self, x, z, y_ground, facing_deg=None, alive=True):
         target = Vec3(x, y_ground, z)

@@ -66,6 +66,28 @@ class MarsColonyApp(Entity):
         self.update_snapshot(self.sol)
 
     # ------------------------------------------------------------------
+    def agent_positions(self, i):
+        """World positions of the 4 agents at trace index i (no side effects)."""
+        s = self.source.snapshot(max(0, min(i, len(self.source) - 1)))
+        cx, cz = self.colony_center
+        out = []
+        for k in range(4):
+            eng = None
+            for a in s["agents"]:
+                if a["id"] in (f"a{k + 1}", f"agent_{k}"):
+                    eng = a
+            if eng is None and k < len(s["agents"]):
+                eng = s["agents"][k]
+            if eng is None:
+                out.append(None)
+                continue
+            wx = (eng["x"] + 0.5) * CELL
+            wz = (eng["y"] + 0.5) * CELL
+            y = 0.35 if abs(wx - cx) < 56 and abs(wz - cz) < 56 \
+                else self.terrain.height(wx, wz)
+            out.append((wx, wz, y, eng["alive"], eng))
+        return out
+
     def update_snapshot(self, i):
         self.sol = max(0, min(i, len(self.source) - 1))
         s = self.source.snapshot(self.sol)
