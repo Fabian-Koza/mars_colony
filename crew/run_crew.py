@@ -19,7 +19,7 @@ import urllib.request
 from marscolony.harness import OpenAICompatClient, prompt_info
 from marscolony.runner import run_episode
 
-from crew.role_policy import ROLES_PATH, RolePolicy, load_roles
+from crew.role_policy import ROLES_PATH, Mailbox, RolePolicy, load_roles
 
 BASE_URL = "https://api.ai.ustp.host/v1"
 DEFAULT_MODEL = "vllm/Qwen3.8-27B-FP8"
@@ -74,10 +74,13 @@ def print_crew_log(trace_path: str, roles: dict) -> None:
             name = roles.get(a["agent"], {}).get("name", a["agent"])
             action = dict(a["action"])
             why = action.pop("rationale", "")
+            said = action.pop("say", "")
             status = "ok" if a["status"] == "ok" else f"ABGELEHNT: {a['reason']}"
             print(f"  {name:<7} {json.dumps(action):<45} {status}")
             if why:
                 print(f"          \"{why}\"")
+            if said:
+                print(f"          FUNK: \"{said}\"")
         for d in t.get("deaths") or []:
             print(f"  !!! TOD: {d}")
 
@@ -86,6 +89,8 @@ def main(argv=None):
     p = argparse.ArgumentParser(description="Mars Colony mit Crew-Rollen")
     p.add_argument("--condition", choices=["roles", "plain"], default="roles",
                    help="roles = Crew mit Rollen, plain = ohne Rollen (beide mit Begründung)")
+    p.add_argument("--talk", action="store_true",
+                   help="Agenten können miteinander reden (Nachricht kommt im nächsten Sol an)")
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--agents", type=int, default=4)
     p.add_argument("--sols", type=int, default=3)
@@ -103,7 +108,9 @@ def main(argv=None):
     if not api_key:
         sys.exit("Fehler: VLLM_API_KEY fehlt. Zuerst: source ~/razia/start.sh")
 
-    out = args.out or f"runs/{args.condition}_s{args.seed}.trace.jsonl"
+    # eigener Dateiname, damit Läufe ohne Reden nicht überschrieben werden
+    tag = args.condition + ("_talk" if args.talk else "")
+    out = args.out or f"runs/{tag}_s{args.seed}.trace.jsonl"
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
 
     # 2) Ein gemeinsamer LLM-Client für alle Agenten
@@ -113,15 +120,16 @@ def main(argv=None):
     #    Reihenfolge a1, a2, a3, a4 auf (wie in Fabians __main__.py).
     roles = load_roles() if args.condition == "roles" else {}
     counter = {"n": 0}
+    mailbox = Mailbox() if args.talk else None     # EIN Postfach für alle
 
     def factory():
         counter["n"] += 1
         agent_id = f"a{counter['n']}"
         # Beide Gruppen nutzen RolePolicy -> beide schreiben eine Begründung.
         # "plain" bekommt roles = {} -> keine Rolle. Einziger Unterschied: die Rolle.
-        return RolePolicy(client, agent_id, roles=roles)
+        return RolePolicy(client, agent_id, roles=roles, mailbox=mailbox)
 
-    print(f"Starte: {args.condition}, Modell {args.model}, Seed {args.seed}, "
+    print(f"Starte: {tag}, Modell {args.model}, Seed {args.seed}, "
           f"{args.sols} Sols, {args.agents} Agenten ...")
 
     # 4) Simulation laufen lassen (Fabians Engine)
@@ -137,6 +145,7 @@ def main(argv=None):
     # 5) Experiment-Infos speichern (Fabians Trace-Kopf kennt keine Rollen)
     meta = {
         "condition": args.condition,
+        "talk": args.talk,
         "seed": args.seed, "sols": args.sols, "agents": args.agents,
         "scenario": args.scenario, "model": args.model,
         "roles_sha256": file_sha256(ROLES_PATH) if args.condition == "roles" else None,
