@@ -7,6 +7,42 @@ Format: `## YYYY-MM-DD — <agent> — <one-line summary>`
 
 ---
 
+## 2026-12-05 — Hermes — marscolony3d: Ursina 3D renderer for engine traces (branch `Nafi`, phase 1 of the 3D spec)
+
+**Done**
+- New package `marscolony3d/` (renderer ONLY; engine untouched, ADR-0001 kept:
+  sim state flows one way — trace ticks -> scene). Implements spec sections
+  2,3,4,5,7,10-phase1: deterministic heightfield terrain w/ craters+rocks+
+  mountains, octagonal command centre + 8 facilities at the agreed compass
+  layout joined by pressurised corridors, per-building interior kits,
+  cutaway roofs (OFF by default; walls ghost to 35% alpha so agents inside
+  stay visible), 4 astronaut avatars (blue/orange/green/purple, walk anim,
+  nameplate + E/H status), 5 cameras (1-5 keys), day/night cycle,
+  engine-driven dust-storm fog, HUD (sol/clock/storage/streak/storm),
+  sol stepping + play mode.
+- Headless CI smoke: `--smoke OUTDIR` under xvfb captures 6 camera modes,
+  exit 0 = healthy. Verified visually per capture. Runnable on this
+  headless host: `~/.venvs/ursina3d/bin/python -m marscolony3d --trace T`.
+- README documents the ursina-8.3.0 API traps (singleton Ursina, no
+  color.color(), procedural Cone/Cylinder, animate_* tweens, linear-fog
+  tuple for fog_density, screenshot API, frame-counted smoke steps — time
+  delays are useless at 2 fps software GL).
+
+**Notes**
+- Engine test suite: 10 failures in tests/test_scenarios.py are PRE-EXISTING
+  on `engine` under python3.12 (verified by branch-switch) — interpreter-
+  dependent, not caused by this work. Earlier 74/74 was a different python.
+- Flat-shaded look: lit shaders (colored_lights) black out terrain on llvmpipe
+  without UVs and generally misbehave headless; phase 1 ships unlit.
+
+**Next (phase 2)**
+- §6 interactions (doors/repair/transport) as new engine actions + click targets.
+- §8 extended resources (materials, spares, hunger/thirst), SQLite event log.
+- LangChain + LM Studio drivers; plotly observer dashboard; third/first
+  camera polish (currently clips into building geometry); shadows on real GPU.
+
+---
+
 ## 2026-11-30 — Hermes — Bot v2 (success-capable, crew-scaled) + baseline4 4-crew scenario
 
 **Done**
