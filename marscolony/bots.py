@@ -34,6 +34,7 @@ DIRS = [(1, 0), (0, 1), (-1, 0), (0, -1)]
 
 
 def new_memory() -> dict:
+    _LEAN["active"] = False
     return {"known_ice": [], "ice_at": None, "target": None,
             "phase": "seek", "mined": 0, "built": [],
             "build_spot": None, "spots_used": [],
@@ -221,7 +222,14 @@ PLAN = ["panel", "extractor", "greenhouse",
         "panel", "panel", "panel"]
 # mirror of the engine's build costs (observation does not expose them —
 # the worldbook teaches them to LLM agents; a guard test keeps these honest)
-BUILD_COST_V2 = {"panel": 10, "extractor": 15, "greenhouse": 20}
+BUILD_COST_V2 = {"panel": 10, "extractor": 15, "greenhouse": 20,
+                 "generator": 12, "store": 10}   # mirror of engine BUILD_COST
+# ADR-0011 (workshop): policy context for bot v4 episodes. One policy per
+# episode (runner guarantee), so a module flag is safe and keeps v2/v3
+# call sites untouched.
+_LEAN = {"active": False}
+POWER_LV_TRIGGER = 15        # store this low -> workshop act on that ledger
+MAX_LEVEL_LV = 3             # mirror of rules.MAX_LEVEL
 CORE_DONE = {"panel": 2, "extractor": 2, "greenhouse": 2}  # crew-of-4 alive
 BUILD_RESERVE = 15     # don't spend water below cost + this
 MINE_ENERGY = 8        # only volunteer to mine with this margin
@@ -235,6 +243,7 @@ def new_memory_v2() -> dict:
     """known_ice: {(x, y): last_seen_ice_amount} — knowledge persists once
     earned (ADR-0004 revealed deposits); out-of-view tiles keep their last
     amount so crew can travel to remembered ice instead of wandering."""
+    _LEAN["active"] = False
     return {"known_ice": {}, "steps": 0, "last": None, "alt": False,
             "crew_at": None}
 
@@ -264,9 +273,25 @@ def _next_build(obs: dict):
       structure jumps the queue (paid for even from a thin bank);
     * surplus deferral: once the crew-of-4 core is up, extra structures are
       a luxury — build them only from a banked reserve, so thin worlds do
-      not drown in structure water-draw they cannot feed."""
+      not drown in structure water-draw they cannot feed.
+    ADR-0011: while the LEAN flag is on (bot v4 episodes) the plan is one
+    of each core room — duplication only by explicit workshop decision."""
     counts = _built_counts(obs)
     storage = obs["colony_storage"]
+    if _LEAN["active"]:
+        # ADR-0012: in a storeroom world the death timer is AIR — the trio
+        # order becomes extractor first (power without air is heat death;
+        # air without power can be bridged by the starting panel pool).
+        order = (("extractor", "panel", "greenhouse")
+                 if obs["self"].get("carried") is not None
+                 else ("panel", "extractor", "greenhouse"))
+        for t in order:
+            if counts.get(t, 0) < 1:
+                return t
+        if storage["power"] <= POWER_LV_TRIGGER and \
+                not counts.get("generator"):
+            return "generator"
+        return None
     if all(counts.get(t, 0) >= n for t, n in CORE_DONE.items()):
         surplus_first_missing = None
         seen = {"panel": 0, "extractor": 0, "greenhouse": 0}
@@ -292,14 +317,25 @@ def _next_build(obs: dict):
 
 def _is_ops(obs: dict) -> bool:
     c = _built_counts(obs)
+    if _LEAN["active"]:
+        return all(c.get(t, 0) >= 1
+                   for t in ("panel", "extractor", "greenhouse"))
     return all(c.get(t, 0) >= n for t, n in CORE_DONE.items())
 
 
 def _water_sink(obs: dict) -> int:
-    """Water drawn per sol by visible crew consumption + structure inputs."""
-    c = _built_counts(obs)
+    """Water drawn per sol by visible crew consumption + structure inputs.
+    ADR-0011: structure inputs scale with room LEVEL (v2/v3 worlds carry no
+    levels — get-default keeps those runs byte-identical)."""
     crew = 1 + sum(1 for o in obs["nearby_agents"] if o["alive"])
-    return crew + 2 * c.get("extractor", 0) + 1 * c.get("greenhouse", 0)
+    w = 0
+    for s in obs["structures"]:
+        lv = s.get("level", 1)
+        if s["type"] == "extractor":
+            w += 2 * lv
+        elif s["type"] == "greenhouse":
+            w += 1 * lv
+    return crew + w
 
 
 def _base_pos(obs: dict):
@@ -533,6 +569,286 @@ def _repair_priority_key(obs: dict):
         u = any(t == s["type"] and low for t, low in urgent if low)
         return (0 if u else 1, s["integrity"], s["x"], s["y"])
     return key
+
+
+def new_memory_v4() -> dict:
+    return new_memory_v2()
+
+
+def _lv(s: dict) -> int:
+    return s.get("level", 1)
+
+
+def _workshop_plan(obs: dict):
+    """The workshop decision beyond building the trio: upgrade the room
+    whose ledger is thinnest. Returns the target structure or None.
+    ("thinnest" = store at/below POWER_LV_TRIGGER; otherwise mining
+    economics rule and no upgrade is forced.)
+
+    Storeroom-world boot override: a lv1 extractor against 4 crew is
+    NET-NEGATIVE air (2 o2/sol in, 4 out), so upgrading it can outrank
+    the unfinished trio — the colony dies of asphyxiation before a food
+    room ever pays off (three probe runs proved the order, 2026-12-06)."""
+    counts = _built_counts(obs)
+    st = obs["colony_storage"]
+    storeroom = obs["self"].get("carried") is not None
+    trio_done = all(counts.get(t, 0) >= 1
+                    for t in ("panel", "extractor", "greenhouse"))
+    if not trio_done:
+        if not (storeroom and st.get("o2", 0) <= BOOT_UPGRADE_AT
+                and counts.get("extractor", 0) >= 1):
+            return None
+        cands = [s for s in obs["structures"]
+                 if s["type"] == "extractor" and _lv(s) < 2]   # boot: 1->2
+        return min(cands, key=lambda s: (_lv(s), s["x"], s["y"])) if cands \
+            else None
+    short = {"panel": st.get("power", 0), "extractor": st.get("o2", 0),
+             "greenhouse": st.get("food", 0)}
+    trig = BOOT_UPGRADE_AT if storeroom else POWER_LV_TRIGGER
+    if min(short.values()) > trig:
+        return None
+    worst = min(short, key=lambda t: short[t])
+    # storeroom worlds cap life-support rooms at lv2: lv3 extractor/GH
+    # double the water INPUT (6+3/sol) past what mine-hauls can fund —
+    # lv2 is the steady state (o2 4 = crew 4, food 4 = crew 4). Panels
+    # stay upgradeable: power costs water nothing. (probe 2026-12-06)
+    cap_lv = (2 if (storeroom and worst in ("extractor", "greenhouse"))
+              else MAX_LEVEL_LV)
+    cands = [s for s in obs["structures"]
+             if s["type"] == worst and _lv(s) < cap_lv]
+    if not cands:
+        return None
+    return min(cands, key=lambda s: (_lv(s), s["x"], s["y"]))
+
+
+CARRY_CAP_V4 = 48          # mirror of workshop4 storeroom.carry_cap
+NEED_WATER = 5             # pocket rations that trigger a fetch trip —
+NEED_FOOD = 5              # sized to survive the WORST walk back to a store
+DEPOSIT_AT = 20            # bank only ABOVE what a fetch (14) + drink
+                           # margin uses: a threshold under fetch_water makes
+                           # a hungry crew fetch -> bank -> fetch and starve
+                           # standing on a full storeroom (probe, 2026-12-06)
+BOOT_UPGRADE_AT = 50       # storeroom boot: upgrade extractor/o2 while the
+                           # o2 pool is still above this (lv1 net is negative
+                           # against a 4-crew: 2 o2/sol in, 4 out)
+
+
+def _store_dist(obs: dict):
+    """(dist, store) to nearest live storeroom, or (None, None)."""
+    me = obs["self"]
+    best = None
+    for s in obs["storerooms"]:
+        d = abs(s["x"] - me["x"]) + abs(s["y"] - me["y"])
+        if best is None or d < best[0]:
+            best = (d, s)
+    return best if best else (None, None)
+
+
+def _fetch_trip(obs: dict, mem: dict) -> dict:
+    """Go to the nearest live storeroom and draw rations/water."""
+    me = obs["self"]
+    d, s = _store_dist(obs)
+    if s is None:
+        return {"type": "wait"}           # dead stores: caller routes repair
+    if (me["x"], me["y"]) == (s["x"], s["y"]):
+        return {"type": "fetch"}
+    if me["energy"] < 4:
+        return {"type": "rest"}
+    return _steer(obs, mem, (s["x"], s["y"]))
+
+
+def _logistics_policy_v4(obs: dict, mem: dict) -> dict:
+    m = _logistics_core(obs, mem)
+    mem["_prev"] = m.get("type")
+    return m
+
+
+def _logistics_core(obs: dict, mem: dict) -> dict:
+    """ADR-0012: the storeroom-world flow for bot v4. Pockets are life:
+    eat/deposit/fetch trips are hard constraints, builds carry their own
+    price, and a dead storeroom is the top repair target for ANY crew.
+
+    Order matters (three probe deaths taught us): assign the workshop job
+    BEFORE banking, because a deposit banks the WHOLE pocket — a builder
+    that deposits loses its build capital (0↔14 oscillation, nothing ever
+    got built). So: emergency -> job -> deposit (holders exempt) -> eat
+    -> build -> repair -> haul -> travel."""
+    me = obs["self"]
+    x, y = me["x"], me["y"]
+    carried = me["carried"]
+    cap = CARRY_CAP_V4
+
+    # 0. stores dead (or dying): collective emergency — the whole crew can
+    #    eat only while a store stands. Anyone repairs it, mechanic or not.
+    stores = [s for s in obs["structures"]
+              if s["type"] in ("base", "store")]
+    critical = [s for s in stores if s.get("integrity", 100) <= 30]
+    if critical:
+        tgt = min(critical, key=lambda s: (s["integrity"], s["x"], s["y"]))
+        if (x, y) == (tgt["x"], tgt["y"]):
+            return ({"type": "repair"} if me["energy"] >= 8
+                    else {"type": "rest"})
+        if me["energy"] >= 12:
+            return _steer(obs, mem, (tgt["x"], tgt["y"]))
+        return {"type": "rest"}
+
+    # 1. the workshop job and its sticky holder come FIRST. Sticky because
+    #    recomputing "nearest crew" every sol makes the job bounce between
+    #    diverging crew; the job key comes from the shared observation, so
+    #    every private memory derives the same assignment deterministically.
+    item = _next_build(obs)
+    upg = _workshop_plan(obs)
+    if upg is not None and item == "greenhouse":
+        item = None                       # boot upgrade beats food start
+    site = _build_site(obs, mem) if item else None
+    job_id = None
+    if item is not None:
+        job_id = ["build", item]
+    elif upg is not None:
+        # no structure ids in the observation — position + type identifies
+        job_id = ["upgrade", upg["type"], upg["x"], upg["y"]]
+    if (job_id and job_id[0] == "upgrade" and not any(
+            s["type"] == job_id[1] and s["x"] == job_id[2]
+            and s["y"] == job_id[3] and s.get("level", 1) < MAX_LEVEL_LV
+            for s in obs["structures"])):
+        mem["job"] = job_id = None            # target gone or maxed: forget it
+    if job_id != mem.get("job"):
+        mem["job"] = job_id
+        mem["job_holder"] = None
+        mem["job_spot"] = (list(site) if item is not None
+                           else [upg["x"], upg["y"]] if upg is not None
+                           else None)
+    if job_id and mem.get("job_holder") is None and mem.get("job_spot"):
+        # holder chosen ONCE per job: nearest-at-spawn, id tie-break
+        crew = _crewpicture(obs, mem)
+        jx, jy = mem["job_spot"]
+        mem["job_holder"] = min((abs(r["x"] - jx) + abs(r["y"] - jy)
+                                 + (0 if r["energy"] >= 12 else 40),
+                                 r["id"]) for r in crew)[1]
+    holding = (job_id is not None and mem.get("job_holder") == me["id"]
+               and mem.get("job_spot"))
+
+    # 2. bank the load. Standing on a store with a heavy pack feeds the
+    #    POOL — the extractor and greenhouse drink from the pool, pockets
+    #    keep nobody alive at colony scale. The job holder NEVER banks
+    #    while holding: its pack is build capital, and with a running
+    #    extractor the pool sits below any dry-threshold permanently — the
+    #    first such exemption still ate the boot upgrade's 17 water bank
+    #    (probe, 2026-12-06). Everyone else banks at DEPOSIT_AT.
+    d_store, store = _store_dist(obs)
+    at_store = store and (x, y) == (store["x"], store["y"])
+    if (at_store and not holding and carried["water"] >= DEPOSIT_AT
+            and mem.get("_prev") != "fetch"):   # never bank one's own fetch
+        return {"type": "deposit"}
+
+    # 3. personal rations run the schedule
+    if carried["water"] < NEED_WATER or carried["food"] < NEED_FOOD:
+        return _fetch_trip(obs, mem)
+
+    # 4. the holder walks its job to site and pays from the pocket
+    if holding:
+        kind = job_id[0]
+        cost = BUILD_COST_V2.get(job_id[1], 99)
+        target = tuple(mem["job_spot"])
+        if carried["water"] >= cost + 2:
+            if (x, y) == target:
+                if kind == "build":
+                    return {"type": "build", "structure": job_id[1]}
+                return ({"type": "upgrade"} if me["energy"] >= 10
+                        else {"type": "rest"})
+            if me["energy"] >= 12:
+                return _steer(obs, mem, target)
+            return {"type": "rest"}
+        if obs["colony_storage"]["water"] >= 4:
+            return _fetch_trip(obs, mem)          # fill the pack first
+        # dry pool: holder hauls first (falls through); job stays theirs
+
+    # 3. routine machine upkeep: v3 triage for the mechanic, opportunistic
+    #    for the rest — but only with pocket margin (nobody dies mid-repair)
+    m = scripted_policy_v3(obs, mem)
+    if m.get("type") == "repair":
+        return m
+
+    # 4. the haul: stand on ice -> mine until the pack is heavy -> walk to
+    #    a store (the deposit itself fires from step 1 once we're on it)
+    here_amt = _deposit_amount(obs, x, y)
+    if here_amt > 0:
+        if carried["water"] >= DEPOSIT_AT:
+            if store and (x, y) != (store["x"], store["y"]):
+                return _steer(obs, mem, (store["x"], store["y"])) \
+                    if me["energy"] >= 12 else {"type": "rest"}
+        if cap - carried["water"] >= 8 and me["energy"] >= 8:
+            return {"type": "mine"}
+        if me["energy"] < 8:
+            return {"type": "rest"}
+        return {"type": "wait"}
+
+    # 5. not on ice: refill margin cheaply at a store if close, else travel
+    if me["energy"] < 20:
+        return {"type": "rest"}
+    tgt = _relocate_target(obs, mem)
+    # miners work a radius around the bank (distant fields = slow death by
+    # walking) and CLAIM a field by id round-robin — "yield to the nearest
+    # peer" collapsed into musical chairs where nobody dug (probe 2026-12-06)
+    if store is not None:
+        sx, sy = store["x"], store["y"]
+        fields = sorted((t for t, amt in mem["known_ice"].items()
+                         if amt > 0 and abs(t[0] - sx) + abs(t[1] - sy) <= 8),
+                        key=lambda t: (abs(t[0] - sx) + abs(t[1] - sy),
+                                       t[0], t[1]))
+        if fields:
+            tgt = fields[ord(me["id"][-1]) % len(fields)]
+        elif tgt is not None and \
+                abs(tgt[0] - sx) + abs(tgt[1] - sy) > 8:
+            tgt = None                     # nothing workable near the bank
+    if tgt is not None:
+        return _steer(obs, mem, tgt)
+    return _steer(obs, mem, None, ord(me["id"][-1]) % 4)
+
+
+def scripted_policy_v4(obs: dict, mem: dict) -> dict:
+    """ADR-0011 lean crew: one of each room, upgrades and generators instead
+    of duplicates. Runs the v2 machinery under the LEAN plan flag (trio
+    only, ops mode with one of each) and v3's repair instinct; the extra
+    workshop decision is upgrading the room whose ledger runs thinnest."""
+    _LEAN["active"] = True
+    me = obs["self"]
+    x, y = me["x"], me["y"]
+    _remember(obs, mem)
+
+    # 0. storeroom worlds (ADR-0012): pockets, hauls and fetches run the
+    #    whole schedule — dedicated logistics flow takes over entirely.
+    if "carried" in me:
+        return _logistics_policy_v4(obs, mem)
+
+    # 1. maintenance first (v3 instinct)
+    m = scripted_policy_v3(obs, mem)
+    if m.get("type") == "repair":
+        return m
+
+    # 2. upgrade assignment (one per sol, nearest capable visible crew)
+    tgt_struct = _workshop_plan(obs)
+    if tgt_struct is not None \
+            and obs["colony_storage"]["water"] >= \
+            BUILD_COST_V2.get(tgt_struct["type"], 99) + BUILD_RESERVE:
+        crew = _crewpicture(obs, mem)
+        uid = min((abs(r["x"] - tgt_struct["x"])
+                   + abs(r["y"] - tgt_struct["y"])
+                   + (0 if r["energy"] >= 12 else 40), r["id"])
+                  for r in crew)[1]
+        if uid == me["id"]:
+            if (x, y) == (tgt_struct["x"], tgt_struct["y"]):
+                if me["energy"] >= 10:
+                    return {"type": "upgrade"}
+                return {"type": "rest"}
+            if me["energy"] >= 12:
+                return _steer(obs, mem,
+                              (tgt_struct["x"], tgt_struct["y"]))
+
+    # 3. trio/generator build + mining economics (v2 under LEAN flag; the
+    #    repair answer above was computed before the flag — re-ask v3 so
+    #    the mechanic keeps servicing machines)
+    return scripted_policy_v3(obs, mem)
 
 
 def scripted_policy_v3(obs: dict, mem: dict) -> dict:

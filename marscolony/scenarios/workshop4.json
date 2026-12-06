@@ -1,0 +1,26 @@
+{
+  "name": "workshop4",
+  "comment": "ADR-0011 + ADR-0012 lean workshop world with PHYSICAL stores (engine v0.4). Same ice-rich 4-crew map family as maint4, start stores sized ~15-20 sols of 4-crew burn, rooms level 1-3 via upgrade, storm-immune craftable generators. ADR-0012: storeroom mode — water/food are PHYSICAL: agents carry a pocket, eat from the pocket, pay build/upgrade prices from carried water on site, and must walk mined ice to a LIVE storeroom (the base, or built 'store' huts closer to the ice) to bank it. Storeroom mining chunks are bigger than pool-world MINE_YIELD (mine_yield knob) to survive the walk-to-bank tax, and ice is guaranteed near the base (near_ring). ADR-0012: the storeroom wears (1/sol + storm, the base too): a dead store means nobody can eat or bank — collective maintenance is survival, not chores. Bot v4 is the scripted logistics crew (boot order extractor -> panel -> boot lv2 -> greenhouse; life-support rooms cap at lv2 in storeroom worlds: lv3 draw outpowers mine-hauls). Wear: 1/sol machines and stores, generators 2/sol, +1 storm_extra.",
+  "storage": {"power": 20, "water": 100, "o2": 75, "food": 70},
+  "storeroom": {
+    "carry_cap": 48,
+    "fetch_water": 14,
+    "fetch_food": 8,
+    "mine_yield": 32,
+    "start_carry": {"water": 14, "food": 10}
+  },
+  "deposits": {
+    "ice": {"density_pct": 30, "amount_min": 100, "amount_max": 260,
+            "near_ring": 2, "near_count": 6}
+  },
+  "degradation": {
+    "panel": 1,
+    "extractor": 1,
+    "greenhouse": 1,
+    "generator": 2,
+    "store": 1,
+    "base": 1,
+    "storm_extra": 1
+  },
+  "sol_cap": 240
+}

@@ -23,8 +23,9 @@ from .world import (
 )
 
 ACTION_COST = {"move": 2, "mine": 5, "build": 8, "rest": 0, "wait": 0,
-               "repair": 6}
-BUILD_COST = {"panel": 10, "extractor": 15, "greenhouse": 20}
+               "repair": 6, "upgrade": 8}
+BUILD_COST = {"panel": 10, "extractor": 15, "greenhouse": 20,
+              "generator": 12, "store": 10}
 MINE_YIELD = 8
 REST_ENERGY = 10
 REPAIR_YIELD = 35           # integrity restored per repair action
@@ -32,6 +33,33 @@ MAX_ENERGY = 100
 MAX_HEALTH = 100
 CONSUME = {"o2": 1, "water": 1, "food": 1}
 STARVE_DAMAGE = 10
+# ADR-0011 (engine v0.4 "workshop"): rooms replace duplication. Structures
+# carry `level` (1..MAX_LEVEL); an `upgrade` action is effort (energy) plus
+# the full build cost again in water, and output scales with level.
+# `generator` is a craftable power source: steady output, storm-immune,
+# but it costs water up front and wears like any machine.
+MAX_LEVEL = 3
+UPGRADE_TYPES = {"panel", "extractor", "greenhouse"}
+# ADR-0012 (stores are places, not a radio pool): when the scenario sets
+# `storeroom`, water and food are PHYSICAL. Agents carry a pocket amount;
+# they must stand on a storeroom to fetch supplies or deposit mined water,
+# they eat from what they carry, and build/upgrade prices are paid from
+# the carried water standing on the site. Storerooms are the base plus any
+# built "store" huts — and they wear down like any machine: a dead store
+# means nobody eats. o2 stays piped (global pool).
+STORE_TYPES = {"base", "store"}
+ACTION_COST["fetch"] = 2
+ACTION_COST["deposit"] = 2
+
+
+def storerooms(state: dict) -> list:
+    """Live storeroom structures (integrity > 0 when tracked)."""
+    return [st for st in state["structures"]
+            if st["type"] in STORE_TYPES and st.get("integrity", 1) > 0]
+
+
+def has_storeroom(state: dict) -> bool:
+    return bool(state.get("scenario", {}).get("storeroom"))
 
 
 def canonical_json(obj) -> str:
@@ -75,29 +103,38 @@ def step(state: dict, actions: list) -> tuple:
         integ = st.get("integrity")
         tier = 2 if integ is None else (2 if integ >= 66 else
                                         1 if integ >= 33 else 0)
+        lv = st.get("level", 1)              # ADR-0011: effort compounds
         if st["type"] == "panel":
-            gain = 0 if tier == 0 else (
+            gain = 0 if tier == 0 else lv * (
                 (1 if storm else 2) if tier == 2 else (0 if storm else 1))
             if gain:
                 bal["power_prod"] += gain
                 out["power"] = min(out["power"] + gain, s["caps"]["power"])
+        elif st["type"] == "generator":
+            # craftable, storm-immune: steady 2/unit (1 at half tier).
+            # Its higher wear is scenario data, not engine code.
+            gain = lv * (2 if tier == 2 else 1)
+            if gain:
+                bal["power_prod"] += gain
+                out["power"] = min(out["power"] + gain, s["caps"]["power"])
         elif st["type"] == "extractor" and tier:
-            w = 2 if tier == 2 else 1
-            o2 = 2 if tier == 2 else 1
-            if out["water"] >= w and out["power"] >= 1:
+            unit = 2 if tier == 2 else 1
+            w, o2, pw = unit * lv, unit * lv, 1 * lv
+            if out["water"] >= w and out["power"] >= pw:
                 out["water"] -= w
-                out["power"] -= 1
+                out["power"] -= pw
                 bal["water_in"] += w
-                bal["power_in"] += 1
+                bal["power_in"] += pw
                 bal["o2_prod"] += o2
                 out["o2"] = min(out["o2"] + o2, s["caps"]["o2"])
         elif st["type"] == "greenhouse" and tier:
-            food = 2 if tier == 2 else 1
-            if out["water"] >= 1 and out["power"] >= 1:
-                out["water"] -= 1
-                out["power"] -= 1
-                bal["water_in"] += 1
-                bal["power_in"] += 1
+            food = (2 if tier == 2 else 1) * lv
+            w, pw = 1 * lv, 1 * lv
+            if out["water"] >= w and out["power"] >= pw:
+                out["water"] -= w
+                out["power"] -= pw
+                bal["water_in"] += w
+                bal["power_in"] += pw
                 bal["food_prod"] += food
                 out["food"] = min(out["food"] + food, s["caps"]["food"])
         # wear: machines degrade by running AND corrode while broken-idle
@@ -111,11 +148,16 @@ def step(state: dict, actions: list) -> tuple:
                                "sol": s["tick"]})
             st["integrity"] = new
 
-    # 3. consumption + deaths (agent id order)
+    # 3. consumption + deaths (agent id order). ADR-0012 storeroom worlds:
+    #    water and food come out of what the agent CARRIES (fetched from a
+    #    live store); o2 stays piped from the colony pool.
+    sr = s.get("scenario", {}).get("storeroom")
     for a in sorted(s["agents"], key=lambda x: x["id"]):
         if not a["alive"]:
             continue
         out = s["storage"]
+        src_w = a["carried"] if sr else out
+        src_f = a["carried"] if sr else out
         fed = True
         if out["o2"] >= CONSUME["o2"]:
             out["o2"] -= CONSUME["o2"]
@@ -124,15 +166,15 @@ def step(state: dict, actions: list) -> tuple:
             bal["shortfall"] = True
             _kill(s, a, "asphyxiation", deaths)
             continue
-        if out["water"] >= CONSUME["water"]:
-            out["water"] -= CONSUME["water"]
+        if src_w["water"] >= CONSUME["water"]:
+            src_w["water"] -= CONSUME["water"]
             bal["cons_water"] += 1
         else:
             bal["shortfall"] = True
             fed = False
             a["health"] -= STARVE_DAMAGE
-        if out["food"] >= CONSUME["food"]:
-            out["food"] -= CONSUME["food"]
+        if src_f["food"] >= CONSUME["food"]:
+            src_f["food"] -= CONSUME["food"]
             bal["cons_food"] += 1
         else:
             bal["shortfall"] = True
@@ -250,13 +292,32 @@ def _resolve_action(state: dict, intent: dict) -> dict:
             return _invalid(intent, "deposit_depleted")
         resource = (state.get("scenario", {}).get("deposits", {})
                     .get(dtype, {}).get("yields", "water"))
-        free = state["caps"][resource] - state["storage"][resource]
-        if free <= 0:
-            return _invalid(intent, "storage_full")
-        got = min(MINE_YIELD, free, dep[dtype])
-        dep[dtype] -= got
-        state["storage"][resource] += got
-        produced = {resource: got, "deposit_left": dep[dtype]}
+        sr = state.get("scenario", {}).get("storeroom")
+        if sr and resource in ("water", "food"):
+            # ADR-0012: what you dig is what you carry — bank it at a store.
+            # Storeroom worlds may size the chunk larger than the pool-world
+            # MINE_YIELD: every drop also pays a WALK to a bank, and 8/sol
+            # hauls cannot feed extractor inputs through that tax (probe
+            # runs, 2026-12-06). Scenario knob: storeroom.mine_yield.
+            cap = sr.get("carry_cap", 20)
+            yield_ = sr.get("mine_yield", MINE_YIELD)
+            free = cap - a["carried"][resource]
+            if free <= 0:
+                return _invalid(intent, "carry_full")
+            got = min(yield_, free, dep[dtype])
+            dep[dtype] -= got
+            a["carried"][resource] += got
+            produced = {resource: got, "deposit_left": dep[dtype],
+                        "into": "carried"}
+        else:
+            free = state["caps"][resource] - state["storage"][resource]
+            if free <= 0:
+                return _invalid(intent, "storage_full")
+            got = min(MINE_YIELD, free, dep[dtype])
+            dep[dtype] -= got
+            state["storage"][resource] += got
+            produced = {resource: got, "deposit_left": dep[dtype],
+                        "into": "storage"}
 
     elif atype == "build":
         stype = action.get("structure")
@@ -265,9 +326,15 @@ def _resolve_action(state: dict, intent: dict) -> dict:
         if structure_at(state, a["x"], a["y"]) is not None:
             return _invalid(intent, "tile_occupied")
         cost = BUILD_COST[stype]
-        if state["storage"]["water"] < cost:
+        if has_storeroom(state):
+            # ADR-0012: you carry the price to the site
+            if a["carried"]["water"] < cost:
+                return _invalid(intent, "insufficient_carried_water_for_build")
+            a["carried"]["water"] -= cost
+        elif state["storage"]["water"] < cost:
             return _invalid(intent, "insufficient_water_for_build")
-        state["storage"]["water"] -= cost
+        else:
+            state["storage"]["water"] -= cost
         sid = f"s{state['next_entity_id']}"
         state["next_entity_id"] += 1
         st = {"id": sid, "type": stype, "x": a["x"], "y": a["y"]}
@@ -289,6 +356,80 @@ def _resolve_action(state: dict, intent: dict) -> dict:
             return _invalid(intent, "structure_healthy")
         st["integrity"] = min(100, st["integrity"] + REPAIR_YIELD)
         produced = {"integrity": st["integrity"], "structure": st["id"]}
+
+    elif atype == "upgrade":
+        # ADR-0011: stand on a machine and invest a sol's effort plus the
+        # full build cost (water) to raise its level -> more output from
+        # the SAME room. Duplication is the crew's choice, not the plan.
+        st = structure_at(state, a["x"], a["y"])
+        if st is None:
+            return _invalid(intent, "no_structure_here")
+        if st["type"] not in UPGRADE_TYPES:
+            return _invalid(intent, "structure_not_upgradeable")
+        lv = st.get("level", 1)
+        if lv >= MAX_LEVEL:
+            return _invalid(intent, "structure_max_level")
+        cost = BUILD_COST[st["type"]]
+        if has_storeroom(state):
+            if a["carried"]["water"] < cost:
+                return _invalid(intent, "insufficient_carried_water_for_upgrade")
+            a["carried"]["water"] -= cost
+            water_spent = cost
+        elif state["storage"]["water"] < cost:
+            return _invalid(intent, "insufficient_water_for_upgrade")
+        else:
+            state["storage"]["water"] -= cost
+            water_spent = cost
+        st["level"] = lv + 1
+        if "integrity" in st:
+            # workshop effort includes a service pass: +10 integrity bonus
+            st["integrity"] = min(100, st["integrity"] + 10)
+        produced = {"level": st["level"], "structure": st["id"],
+                    "water_spent": water_spent}
+
+    elif atype == "fetch":
+        # ADR-0012: stand on a live storeroom and draw supplies into your
+        # carry. A DEAD storeroom (integrity 0) is not a storeroom: the
+        # crew must repair it before anyone eats. That is the collective
+        # maintenance pressure.
+        if not has_storeroom(state):
+            return _invalid(intent, "no_storeroom_world")
+        st = structure_at(state, a["x"], a["y"])
+        if st is None or st["type"] not in STORE_TYPES \
+                or st.get("integrity", 1) <= 0:
+            return _invalid(intent, "not_at_live_storeroom")
+        sr = state["scenario"]["storeroom"]
+        cap = sr.get("carry_cap", 20)
+        got = {}
+        for res, per_fetch in (("water", sr.get("fetch_water", 8)),
+                               ("food", sr.get("fetch_food", 4))):
+            take = min(per_fetch, cap - a["carried"][res],
+                       state["storage"][res])
+            if take > 0:
+                a["carried"][res] += take
+                state["storage"][res] -= take
+                got[res] = take
+        produced = got
+
+    elif atype == "deposit":
+        # ADR-0012: bank carried water into the colony stores (at a live
+        # storeroom). This is the ONLY way mined ice reaches production —
+        # logistics is the cost of the stores.
+        if not has_storeroom(state):
+            return _invalid(intent, "no_storeroom_world")
+        st = structure_at(state, a["x"], a["y"])
+        if st is None or st["type"] not in STORE_TYPES \
+                or st.get("integrity", 1) <= 0:
+            return _invalid(intent, "not_at_live_storeroom")
+        moved = {}
+        for res in ("water", "food"):
+            free = state["caps"][res] - state["storage"][res]
+            take = min(a["carried"][res], free)
+            if take > 0:
+                a["carried"][res] -= take
+                state["storage"][res] += take
+                moved[res] = take
+        produced = moved
 
     elif atype == "rest":
         a["energy"] = min(MAX_ENERGY, a["energy"] + REST_ENERGY)

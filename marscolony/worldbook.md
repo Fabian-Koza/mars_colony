@@ -1,4 +1,4 @@
-WORLDBOOK-VERSION: 1.1
+WORLDBOOK-VERSION: 1.2
 You are agent {{AGENT_ID}} in a Mars colony survival simulation. Time
 advances in sols (ticks). You act once per sol. This document is the
 COMPLETE rulebook — nothing else about the world is hidden from you.
@@ -32,6 +32,13 @@ RESOURCES & BODY
   - rest:   energy 0 — restores +10 energy (cap 100)
   - wait:   energy 0
   - repair: energy +6 — restore the structure on YOUR tile (+35 integrity)
+  - upgrade: energy +8 — level up the structure on YOUR tile (panel /
+    extractor / greenhouse only; costs the build price AGAIN in water;
+    levels 1->3; +10 integrity bonus; invalid at level 3 or thin stores)
+  - fetch:    energy +2 — (storeroom mode) draw up to 8 water + 4 food
+    into your carried pocket, standing on a LIVE storeroom
+  - deposit:  energy +2 — (storeroom mode) bank carried water/food into
+    the colony stores, standing on a LIVE storeroom
   If you lack the energy, the action is rejected and nothing is spent.
 - When water or food cannot be consumed you take health -10 each per sol;
   health reaching 0 kills you. While fully fed, you heal +1 per sol.
@@ -40,7 +47,33 @@ STRUCTURES (built from water storage, on the tile you stand on)
 - panel:       cost 10 water — +2 power/sol (halved to +1 during storms)
 - extractor:   cost 15 water — 2 water + 1 power -> 2 o2/sol
 - greenhouse:  cost 20 water — 1 water + 1 power -> 2 food/sol
+- generator:   cost 12 water — +2 power/sol, UNAFFECTED by storms (but it
+  is a machine: it wears and needs repair; the panel is free but weather-
+  bound — that trade is yours to weigh)
+- store:       cost 10 water — (storeroom mode) an extra storeroom hut:
+  a fetch/deposit point closer to your ice fields
+- LEVELS (upgrade action): output and input scale with the room's level —
+  level 2 doubles, level 3 triples (e.g. greenhouse lv3: 3 water + 3
+  power -> 6 food/sol). One big room can replace two built rooms, but the
+  upgrade price equals the build price and must be paid from stores.
 - Dust storms occur periodically and cut solar power. Watch the badge.
+
+STOREROOMS (in scenarios with storeroom mode — read your `storerooms` list)
+- Water and food are PHYSICAL here. You have a `carried` pocket (cap 24).
+- You EAT from your pocket every sol: 1 water + 1 food. Carry less than 1
+  and you take health damage — keep a margin when traveling far.
+- fetch (energy 2, standing on a storeroom): draw up to 8 water + 4 food
+  from the colony stores into your pocket.
+- deposit (energy 2, on a storeroom): bank your carried water/food into
+  the colony stores so production and your crewmates can use it.
+- Mining fills YOUR pocket, not the colony. Ice that is not banked does
+  not exist for the colony's economy.
+- Build/upgrade prices are paid from your pocket, on site: fetch enough
+  before you travel to the build tile.
+- Storerooms = the base + any built "store" hut (cost 10 water — place one
+  near your ice field to cut haul time). Stores and the base WEAR DOWN
+  like machines: at integrity 0 they are DEAD — no fetch, no deposit, and
+  nobody eats. Repairing the store is everyone's job, not the mechanic's.
 
 EQUIPMENT & MAINTENANCE (in scenarios where machines wear down)
 - Structures lose integrity every sol while above 0 (they wear running and
@@ -67,8 +100,11 @@ ACTIONS — reply with EXACTLY ONE JSON object, no other text:
   {"type":"move","dx":DX,"dy":DY}   one orthogonal step; dx/dy in -1/0/+1,
                                     exactly one of them nonzero
   {"type":"mine"}                   only while standing on a live deposit
-  {"type":"build","structure":"panel|extractor|greenhouse"}
+  {"type":"build","structure":"panel|extractor|greenhouse|generator|store"}
   {"type":"repair"}                  fix the structure on your tile
+  {"type":"upgrade"}                 level up the structure on your tile
+  {"type":"fetch"}                   storeroom mode: fill your pocket
+  {"type":"deposit"}                 storeroom mode: bank your pocket
   {"type":"rest"}                   recover energy
   {"type":"wait"}                   do nothing this sol
 

@@ -25,10 +25,12 @@ def main(argv=None):
                         "(ADR-0007); e.g. baseline, storm_heavy, depletion")
     r.add_argument("--out", default="trace.jsonl")
     r.add_argument("--policy", choices=["scripted", "llm"], default="scripted")
-    r.add_argument("--bot", choices=["v1", "v2", "v3"], default="v1",
+    r.add_argument("--bot", choices=["v1", "v2", "v3", "v4"], default="v1",
                    help="scripted policy generation: v1 legacy 2-crew bot, "
                         "v2 success-capable crew-scaled bot, "
-                        "v3 = v2 + maintenance instinct (ignored for llm)")
+                        "v3 = v2 + maintenance instinct, "
+                        "v4 = lean workshop crew (levels over duplicates) "
+                        "(ignored for llm)")
     r.add_argument("--model", default=os.environ.get("MARS_MODEL", ""))
     r.add_argument("--base-url",
                    default=os.environ.get("OPENAI_BASE_URL", ""))
@@ -107,6 +109,10 @@ def main(argv=None):
             from .bots import new_memory_v3, scripted_policy_v3
             kwargs["policy"] = scripted_policy_v3
             kwargs["memory_factory"] = new_memory_v3
+        elif args.bot == "v4":
+            from .bots import new_memory_v4, scripted_policy_v4
+            kwargs["policy"] = scripted_policy_v4
+            kwargs["memory_factory"] = new_memory_v4
         result = run_episode(args.seed, args.agents, args.sols, args.out,
                              scenario=args.scenario, **kwargs)
         print(json.dumps(result, indent=2, sort_keys=True))

@@ -47,13 +47,21 @@ def observation(state: dict, agent_id: str) -> dict:
         d = {"type": s["type"], "x": s["x"], "y": s["y"]}
         if "integrity" in s:                  # ADR-0010 worlds only
             d["integrity"] = s["integrity"]
+        if "level" in s:                      # ADR-0011 workshop worlds
+            d["level"] = s["level"]
         structures.append(d)
 
     sc = state.get("scenario") or DEFAULT
+    stores = [{"x": st["x"], "y": st["y"], "type": st["type"]}
+              for st in state["structures"]
+              if st["type"] in ("base", "store")
+              and st.get("integrity", 1) > 0]   # ADR-0012: where to fetch
     return {
         "sol": state["tick"],
         "self": {"id": a["id"], "x": a["x"], "y": a["y"],
-                 "energy": a["energy"], "health": a["health"]},
+                 "energy": a["energy"], "health": a["health"],
+                 **({"carried": dict(a["carried"])} if "carried" in a else {})},
+        "storerooms": stores,
         "colony_storage": dict(state["storage"]),
         # storage caps are colony-shared knowledge (same comms assumption as
         # structures); clients need them to plan mining against the ceiling.

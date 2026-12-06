@@ -72,6 +72,33 @@ def make_state(seed: int, agent_ids: list, scenario: "dict | None" = None) -> di
                 rows[by + dy][bx + dx] = "."
                 deposits.pop(f"{bx + dx},{by + dy}", None)
 
+    # Guaranteed nearby fields (deposit knob "near_ring"/"near_count"):
+    # storeroom worlds (ADR-0012) cap mining by the WALK to the bank, so
+    # boot economics need ice within a few tiles of the base — without
+    # this the bootstrap is a map lottery. Deterministic: consumes no RNG,
+    # so maps of scenarios WITHOUT the knob stay byte-identical.
+    for dtype, spec in sorted(sc.get("deposits", {}).items()):
+        ring = spec.get("near_ring")
+        if not ring:
+            continue
+        want = spec.get("near_count", 3)
+        cells = sorted(((abs(x - bx) + abs(y - by), x, y)
+                        for y in range(h) for x in range(w)
+                        if 2 <= abs(x - bx) + abs(y - by) <= ring
+                        and rows[y][x] == "."),
+                       key=lambda t: (t[0], t[2], t[1]))
+        placed = 0
+        for _, x, y in cells:
+            if placed >= want:
+                break
+            cell = deposits.setdefault(f"{x},{y}", {})
+            if dtype in cell:
+                placed += 1
+                continue
+            cell[dtype] = (spec.get("amount_min", 30)
+                           + spec.get("amount_max", 70)) // 2
+            placed += 1
+
     state = {
         "seed": seed,
         "tick": 0,
@@ -94,6 +121,16 @@ def make_state(seed: int, agent_ids: list, scenario: "dict | None" = None) -> di
         "next_entity_id": 2,
         "episode_over": None,              # {outcome, sol, ...} — ADR-0006
     }
+    # ADR-0012: storeroom worlds give every agent a carry pocket. Water and
+    # food become physical — you eat what you fetched, you pay builds from
+    # your own pack. Start with a full day of rations so nobody dies on sol 0.
+    sr = sc.get("storeroom")
+    if sr:
+        pocket = dict(sr.get("start_carry", {"water": 6, "food": 4}))
+        pocket.setdefault("water", 0)
+        pocket.setdefault("food", 0)
+        for a in state["agents"]:
+            a["carried"] = dict(pocket)
     return state
 
 
