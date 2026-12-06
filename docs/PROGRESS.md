@@ -7,6 +7,62 @@ Format: `## YYYY-MM-DD — <agent> — <one-line summary>`
 
 ---
 
+## 2026-12-06b — Hermes — engine 0.4.1a hotfix (missing 0.4.1 hunk) + bot v4.3 REJECTED by ablation
+
+**Worktree note:** Nafi now also lives at `/home/operations/razia/nafi_render`
+(git worktree); `~/marscolonycode` stays on the teammate branch `razia-V2`.
+The five w5 traces were copied into the worktree's `runs/`.
+
+**Done — 0.4.1a (`136ba57`)**
+- ROOT CAUSE of 4 red tests at `2871d90`: the ADR-0013 commit message says
+  "extractor/greenhouse never burn into full tank" but only the extractor
+  guard was in the commit — the greenhouse hunk stayed uncommitted in the
+  previous session's main checkout (suite looked green THERE). Behind it:
+  `test_greenhouse_idle_at_full_silo` and BOTH pinned 0.3.0 byte-identity
+  hashes failed. Guard restored → hashes reproduce exactly. Lesson: run the
+  suite in a CLEAN tree before pinning/committing (a dirty checkout can
+  mask a broken commit).
+- `trace._git_commit` returned `unknown` inside git worktrees (branch refs
+  live in the main gitdir + may be packed) — now resolves via `commondir`
+  and `packed-refs`. This was why `test_trace_header_carries_attribution`
+  was red only in the worktree. 108/108 green.
+
+**Done — bot v4.3 experiment: REJECTED (patch reverted, lesson kept)**
+- Goal (open item from the 5-session log): the base ended 33-40% in all
+  five 120-sol runs, never repaired. Built a routine store/base upkeep
+  layer in `_logistics_core` below the repair pass. Three variants:
+  (a) keeper walks to the low store, (b) on-tile repair whenever due,
+  (c) strictly-free gate (pool water >= 20 AND own energy >= 20, on-tile).
+- 11-seed A/B (42/44/46/48/50/51/54/56/58/60/62 × 120+240 sols, plain
+  v4.2 vs variant (c) — traces `runs/cmp-plain-*` / `cmp-v43-*`):
+  plain v4.2 reaches the 120-sol cap on **5/11** seeds, avg survivors 0.73;
+  variant (c) — the *gated* one — **2/11**, avg 0.27. Ablation of (b) vs
+  (a) proved the regression is the ENERGY BILL, not travel: (b) is
+  byte-equal to (a) on the failing seeds. workshop5's water economy is
+  knife-edge; any 6-energy spend outside the survival-critical path
+  reshuffles the mining schedule and drains the pool -> extractor starves
+  -> o2 0 ~10 sols early.
+- KEY DATA FOR THE REJECTION: at 240 sols the plain bot NEVER loses a
+  store — the existing <=30 collective emergency pulls the crew off duty
+  in time (min base 35% across 11 seeds). Preventive upkeep has ZERO
+  upside here and a measurable downside. The 33-40% end-of-run base
+  integrity is a COSMETIC issue, not a survival one.
+- Verdict rule for future bot features: in storeroom worlds, a new
+  behavior must pay for its energy inside the same sol it spends it —
+  routine maintenance does not qualify; emergency repair does.
+
+**Next**
+- Renderer: crew occluded at iso — walls already retract/ghost in video
+  dollhouse mode, so reproduce the occlusion on a real frame first;
+  candidate fixes: nameplate/ring drawn on top of everything, near-side
+  drum ghosting for the octagonal base.
+- Film seed 54 (dies 3 sols short) after the visibility fix.
+- Bot v4.4 idea from the 11-seed table: 6/11 plain runs die before sol
+  105 — the cliff is EARLY water, not late wear. Worth a look at the
+  DEPOSIT_AT=40 bank rule against early storms.
+
+---
+
 ## 2026-12-05c — Hermes — bot v3 + agent-camera video modes — phase 2b/2c
 
 **Phase note (Fabian):** the observation target is the AGENT, not the world
