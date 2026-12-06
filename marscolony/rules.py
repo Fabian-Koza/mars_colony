@@ -134,7 +134,12 @@ def step(state: dict, actions: list) -> tuple:
         elif st["type"] == "greenhouse" and tier:
             food = (2 if tier == 2 else 1) * lv
             w, pw = 1 * lv, 1 * lv
-            if out["water"] >= w and out["power"] >= pw:
+            # ADR-0013: cap-aware production (the greenhouse half of the
+            # hunk — extractor guard landed in 2871d90, this one stayed
+            # uncommitted, pinned 0.3.0-compat hashes failed behind it)
+            if out["food"] >= s["caps"]["food"]:
+                bal["clipped_stops"] = bal.get("clipped_stops", 0) + 1
+            elif out["water"] >= w and out["power"] >= pw:
                 out["water"] -= w
                 out["power"] -= pw
                 bal["water_in"] += w

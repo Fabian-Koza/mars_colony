@@ -46,9 +46,27 @@ def _git_commit() -> str:
         with open(os.path.join(git, "HEAD"), encoding="utf-8") as f:
             head = f.read().strip()
         if head.startswith("ref: "):
-            with open(os.path.join(git, head[len("ref: "):]),
-                      encoding="utf-8") as f:
-                return f.read().strip()
+            ref = head[len("ref: "):]
+            dirs = [git]
+            cd = os.path.join(git, "commondir")   # worktree: refs live in
+            if os.path.isfile(cd):                # the MAIN gitdir
+                with open(cd, encoding="utf-8") as f:
+                    dirs.append(os.path.normpath(
+                        os.path.join(git, f.read().strip())))
+            for d in dirs:
+                try:
+                    with open(os.path.join(d, ref), encoding="utf-8") as f:
+                        return f.read().strip()
+                except OSError:
+                    pass                          # packed: try packed-refs
+                pr = os.path.join(d, "packed-refs")
+                if os.path.isfile(pr):
+                    with open(pr, encoding="utf-8") as f:
+                        for line in f:
+                            line = line.strip()
+                            if line.endswith(" " + ref):
+                                return line.split(" ", 1)[0]
+            return "unknown"
         return head                                  # detached HEAD: raw hash
     except OSError:
         return "unknown"
