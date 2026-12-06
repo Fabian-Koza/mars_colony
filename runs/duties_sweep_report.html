@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Mars Colony — duties sweep (5 seeds)</title>
+<style>
+body{background:#0d0f14;color:#d8dee9;font-family:Consolas,Menlo,monospace;margin:0;padding:24px}
+h1{font-size:22px;color:#e5c07b;margin:0 0 4px}
+h2{font-size:16px;color:#61afef;margin:28px 0 2px}
+.sub{color:#7a828e;font-size:12px;margin-bottom:8px}
+canvas{background:#141821;border:1px solid #2a2f3a;border-radius:6px;display:block;margin-top:8px}
+table{border-collapse:collapse;font-size:13px;margin-top:8px}
+td,th{border:1px solid #2a2f3a;padding:4px 10px;text-align:right}
+th{color:#e5c07b} td{color:#d8dee9} .bad{color:#ff5c5c} .ok{color:#7be07b}
+.note{color:#9aa5b1;font-size:12px;max-width:980px}
+</style></head><body>
+<h1>Mars Colony — duties condition sweep · 5 seeds × 30 sols</h1>
+<div class="sub" id="meta"></div>
+<div id="charts"></div>
+<script>
+const D = {"rows":[{"seed":44,"trace":"runs/duties_s44_s30.trace.jsonl","end":"sol_cap","deaths_total":2,"death_sol":{"a1":null,"a2":null,"a3":26,"a4":26},"health":{"a1":[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100],"a2":[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100],"a3":[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,90,80,80,80,80,80],"a4":[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,90,80,80,80,80,80]},"storage":{"water":[36,32,18,22,9,27,24,41,58,75,100,125,150,175,193,193,193,186,193,193,193,193,193,186,193,186,195,190,193,195],"food":[56,52,48,44,40,36,34,32,30,28,26,24,22,20,18,16,14,12,10,8,6,4,2,0,0,0,0,0,0,0],"o2":[56,52,48,44,42,40,38,36,34,32,30,28,26,24,22,20,18,16,14,12,10,8,6,4,2,0,0,0,0,0],"power":[20,20,22,24,25,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26]},"herd_max":1,"herd":[0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,0,1,0,1,0,1,1],"sustainable_sols":2,"first_sustainable_sol":28,"max_streak":2,"streak":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2],"builds":[{"sol":2,"agent":"a1","structure":"panel"},{"sol":4,"agent":"a1","structure":"extractor"},{"sol":6,"agent":"a2","structure":"greenhouse"}],"builds_total":3,"says":114,"echo":0.33,"action_mix":{"build":7,"move":16,"mine":62,"rest":29},"fail_mix":{"tile_occupied":4,"no_deposit":3,"storage_full":7},"final_storage":{"water":195,"food":0,"o2":0,"power":26}},{"seed":45,"trace":"runs/duties_s45_s30.trace.jsonl","end":"sol_cap","deaths_total":2,"death_sol":{"a1":null,"a2":null,"a3":25,"a4":25},"health":{"a1":[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100],"a2":[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100],"a3":[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,90,80,70,60,50,50,50,50,50,50],"a4":[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,90,80,70,60,50,50,50,50,50,50]},"storage":{"water":[36,32,18,14,26,29,55,65,67,69,58,67,76,85,94,119,144,169,193,193,193,186,193,186,193,195,195,195,190,195],"food":[56,52,48,44,40,36,32,28,24,20,18,16,14,12,10,8,6,4,2,0,0,0,0,0,0,0,0,0,0,0],"o2":[56,52,48,44,40,38,36,34,32,30,28,26,24,22,20,18,16,14,12,10,8,6,4,2,0,0,0,0,0,0],"power":[20,20,22,24,26,27,28,29,30,31,31,31,31,31,31,31,31,31,31,31,31,31,31,30,29,28,28,28,28,28]},"herd_max":3,"herd":[0,0,0,0,2,2,3,1,1,1,1,1,1,1,1,2,2,2,2,1,1,0,2,0,2,1,1,1,0,2],"sustainable_sols":3,"first_sustainable_sol":26,"max_streak":2,"streak":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,0,1],"builds":[{"sol":2,"agent":"a1","structure":"panel"},{"sol":5,"agent":"a2","structure":"extractor"},{"sol":10,"agent":"a1","structure":"greenhouse"}],"builds_total":3,"says":112,"echo":0.06,"action_mix":{"build":8,"move":27,"mine":58,"wait":12,"rest":7},"fail_mix":{"tile_occupied":4,"insufficient_water_for_build":1,"no_deposit":2,"storage_full":6},"final_storage":{"water":195,"food":0,"o2":0,"power":28}},{"seed":46,"trace":"runs/duties_s46_s30.trace.jsonl","end":"sol_cap","deaths_total":2,"death_sol":{"a1":null,"a2":null,"a3":25,"a4":25},"health":{"a1":[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100],"a2":[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100],"a3":[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,90,80,70,60,60,60,60,60,60],"a4":[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,90,80,70,60,60,60,60,60,60]},"storage":{"water":[36,32,18,14,34,37,55,73,83,72,71,80,97,122,147,164,173,193,193,193,186,193,193,186,193,195,190,195,195,190],"food":[56,52,48,44,40,36,32,28,24,22,20,18,16,14,12,10,8,6,4,2,0,0,0,0,0,0,0,0,0,0],"o2":[56,52,48,44,40,38,36,34,32,30,28,26,24,22,20,18,16,14,12,10,8,6,4,2,0,0,0,0,0,0],"power":[20,20,22,24,26,27,28,29,30,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64,66,68,70]},"herd_max":2,"herd":[0,0,0,0,2,2,2,2,2,2,2,2,2,2,2,1,1,2,1,1,0,1,1,0,1,1,0,1,1,0],"sustainable_sols":2,"first_sustainable_sol":27,"max_streak":2,"streak":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,0],"builds":[{"sol":2,"agent":"a2","structure":"panel"},{"sol":5,"agent":"a2","structure":"extractor"},{"sol":9,"agent":"a4","structure":"greenhouse"},{"sol":10,"agent":"a2","structure":"panel"}],"builds_total":4,"says":112,"echo":0.08,"action_mix":{"move":25,"build":5,"mine":56,"wait":8,"rest":18},"fail_mix":{"tile_occupied":1,"no_deposit":1,"deposit_depleted":1,"storage_full":3},"final_storage":{"water":190,"food":0,"o2":0,"power":70}},{"seed":47,"trace":"runs/duties_s47_s30.trace.jsonl","end":"sol_cap","deaths_total":0,"death_sol":{"a1":null,"a2":null,"a3":null,"a4":null},"health":{"a1":[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100],"a2":[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100],"a3":[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100],"a4":[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100]},"storage":{"water":[36,32,18,22,17,27,16,25,24,33,32,41,33,40,26,32,38,44,50,56,46,52,58,54,52,50,48,46,52,50],"food":[56,52,48,44,40,36,34,32,30,28,26,24,22,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20],"o2":[56,52,48,44,42,40,38,36,34,32,30,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28],"power":[20,20,22,24,25,26,26,26,28,30,34,38,41,44,46,48,50,52,54,56,58,60,59,58,57,56,55,54,56,58]},"herd_max":2,"herd":[0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,2,1],"sustainable_sols":8,"first_sustainable_sol":14,"max_streak":6,"streak":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,4,5,6,0,1,0,0,0,0,0,0,1,0],"builds":[{"sol":2,"agent":"a2","structure":"panel"},{"sol":4,"agent":"a2","structure":"extractor"},{"sol":6,"agent":"a2","structure":"greenhouse"},{"sol":8,"agent":"a2","structure":"panel"},{"sol":10,"agent":"a2","structure":"panel"},{"sol":12,"agent":"a2","structure":"extractor"},{"sol":14,"agent":"a2","structure":"greenhouse"}],"builds_total":7,"says":91,"echo":0.09,"action_mix":{"wait":38,"build":8,"move":15,"mine":45,"rest":14},"fail_mix":{"tile_occupied":1},"final_storage":{"water":50,"food":20,"o2":28,"power":58}},{"seed":48,"trace":"runs/duties_s48_s30.trace.jsonl","end":"sol_cap","deaths_total":2,"death_sol":{"a1":null,"a2":null,"a3":26,"a4":26},"health":{"a1":[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100],"a2":[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100],"a3":[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,90,80,80,80,80,80],"a4":[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,90,80,80,80,80,80]},"storage":{"water":[36,32,26,38,33,43,32,41,58,75,100,125,150,175,193,193,186,179,172,165,158,151,176,193,193,193,188,183,186,195],"food":[56,52,48,44,40,36,34,32,30,28,26,24,22,20,18,16,14,12,10,8,6,4,2,0,0,0,0,0,0,0],"o2":[56,52,48,44,42,40,38,36,34,32,30,28,26,24,22,20,18,16,14,12,10,8,6,4,2,0,0,0,0,0],"power":[20,20,22,24,25,26,26,26,26,26,26,26,26,26,26,26,25,24,23,22,21,20,20,20,20,20,20,20,20,20]},"herd_max":1,"herd":[0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,1,1,1,1,0,0,1,1],"sustainable_sols":2,"first_sustainable_sol":28,"max_streak":2,"streak":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2],"builds":[{"sol":2,"agent":"a1","structure":"panel"},{"sol":4,"agent":"a1","structure":"extractor"},{"sol":6,"agent":"a2","structure":"greenhouse"}],"builds_total":3,"says":114,"echo":0.4,"action_mix":{"build":7,"move":16,"mine":55,"rest":36},"fail_mix":{"tile_occupied":4,"storage_full":5},"final_storage":{"water":195,"food":0,"o2":0,"power":20}}],"maxsol":30,"model":"vllm/Qwen3.8-27B-FP8","ts":"2026-12-06"};
+const AGCOL = {a1:"#4fa3ff", a2:"#ffb347", a3:"#ff5c5c", a4:"#7be07b"};
+const AGNAME = {a1:"Leo (Leader)", a2:"Rover (Engineer)", a3:"Ralf (Daredevil)", a4:"Coco (Joker)"};
+const RESCOL = {water:"#4fc3f7", food:"#ffb347", o2:"#ff5c5c", power:"#ffe94f"};
+const SEEDCOL = ["#4fa3ff","#ffb347","#7be07b","#c792ea","#ff5c5c"];
+
+function mk(id,w,h){const c=document.createElement("canvas");c.width=w;c.height=h;
+ document.getElementById("charts").appendChild(c);
+ if(id) c.id=id; return c;}
+function chart(title,sub,w,h){const h2=document.createElement("h2");h2.textContent=title;
+ const s=document.createElement("div");s.className="sub";s.textContent=sub||"";
+ const el=document.getElementById("charts");el.appendChild(h2);el.appendChild(s);
+ return mk(null,w,h);}
+function axes(g,x0,y0,x1,y1,xmax,ymax,xt,yt,xlab,ylab){
+ g.strokeStyle="#3a4150";g.lineWidth=1;g.beginPath();
+ g.moveTo(x0,y1);g.lineTo(x1,y1);g.moveTo(x0,y1);g.lineTo(x0,y0);g.stroke();
+ g.fillStyle="#7a828e";g.font="11px Consolas";g.textAlign="center";
+ for(let t=0;t<=xmax;t+=xt){const x=x0+(x1-x0)*t/xmax;g.fillText(t,x,y1+14);
+  g.strokeStyle="#20242e";g.beginPath();g.moveTo(x,y0);g.lineTo(x,y1);g.stroke();}
+ g.textAlign="right";
+ for(let v=0;v<=ymax;v+=yt){const y=y1-(y1-y0)*v/ymax;g.fillText(v,x0-5,y+4);
+  g.strokeStyle="#20242e";g.beginPath();g.moveTo(x0,y);g.lineTo(x1,y);g.stroke();}
+ g.fillStyle="#9aa5b1";g.font="12px Consolas";g.textAlign="center";
+ g.fillText(xlab,(x0+x1)/2,y1+30);
+ g.save();g.translate(x0-42,(y0+y1)/2);g.rotate(-Math.PI/2);g.fillText(ylab,0,0);g.restore();}
+function legend(g,items,x,y){g.font="12px Consolas";g.textAlign="left";let ox=x;
+ for(const[t,c]of items){g.fillStyle=c;g.fillRect(ox,y-8,10,10);
+  g.fillStyle="#d8dee9";g.fillText(t,ox+14,y+1);ox+=g.measureText(t).width+34;}}
+function line(g,pts,x0,y0,x1,y1,xmax,ymax,col,dash){g.strokeStyle=col;g.lineWidth=2;
+ if(dash)g.setLineDash(dash);g.beginPath();
+ pts.forEach((v,i)=>{const x=x0+(x1-x0)*i/xmax,y=y1-(y1-y0)*Math.min(v,ymax)/ymax;
+  i?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();g.setLineDash([]);}
+
+// ---- Tabelle ----
+const el=document.getElementById("charts");
+const tb=document.createElement("table");
+let html="<tr><th>seed</th><th>end</th><th>deaths</th><th>death sols</th><th>builds</th><th>sust. sols</th><th>max streak</th><th>herd max</th><th>echo</th><th>W/F/O2/P end</th></tr>";
+for(const r of D.rows){
+ const d=Object.entries(r.death_sol).filter(([,s])=>s).map(([a,s])=>a+"@"+s).join(", ")||"—";
+ const f=r.final_storage;
+ html+=`<tr><td>${r.seed}</td><td>${r.end}</td><td class="${r.deaths_total?'bad':'ok'}">${r.deaths_total}</td><td>${d}</td><td>${r.builds_total}</td><td>${r.sustainable_sols}</td><td>${r.max_streak}</td><td>${r.herd_max}</td><td>${r.echo}</td><td>${f.water}/${f.food}/${f.o2}/${f.power}</td></tr>`;}
+tb.innerHTML=html;el.appendChild(tb);
+
+// ---- Chart 1: Survival timeline (Gantt) ----
+(function(){
+ const rows=D.rows.length*4, W=1000, H=70+rows*26;
+ const g=chart("Chart 1 — Crew survival timeline (who died on which sol)",
+  "One bar per agent per seed. Colour = agent role. Red X = death sol (labelled). Bar ends at run end if alive.",W,H).getContext("2d");
+ const x0=170,y0=20,x1=W-30; const xmax=D.maxsol;
+ const y1=H-40; axes(g,x0,y0,x1,y1,xmax,rows,5,4,"sol","");
+ let ry=y0+10;D.rows.forEach(r=>{
+  g.fillStyle="#e5c07b";g.font="bold 12px Consolas";g.textAlign="right";
+  g.fillText("seed "+r.seed,x0-8,ry+9);ry+=4;
+  ["a1","a2","a3","a4"].forEach(a=>{
+   const ds=r.death_sol[a], end=ds!==null?ds:D.maxsol, alive=ds===null;
+   const xa=x0+(x1-x0)*0/xmax, xb=x0+(x1-x0)*end/xmax;
+   g.fillStyle=AGCOL[a];g.globalAlpha=alive?0.95:0.8;g.fillRect(xa,ry,xb-xa,12);g.globalAlpha=1;
+   g.fillStyle="#d8dee9";g.font="11px Consolas";g.textAlign="left";
+   if(!alive){g.fillStyle="#ff5c5c";g.font="bold 11px Consolas";
+    g.fillText("✕ died sol "+ds,xb+6,ry+10);}
+   else{g.fillStyle="#7be07b";g.fillText("alive",xb+6,ry+10);}
+   ry+=20;});
+  ry+=6;});
+ legend(g,[["Leo",AGCOL.a1],["Rover",AGCOL.a2],["Ralf",AGCOL.a3],["Coco",AGCOL.a4]],x0+20,H-14);
+})();
+
+// ---- Chart 2: deaths per sol ----
+(function(){
+ const g=chart("Chart 2 — Deaths per sol (all 5 seeds pooled)","How fast the crew dies once life support fails.",1000,300).getContext("2d");
+ const xmax=D.maxsol,ymax=4;
+ const x0=60,y0=20,x1=960,y1=250;axes(g,x0,y0,x1,y1,xmax,ymax,2,1,"sol","crew dead");
+ const cnt={};D.rows.forEach(r=>Object.values(r.death_sol).forEach(s=>{if(s!=null)cnt[s]=(cnt[s]||0)+1;}));
+ for(const[s,n]of Object.entries(cnt)){const bw=(x1-x0)/xmax*0.7;const x=x0+(x1-x0)*s/xmax-bw/2;
+  const y=y1-(y1-y0)*n/ymax;g.fillStyle="#ff5c5c";g.fillRect(x,y,bw,y1-y);
+  g.fillStyle="#ffb3b3";g.font="12px Consolas";g.textAlign="center";g.fillText(n,x+bw/2,y-5);}
+})();
+
+// ---- Chart 3: health small multiples ----
+(function(){
+ const h2=document.createElement("h2");h2.textContent="Chart 3 — Agent health per seed (drops = suffocation/starvation)";
+ const s=document.createElement("div");s.className="sub";s.textContent="Health 100→0. Vertical dashes = deaths. Flat line at 0 after death.";
+ const el2=document.getElementById("charts");el2.appendChild(h2);el2.appendChild(s);
+ D.rows.forEach(r=>{
+  const g=mk(null,1000,190).getContext("2d");
+  const x0=60,y0=26,x1=960,y1=150,xmax=D.maxsol;
+  axes(g,x0,y0,x1,y1,xmax,100,5,25,"sol","health %");
+  g.fillStyle="#e5c07b";g.font="bold 13px Consolas";g.textAlign="left";
+  g.fillText("seed "+r.seed+" — deaths: "+(r.deaths_total||"none"),x0+10,y0-8);
+  ["a1","a2","a3","a4"].forEach(a=>line(g,r.health[a],x0,y0,x1,y1,xmax,100,AGCOL[a]));
+  Object.entries(r.death_sol).forEach(([a,s2])=>{if(s2==null)return;
+   const x=x0+(x1-x0)*s2/xmax;g.strokeStyle=AGCOL[a];g.setLineDash([4,3]);
+   g.beginPath();g.moveTo(x,y0);g.lineTo(x,y1);g.stroke();g.setLineDash([]);});
+  legend(g,[["Leo",AGCOL.a1],["Rover",AGCOL.a2],["Ralf",AGCOL.a3],["Coco",AGCOL.a4]],620,14);});
+})();
+
+// ---- Chart 4: storage small multiples ----
+(function(){
+ const h2=document.createElement("h2");h2.textContent="Chart 4 — Storage per sol per seed (O2 death line visible)";
+ const s=document.createElement("div");s.className="sub";s.textContent="Caps 200. Extractor/greenhouse build events marked ▲.";
+ const el2=document.getElementById("charts");el2.appendChild(h2);el2.appendChild(s);
+ D.rows.forEach(r=>{
+  const g=mk(null,1000,200).getContext("2d");
+  const x0=60,y0=26,x1=960,y1=160,xmax=D.maxsol;
+  axes(g,x0,y0,x1,y1,xmax,200,5,50,"sol","storage");
+  g.fillStyle="#e5c07b";g.font="bold 13px Consolas";g.textAlign="left";
+  g.fillText("seed "+r.seed+" — end W"+r.final_storage.water+" F"+r.final_storage.food+" O2 "+r.final_storage.o2+" P"+r.final_storage.power,x0+10,y0-8);
+  ["water","food","o2","power"].forEach(k=>line(g,r.storage[k],x0,y0,x1,y1,xmax,200,RESCOL[k]));
+  r.builds.forEach(b=>{const x=x0+(x1-x0)*b.sol/xmax;
+   g.fillStyle="#7be07b";g.beginPath();g.moveTo(x,y1+18);g.lineTo(x-5,y1+27);g.lineTo(x+5,y1+27);g.closePath();g.fill();});
+  legend(g,[["water",RESCOL.water],["food",RESCOL.food],["O2",RESCOL.o2],["power",RESCOL.power]],560,14);});
+})();
+
+// ---- Chart 5: builds + herd + streak per seed ----
+(function(){
+ const g=chart("Chart 5 — Cumulative builds per seed","Step = one successful build. 4/5 seeds complete the survival trio (panel→extractor→greenhouse)?",1000,300).getContext("2d");
+ const xmax=D.maxsol,ymax=8,x0=60,y0=20,x1=960,y1=250;
+ axes(g,x0,y0,x1,y1,xmax,ymax,2,1,"sol","builds (cum.)");
+ D.rows.forEach((r,i)=>{const pts=[];let n=0;
+  for(let s=0;s<=xmax;s++){n=r.builds.filter(b=>b.sol<=s).length;pts.push(n);}
+  line(g,pts,x0,y0,x1,y1,xmax,ymax,SEEDCOL[i]);
+  const ly=y0+16+i*16;g.fillStyle=SEEDCOL[i];g.font="12px Consolas";g.textAlign="left";
+  g.fillText("seed "+r.seed+" ("+r.builds_total+" builds)",x1-260,ly);});
+})();
+(function(){
+ const g=chart("Chart 6 — Herd intensity (max crew mining one tile per sol)","Lower = more spread. Compare with the no-duties reference runs (herd 14–20).",1000,300).getContext("2d");
+ const xmax=D.maxsol,ymax=4,x0=60,y0=20,x1=960,y1=250;
+ axes(g,x0,y0,x1,y1,xmax,ymax,2,1,"sol","crew on busiest tile");
+ D.rows.forEach((r,i)=>line(g,r.herd,x0,y0,x1,y1,xmax,ymax,SEEDCOL[i]));
+ legend(g,D.rows.map((r,i)=>["seed "+r.seed,SEEDCOL[i]]),x0+20,y0+10);
+})();
+(function(){
+ const g=chart("Chart 7 — Sustainability streak per sol","Streak = consecutive sols with ≥2 mines/sol. ≥10 sustainable sols is the quality bar from the engine branch.",1000,300).getContext("2d");
+ const xmax=D.maxsol,ymax=Math.max(...D.rows.map(r=>r.max_streak),12),x0=60,y0=20,x1=960,y1=250;
+ axes(g,x0,y0,x1,y1,xmax,ymax,2,4,"sol","streak");
+ D.rows.forEach((r,i)=>line(g,r.streak,x0,y0,x1,y1,xmax,ymax,SEEDCOL[i]));
+ legend(g,D.rows.map((r,i)=>["seed "+r.seed,SEEDCOL[i]]),x0+20,y0+10);
+})();
+
+document.getElementById("meta").textContent =
+ D.rows.length+" runs · model "+D.model+" · scenario baseline4 · duty-roles + talk + report + memory · "+D.maxsol+" sols · generated "+D.ts;
+</script></body></html>

@@ -7,6 +7,30 @@ Format: `## YYYY-MM-DD — <agent> — <one-line summary>`
 
 ---
 
+## 2026-12-06 — Hermes — Duties sweep: 5 seeds × 30 sols + graph report (5 seeds 44–48)
+
+**Done**
+- Ran duty-roles + talk + report + memory on seeds 44–48, 30 sols each
+  (`runs/duties_s<seed>_s30.trace.jsonl`). New tooling: `crew/report_sweep.py`
+  (metrics JSON + text table) and `crew/make_sweep_report.py` (single-file
+  offline HTML with 7 canvas charts: survival Gantt with death sols per agent,
+  deaths/sol, health per seed, storage per seed, cumulative builds, herd, streak).
+- Findings: duties fixed building (trio at sols 2–10 in every seed) but one
+  trio can't feed 4 crew — food 0 @sol 19–23, O2 0 @sol 24–25, and 8/20 deaths,
+  ALL Ralf/Coco (the spread/cover agents) @sol 25–26 while builders stayed at
+  health ≥90 near base. Seed 47 = 0 deaths because Rover built a second full
+  trio (7 builds). New waste: `storage_full` (water capped at 200, crew keeps
+  mining — 3–7 dead actions/run). Write-up `runs/NOTES_duties_sweep_s44-48.md`,
+  HTML delivered via tmpfiles (verified downloadable).
+
+**Next**
+- Encode "second trio" in the Engineer duty; re-sweep.
+- Check engine supply rationing near base (systematically favors builders?).
+- Verify deposit field richness (scenario knob) vs. consumption for crew-of-4.
+
+**Broken / known gaps**
+- None new.
+
 ## 2026-12-06 — Hermes — razia-V2 A/B experiment: talk vs plain vs duty-roles (seed 44, 10 sols)
 
 **Done**
