@@ -72,6 +72,24 @@ survived did what seed 47 first did by accident: a second round of structures
    that needs steady ≥2-miners/sol pair discipline on water, which no LLM crew
    has shown yet (bot-v2 gets it).
 
+## Best seed ranking (chart 8 + per-seed panels in the HTML)
+
+Scored by: deaths ↑, then max streak ↓, then sustainable sols ↓, then final
+food+O2. Full ranking is chart 8; every seed gets its own storage+health panel
+with scorecard and rank badge.
+
+| rank | seed | deaths | streak | sust | builds | end W/F/O2/P | note |
+|---|---|---|---|---|---|---|---|
+| 1 | 52 | 0 | 12 | 14 | 6 | 190/16/26/31 | best streak of the whole sweep |
+| 2 | 58 | 0 | 10 | 10 | 7 | 146/18/30/42 | |
+| 3 | 55 | 0 | 8 | 15 | 11 | 64/42/62/45 | most builds + richest end stores — most robust |
+| 4 | 49 | 0 | 8 | 15 | 7 | 190/40/26/53 | |
+| 5 | 47 | 0 | 6 | 8 | 7 | 50/20/28/58 | the original double-trio discovery |
+
+If you weight "would survive a longer run" over raw streak, seed 55 is the real
+winner (11 structures, food 42 / O2 62 in stores at cap); seed 52 wins the
+streak metric but its margin (food 16) is thin.
+
 ## Reproduce
 
     bash runs/sweep20.sh                                   # 20 new seeds, ~12 min

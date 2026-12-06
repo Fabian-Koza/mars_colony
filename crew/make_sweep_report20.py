@@ -153,13 +153,64 @@ function band(g,lo,hi,x0,y0,x1,y1,XM,YM,col){g.fillStyle=col;g.beginPath();
   D.rows.forEach((r,i)=>{const x=x0+(x1-x0)*(i+0.5)/N;g.fillText(r.seed,x,y1+16);});g.restore();});
 })();
 
+// ---- Chart 8: seed ranking (best on top) ----
+(function(){
+ const N=D.rows.length, rowH=18, H=70+N*rowH;
+ const g=chart("Chart 8 — Seed ranking (best on top)",
+  "Scored by: deaths first, then longest streak, then sustainable sols, then final food+O2. Bar = sustainable sols; orange tick = max streak; blue dot = builds; red X = deaths.",1000,H);
+ const x0=90,y0=16,x1=950,y1=H-30,XM=D.maxsol;
+ axes(g,x0,y0,x1,y1,XM,1,5,1,"sols","");
+ D.rows.forEach((r,i)=>{
+  const y=y0+8+i*rowH;
+  g.fillStyle="#d8dee9";g.font="bold 11px Consolas";g.textAlign="right";
+  g.fillText((r.rank===1?"#"+r.rank+" s"+r.seed:"s"+r.seed),x0-6,y+4);
+  g.fillStyle=r.deaths_total?"#ff5c5c33":"#7be07b22";
+  const bw=(x1-x0)*r.sustainable_sols/XM;g.fillRect(x0,y-7,bw,11);
+  g.fillStyle=r.deaths_total?"#ff5c5c":"#7be07b";g.font="11px Consolas";g.textAlign="left";
+  g.fillText(r.sustainable_sols+" sust",x0+bw+4,y+3);
+  const sx=x0+(x1-x0)*r.max_streak/XM;
+  g.strokeStyle="#ffb347";g.lineWidth=3;g.beginPath();g.moveTo(sx,y-9);g.lineTo(sx,y+6);g.stroke();g.lineWidth=1;
+  g.fillStyle="#4fc3f7";g.beginPath();g.arc(x0+(x1-x0)*Math.min(r.builds_total,XM)/XM,y-11,3.5,0,7);g.fill();
+  if(r.deaths_total){g.fillStyle="#ff5c5c";g.textAlign="right";g.fillText("✕"+r.deaths_total,x1+34,y+3);}
+  if(r.rank===1){g.fillStyle="#7be07b";g.textAlign="right";g.font="bold 11px Consolas";g.fillText("BEST",x1+38,y+3);}});
+})();
+
+// ---- Per-seed panels: storage (left) + health (right), scorecard + rank badge ----
+D.rows.forEach(r=>{
+ const W=1100,H=210,g=mk(W,H).getContext("2d");
+ // scorecard header
+ g.fillStyle="#e5c07b";g.font="bold 13px Consolas";g.textAlign="left";
+ g.fillText("#"+r.rank+"  seed "+r.seed+"   builds "+r.builds_total+
+   "   deaths "+(r.deaths_total||"0")+(r.deaths_total?
+   " ("+Object.entries(r.death_sol).filter(([,s])=>s).map(([a,s])=>AGNAME[a]+"@"+s).join(", ")+")":"")+
+   "   sust "+r.sustainable_sols+"   streak "+r.max_streak+
+   "   end W"+r.final_storage.water+" F"+r.final_storage.food+" O2 "+r.final_storage.o2+" P"+r.final_storage.power,10,18);
+ if(r.rank===1){g.fillStyle="#7be07b";g.font="bold 14px Consolas";g.textAlign="right";g.fillText("★ BEST",W-12,18);}
+ else if(!r.deaths_total){g.fillStyle="#7be07b88";g.font="12px Consolas";g.textAlign="right";g.fillText("all alive",W-12,18);}
+ // left: storage
+ g.fillStyle="#9aa5b1";g.font="11px Consolas";g.textAlign="left";
+ g.fillText("storage",60,34); g.fillText("health %",620,34);
+ axes(g,60,40,520,180,xmax,200,10,100,"","");
+ ["water","food","o2","power"].forEach(k=>line(g,r.storage[k],60,40,520,180,xmax,200,RESCOL[k],1.8));
+ r.builds.forEach(b=>{const x=60+(520-60)*b.sol/xmax;
+  g.fillStyle="#7be07b";g.beginPath();g.moveTo(x,184);g.lineTo(x-4,190);g.lineTo(x+4,190);g.closePath();g.fill();});
+ // right: health
+ axes(g,620,40,1080,180,xmax,100,10,50,"","");
+ ["a1","a2","a3","a4"].forEach(a=>line(g,r.health[a],620,40,1080,180,xmax,100,AGCOL[a],1.8));
+ Object.entries(r.death_sol).forEach(([a,s])=>{if(s==null)return;
+  const x=620+(1080-620)*s/xmax;g.strokeStyle=AGCOL[a];g.setLineDash([4,3]);
+  g.beginPath();g.moveTo(x,40);g.lineTo(x,180);g.stroke();g.setLineDash([]);});
+ g.fillStyle="#7a828e";g.font="10px Consolas";g.textAlign="center";
+ g.fillText("green ▲ = build sol",290,200);g.fillText("dashed = death sol",850,200);
+});
+
 // ---- Tabelle ----
 const tb=document.createElement("table");
-let html="<tr><th>seed</th><th>end</th><th>deaths</th><th>who died (sol)</th><th>builds</th><th>sust. sols</th><th>max streak</th><th>herd max</th><th>echo</th><th>W/F/O2/P end</th></tr>";
+let html="<tr><th>rank</th><th>seed</th><th>end</th><th>deaths</th><th>who died (sol)</th><th>builds</th><th>sust. sols</th><th>max streak</th><th>herd max</th><th>echo</th><th>W/F/O2/P end</th></tr>";
 for(const r of D.rows){
  const d=Object.entries(r.death_sol).filter(([,s])=>s).map(([a,s])=>AGNAME[a]+"@"+s).join(", ")||"—";
  const f=r.final_storage;
- html+=`<tr><td>${r.seed}</td><td>${r.end}</td><td class="${r.deaths_total?'bad':'ok'}">${r.deaths_total}</td><td>${d}</td><td>${r.builds_total}</td><td>${r.sustainable_sols}</td><td>${r.max_streak}</td><td>${r.herd_max}</td><td>${r.echo}</td><td>${f.water}/${f.food}/${f.o2}/${f.power}</td></tr>`;}
+ html+=`<tr><td>${r.rank}</td><td>${r.seed}</td><td>${r.end}</td><td class="${r.deaths_total?'bad':'ok'}">${r.deaths_total}</td><td>${d}</td><td>${r.builds_total}</td><td>${r.sustainable_sols}</td><td>${r.max_streak}</td><td>${r.herd_max}</td><td>${r.echo}</td><td>${f.water}/${f.food}/${f.o2}/${f.power}</td></tr>`;}
 tb.innerHTML=html;el.appendChild(tb);
 
 document.getElementById("meta").textContent =
@@ -194,7 +245,14 @@ def main(payload_path="runs/duties_sweep_report.json"):
             if s is not None:
                 dps[str(s)] = dps.get(str(s), 0) + 1
                 dpr[a] += 1
-    rows_sorted = sorted(rows, key=lambda r: (r["deaths_total"], r["seed"]))
+    # Rangfolge "beste Crew zuerst": Tote aufsteigend, dann streak, sust-Sols,
+    # dann finale Reserven (food+o2). Reihenfolge = Rank 1..N.
+    def score(r):
+        return (r["deaths_total"], -r["max_streak"], -r["sustainable_sols"],
+                -(r["final_storage"]["food"] + r["final_storage"]["o2"]))
+    rows_sorted = sorted(rows, key=score)
+    for i, r in enumerate(rows_sorted):
+        r["rank"] = i + 1
     payload = {
         "rows": rows_sorted,
         "maxsol": maxsol,
