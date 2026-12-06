@@ -1,0 +1,84 @@
+
+=== SOL 0 ===
+  Leo      {"dx": -1, "dy": 0, "type": "move"}              ok
+      THINK: Moving toward the ice deposit at (14,16) to start mining water for structures.
+      RADIO: Crew, we need to build panels, extractors, and greenhouses fast. I'm heading to mine ice. Let's split up and mine!
+  Rover    {"dx": -1, "dy": 0, "type": "move"}              ok
+      THINK: Moving toward the ice deposit at (14,16) to start mining water for structures.
+      RADIO: I'm heading to the ice at (14,16) to mine water. We need structures fast!
+  Ralf     {"dx": -1, "dy": 0, "type": "move"}              ok
+      THINK: Moving toward the ice deposit at (14,16) to start mining water for the colony.
+      RADIO: Heading to the ice at (14,16) to mine water. We need to build production fast!
+  Coco     {"dx": -1, "dy": 0, "type": "move"}              ok
+      THINK: Heading to the ice at (14,16) to start mining water for the colony.
+      RADIO: Hey crew, let's get this water flowing! I'm on my way to the ice patch. Stay frosty!
+
+=== SOL 1 ===
+  Leo      {"dx": -1, "dy": 0, "type": "move"}              ok
+      THINK: Moving closer to the ice deposit at (14,16) to begin mining water.
+      RADIO: Almost at the ice. We need water to build panels and extractors before O2 runs out!
+  Rover    {"dx": -1, "dy": 0, "type": "move"}              ok
+      THINK: Moving to the ice deposit at (14,16) to start mining water for structures.
+      RADIO: Almost at the ice at (14,16). Will start mining next sol.
+  Ralf     {"dx": -1, "dy": 0, "type": "move"}              ok
+      THINK: Moving to the ice deposit at (14,16) to start mining water.
+      RADIO: Almost at the ice! One more step and I'll start mining.
+  Coco     {"dx": -1, "dy": 0, "type": "move"}              ok
+      THINK: Moving to the ice deposit at (14,16) to start mining water.
+      RADIO: Almost there! One more step and I'll be cracking ice like a pro. 🧊
+
+=== SOL 2 ===
+  Leo      {"type": "mine"}                                 ok
+      THINK: Standing on ice deposit at (14,16), mining water to build structures before O2 runs out.
+      RADIO: Mining ice now! We need water for panels and extractors. Keep moving to other deposits if you're not here.
+  Rover    {"type": "mine"}                                 ok
+      THINK: Standing on ice deposit at (14,16), mining water to build structures before O2 runs out.
+      RADIO: Mining ice! We need water for panels and extractors fast.
+  Ralf     {"type": "mine"}                                 ok
+      THINK: Standing on ice deposit at (14,16), mining water to build structures before O2 runs out.
+      RADIO: Cracking ice! Water is flowing. We need panels and extractors ASAP!
+  Coco     {"type": "mine"}                                 ok
+      THINK: Standing on ice at (14,16), time to start pumping water for the colony!
+      RADIO: Ice mining time! Let's get this water flowing so we can build those life-support machines. 🧊⛏️
+
+=== SOL 3 ===
+  Leo      {"type": "mine"}                                 ok
+      THINK: Continuing to mine ice to accumulate water for building panels and extractors.
+      RADIO: Water is coming in! We need to build a panel and an extractor soon. Keep mining!
+  Rover    {"type": "mine"}                                 ok
+      THINK: Continuing to mine ice at (14,16) to accumulate water for building panels and extractors.
+      RADIO: Still mining! Water is coming in. We need to build structures soon.
+  Ralf     {"type": "mine"}                                 ok
+      THINK: Continuing to mine ice at (14,16) to build up water reserves for structures.
+      RADIO: Still mining! Water storage is filling up. We need to build panels and extractors soon!
+  Coco     {"type": "mine"}                                 ok
+      THINK: Continuing to mine ice to build up water reserves for structures.
+      RADIO: Keep cracking! Water's flowing nicely. We need enough to build panels and extractors before the air runs thin! 🧊💧
+
+=== SOL 4 ===
+  Leo      {"type": "mine"}                                 ok
+      THINK: Continuing to mine ice to accumulate water for building structures.
+      RADIO: Water is flowing! We have 88 now. Need to build a panel and extractor soon. Keep mining!
+  Rover    {"type": "mine"}                                 ok
+      THINK: Continuing to mine ice to accumulate water for building structures. We have 88 water, need more for panels and extractors.
+      RADIO: Keep mining! We're getting close to enough water for our first structures.
+  Ralf     {"type": "mine"}                                 ok
+      THINK: Continuing to mine ice to build up water reserves for structures.
+      RADIO: Water's flowing! We're at 88 water. Need to build panels and extractors soon!
+  Coco     {"type": "mine"}                                 ok
+      THINK: Continuing to mine ice to build up water reserves for structures.
+      RADIO: Water's flowing! We're getting close to enough for a panel. Keep it up, crew! 🧊💧
+
+=== SOL 5 ===
+  Leo      {"type": "mine"}                                 ok
+      THINK: Continuing to mine ice to accumulate water for building structures.
+      RADIO: Water is flowing! We have 116 now. Need to build a panel and extractor soon. Keep mining!
+  Rover    {"type": "mine"}                                 ok
+      THINK: Continuing to mine ice to accumulate water for building structures. We have 116 water, need more for panels and extractors.
+      RADIO: Keep mining! We're getting close to enough water for our first structures.
+  Ralf     {"type": "mine"}                                 ok
+      THINK: Continuing to mine ice to build up water reserves for structures.
+      RADIO: Water's flowing! We're at 116 now. Need to build panels and extractors soon!
+  Coco     {"type": "mine"}                                 ok
+      THINK: Continuing to mine ice to build up water reserves for structures.
+      RADIO: Water's flowing! We're at 116 now. Need to build a panel and extractor soon. Keep it up, crew! 🧊💧

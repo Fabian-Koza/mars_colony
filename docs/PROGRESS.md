@@ -7,6 +7,24 @@ Format: `## YYYY-MM-DD — <agent> — <one-line summary>`
 
 ---
 
+## 2026-12-06 — Hermes — razia-V2 branch opened + first full-stack crew session (seed 44)
+
+- Branched `razia-V2` from `origin/razia` (ad4bc06), pushed to GitHub.
+- Ran the full Razia stack for the first time on the new branch:
+  `python -m crew.run_crew --talk --report --memory memory/logbuch_42_43.json --seed 44 --sols 6 --parallel`
+  (roles, model Qwen3.8-27B-FP8, scenario baseline4).
+- Outcome: `sol_cap`, 4/4 alive, **nothing built** (base only). Water 36→144 (+28/sol),
+  food/O2 -4/sol → O2 would hit zero ~sol 14. Full write-up in `runs/NOTES_s44.md`,
+  crew log in `runs/s44_crewlog.txt`, trace `runs/roles_talk_report_mem_s44.trace.jsonl`.
+- Key finding: every crew member radios "we need panels/extractors" every sol yet nobody
+  ever spends a build action; talk amplifies conformity (all four herd onto ice tile
+  (14,16) despite Leo's "let's split up"). Memory logbook showed no behavior change.
+- Rendered iso-50m world clip of the run (Nafi marscolony3d via worktree `~/razia/nafi_render`).
+- **Next:** test whether talk helps or hurts vs. plain condition at equal sols; consider
+  leader-assignment or build-order rules to break the mining herd.
+- **Broken / known gaps:** `~/razia/nafi3d` checkout is stale (no `--video-mode iso`);
+  used fresh worktree `~/razia/nafi_render` instead.
+
 ## 2026-11-30 — Hermes — Bot v2 (success-capable, crew-scaled) + baseline4 4-crew scenario
 
 **Done**
