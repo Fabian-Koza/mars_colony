@@ -36,10 +36,12 @@ survived did what seed 47 first did by accident: a second round of structures
 
 ## Who dies and when (charts 1–4)
 
-- Deaths are 100% role-specific: always Ralf and Coco, never Leo or Rover.
-  Their duties (Ralf: "never share a tile, spread to new deposits"; Coco: "roam
-  and cover") keep them far from base; when stores go scarce, base-proximate
-  crew are fed first. The builders sit at full health next to the dying crew.
+- Deaths are 100% position-specific: always Ralf and Coco, never Leo or Rover.
+  The engine serves O2/food from storage in agent-id order (rules.py §3,
+  a1→a4); when stores cover only two crew, a3/a4 are cut off — Ralf and Coco
+  die by asphyxiation at full/near-full HP (instant kill, see death causes
+  below). Their away-from-base duties are a contributing story, but the
+  ordering artifact is the proximate mechanism.
 - The death clock is nearly deterministic: median death sol 26. The early
   outliers (seed 67 @18, 50 @21, 63 @22) all had the trio, so slow starvation
   — earlier deaths there come from food hitting zero sooner (weaker production

@@ -30,9 +30,11 @@ still requested — fair per d8d1f5b). Traces: `runs/plain_s<seed>_s30.trace.jso
    crews radio "we must build!" early (memory logbook makes them say it even
    earlier) and then convert it into action ~10 sols later than duty crews.
 3. **Deaths come earlier.** Plain death sols: 24 deaths at sol 15 alone (the
-   six wipes) and 52 total in the 15–26 window vs duties' 28 in 18–26. Same
-   imbalance as duties but worse: a3/a4 die most (20+20) AND this time even
-   a1/a2 die (6+6) — without a builder duty nobody is anchored at base.
+   six wipes) and 52 total in the 15–26 window vs duties' 28 in 18–26. When the
+   shortage is severe (total O2 production < crew size), even A1 and A2 die
+   (6+6) — storage can't cover anybody and the whole crew asphyxiates within
+   a sol or two. The milder seeds reproduce the a3/a4 bias (20+20): the
+   agent-id serving order cuts off the last two in line.
 4. **But plain has more variance at the TOP too.** Plain's 8 head-to-head wins
    are mostly seeds where the duties crew stopped at exactly 3 builds while a
    plain crew randomly kept building (5–7 builds → 0 deaths: seeds 44, 53, 63,

@@ -198,8 +198,12 @@ D.rows.forEach(r=>{
  axes(g,620,40,1080,180,xmax,100,10,50,"","");
  ["a1","a2","a3","a4"].forEach(a=>line(g,r.health[a],620,40,1080,180,xmax,100,AGCOL[a],1.8));
  Object.entries(r.death_sol).forEach(([a,s])=>{if(s==null)return;
-  const x=620+(1080-620)*s/xmax;g.strokeStyle=AGCOL[a];g.setLineDash([4,3]);
-  g.beginPath();g.moveTo(x,40);g.lineTo(x,180);g.stroke();g.setLineDash([]);});
+   const x=620+(1080-620)*s/xmax;g.strokeStyle=AGCOL[a];g.setLineDash([4,3]);
+   g.beginPath();g.moveTo(x,40);g.lineTo(x,180);g.stroke();g.setLineDash([]);
+   // HP-Plateau am Todessol markieren: Erstickungstod tritt bei beliebiger HP auf
+   const hp=r.health[a][s];
+   if(hp>0){g.fillStyle=AGCOL[a];g.font="9px Consolas";g.textAlign="left";
+    g.fillText(hp+"HP",x+2,40+(180-40)*(1-hp/100)-3);}});
  g.fillStyle="#7a828e";g.font="10px Consolas";g.textAlign="center";
  g.fillText("green ▲ = build sol",290,200);g.fillText("dashed = death sol",850,200);
 });
