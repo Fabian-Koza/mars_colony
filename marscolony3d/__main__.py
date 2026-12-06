@@ -199,11 +199,12 @@ def run_video(app, args):
     from . import agents3d
     agents3d.INSTANT = True
     app.rig.video_lock = True   # scripted video cam owns the camera
-    if args.video_mode in ("follow", "director"):
+    if args.video_mode in ("follow", "director", "iso"):
         app.village.video_dollhouse = True   # chase cams need see-through huts:
                                              # roofs off colony-wide + camera
                                              # -axis walls retract (Fabian
-                                             # 2026-12-06)
+                                             # 2026-12-06: "we dont need them
+                                             # closed" — iso films roofs-off too)
     if args.video_agent_scale:
         for ag in app.agents:
             ag.root.scale = args.video_agent_scale
@@ -243,6 +244,8 @@ def run_video(app, args):
 
     st = {"n": 0, "phase": 0, "t0": _t.time(), "pass": 0, "yaw": None}
     dist_lab = None
+    if args.video_mode == "iso":
+        app.rig.hud_follow = False   # fixed cam: "following a01" would lie
     if args.video_mode == "iso" and os.environ.get("MARS3D_ISO_DIST_LABEL"):
         # side readout of camera distance in meters so the viewer can pick
         # a zoom number to keep (Fabian 2026-12-06)

@@ -150,7 +150,8 @@ class MarsColonyApp(Entity):
         if s["episode_over"]:
             hud += f"\nEPISODE OVER: {s['episode_over']['outcome'].upper()}"
         self.hud.text = hud
-        self.hud2.text = f"camera: {self.rig.mode} (following a{self.rig.follow+1:02d})"
+        self.hud2.text = f"camera: {self.rig.mode}" + (" (following a%02d)" % (self.rig.follow + 1)
+                       if getattr(self.rig, "hud_follow", True) else "")
 
     def _struct_prop(self, stype, x, y, z):
         if stype == "panel":
@@ -189,7 +190,8 @@ class MarsColonyApp(Entity):
         for ag in self.agents:
             ag.animate(dt)
         self.minimap.update()
-        self.hud2.text = f"camera: {self.rig.mode} (following a{self.rig.follow+1:02d})"
+        self.hud2.text = f"camera: {self.rig.mode}" + (" (following a%02d)" % (self.rig.follow + 1)
+                       if getattr(self.rig, "hud_follow", True) else "")
         # day/night inside a sol, 1 sol = self.speed real seconds
         if self.playing:
             self._acc += dt
