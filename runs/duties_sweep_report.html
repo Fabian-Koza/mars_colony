@@ -146,7 +146,7 @@ tb.innerHTML=html;el.appendChild(tb);
  legend(g,D.rows.map((r,i)=>["seed "+r.seed,SEEDCOL[i]]),x0+20,y0+10);
 })();
 (function(){
- const g=chart("Chart 7 — Sustainability streak per sol","Streak = consecutive sols with ≥2 mines/sol. ≥10 sustainable sols is the quality bar from the engine branch.",1000,300).getContext("2d");
+ const g=chart("Chart 7 — Sustainability streak per sol","A sol counts when that sol's production covers ALL consumption (O2, food, power, mined-water ≥ inputs+drinking) with zero shortfall. Streak = consecutive such sols, any bad sol resets to 0. Success = 30-streak (ADR-0006); bot-v2 reference gets 25-30.",1000,300).getContext("2d");
  const xmax=D.maxsol,ymax=Math.max(...D.rows.map(r=>r.max_streak),12),x0=60,y0=20,x1=960,y1=250;
  axes(g,x0,y0,x1,y1,xmax,ymax,2,4,"sol","streak");
  D.rows.forEach((r,i)=>line(g,r.streak,x0,y0,x1,y1,xmax,ymax,SEEDCOL[i]));

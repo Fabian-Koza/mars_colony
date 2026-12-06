@@ -50,8 +50,10 @@ ALL at sol 25–26.** Builders Leo and Rover never dropped below health 90.
   designated-builder pattern.
 - Echo (copying teammates' radio lines) 0.06–0.40, vs 0.32 for the plain
   talk arm — duties mostly keep chatter task-specific.
-- Sustainable sols stay low (2–3, seed 47: 8); max streak 2–6. Nobody
-  reaches the ≥10 sustainable sols quality bar from the engine branch.
+- Sustainable sols stay low (2–3, seed 47: 8); max streak 2–6. Success needs
+  30 consecutive net-positive sols (ADR-0006); the bot-v2 reference reaches
+  streaks of 25–30 on the same scenario — the crews hit balance briefly and
+  lose it (water cap waste, no second trio).
 
 ## Unsolved / next
 
