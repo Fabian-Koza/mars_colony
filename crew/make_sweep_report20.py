@@ -240,6 +240,14 @@ def main(payload_path="runs/duties_sweep_report.json", condition="duties conditi
         for a in ["a1", "a2", "a3", "a4"]:
             c = r["health"][a]
             c += [c[-1]] * (maxsol - len(c))
+            # Tote stehen nicht mehr auf: ab dem Sol NACH dem Tod ist HP 0.
+            # (Der Engine-State friert HP nach dem Tod ein — für die Kurve
+            #  ist das irreführend; am Todessol selbst bleibt der HP-Wert
+            #  stehen, mit dem sie gestorben sind.)
+            d = r["death_sol"][a]
+            if d is not None:
+                for i in range(d + 1, maxsol):
+                    c[i] = 0
         for k in ["herd", "streak"]:
             c = r[k]
             c += [0] * (maxsol - len(c))
