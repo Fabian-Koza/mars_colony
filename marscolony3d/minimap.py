@@ -35,7 +35,7 @@ class Minimap:
                                                    # terrain at panel centre);
                                                    # matched the caption's z
                                                    # and alpha explicitly
-        Text(text="BASE MAP", parent=ui, position=(self.panel.x, self.panel.y + MAP_W * 1.06),
+        self.cap = Text(text="BASE MAP", parent=ui, position=(self.panel.x, self.panel.y + MAP_W * 1.06),
              scale=0.9, color=C(1, 1, 1, 0.75), origin=(0, 0), z=0.3)
         self._cells = {}      # (x,y) type -> Entity
         self._dots = []       # per-agent: dot entity + label

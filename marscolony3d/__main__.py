@@ -47,6 +47,10 @@ def main():
                          "8 = near, 22 = wide)")
     ap.add_argument("--video-agent-scale", type=float, default=None,
                     help="override crew figure scale (bean default 0.85)")
+    ap.add_argument("--no-hud", action="store_true",
+                    help="hide all in-engine HUD (resource text, camera tag, key "
+                         "legend, engine minimap) — for dashboard-composited films "
+                         "where an external overlay owns the frame (Fabian 2026-12-06)")
     ap.add_argument("--no-taskbar", action="store_true",
                     help="disable the TASKS right rail in follow/director "
                          "video modes")
@@ -199,6 +203,9 @@ def run_video(app, args):
     from . import agents3d
     agents3d.INSTANT = True
     app.rig.video_lock = True   # scripted video cam owns the camera
+    if args.no_hud:
+        for e in (app.hud, app.hud2, app.help, app.minimap.panel, app.minimap.cap):
+            e.enabled = False
     if args.video_mode in ("follow", "director", "iso"):
         app.village.video_dollhouse = True   # chase cams need see-through huts:
                                              # roofs off colony-wide + camera
