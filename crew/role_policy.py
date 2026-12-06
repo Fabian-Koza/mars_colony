@@ -99,7 +99,8 @@ class RolePolicy(LLMPolicy):
                    Begründung. So unterscheiden sich beide Gruppen NUR in der Rolle.
     """
 
-    def __init__(self, client, agent_id: str, roles: dict, mailbox=None, report=False, **kwargs):
+    def __init__(self, client, agent_id: str, roles: dict, mailbox=None, report=False,
+                 memory_text=None, **kwargs):
         # Alles Normale erledigt Fabians Konstruktor (Verlauf, Log, Worldbook ...)
         super().__init__(client, agent_id, **kwargs)
         # Unsere Ergänzung: die Rolle dieses Agenten (None, falls keine definiert)
@@ -107,6 +108,7 @@ class RolePolicy(LLMPolicy):
         # None = Reden ist ausgeschaltet
         self.mailbox = mailbox
         self.report = report            # True = Versorgungsbericht zeigen
+        self.memory_text = memory_text  # Logbuch früherer Crews (None = kein Gedächtnis)
         self.name = self.role["name"] if self.role else agent_id
 
     def __call__(self, obs: dict, mem: dict) -> dict:
@@ -142,6 +144,8 @@ class RolePolicy(LLMPolicy):
         base = super()._system(obs)
         if self.mailbox is not None:
             base += "\n\n" + TALK_INSTRUCTION
+        if self.memory_text:
+            base += "\n\n" + self.memory_text
         # 2) Ohne Rolle -> nur die Bitte um eine Begründung
         if not self.role:
             return base + "\n\n" + RATIONALE_INSTRUCTION

@@ -20,6 +20,7 @@ from marscolony.harness import OpenAICompatClient, prompt_info
 import marscolony.runner as runner
 from marscolony.runner import run_episode
 
+from crew.memory import load_log, render_log
 from crew.role_policy import ROLES_PATH, Mailbox, RolePolicy, load_roles
 
 BASE_URL = "https://api.ai.ustp.host/v1"
@@ -110,6 +111,8 @@ def main(argv=None):
                    help="Agenten können miteinander reden (Nachricht kommt im nächsten Sol an)")
     p.add_argument("--report", action="store_true",
                    help="Agenten sehen jeden Sol, für wie viele die Produktion reicht")
+    p.add_argument("--memory", default=None, metavar="LOGBUCH",
+                   help="Logbuch früherer Crews in den Prompt (erstellt mit: python -m crew.memory build)")
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--agents", type=int, default=4)
     p.add_argument("--sols", type=int, default=3)
@@ -128,7 +131,8 @@ def main(argv=None):
         sys.exit("Fehler: VLLM_API_KEY fehlt. Zuerst: source ~/razia/start.sh")
 
     # eigener Dateiname, damit Läufe ohne Reden nicht überschrieben werden
-    tag = args.condition + ("_talk" if args.talk else "") + ("_report" if args.report else "")
+    tag = (args.condition + ("_talk" if args.talk else "") + ("_report" if args.report else "")
+           + ("_mem" if args.memory else ""))
     out = args.out or f"runs/{tag}_s{args.seed}.trace.jsonl"
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
 
@@ -142,6 +146,8 @@ def main(argv=None):
     if args.report:
         add_crew_alive()
     mailbox = Mailbox() if args.talk else None     # EIN Postfach für alle
+    # Gedächtnis: dasselbe Logbuch für alle 4 Agenten (None = aus)
+    memory_text = render_log(load_log(args.memory)) if args.memory else None
 
     def factory():
         counter["n"] += 1
@@ -149,7 +155,7 @@ def main(argv=None):
         # Beide Gruppen nutzen RolePolicy -> beide schreiben eine Begründung.
         # "plain" bekommt roles = {} -> keine Rolle. Einziger Unterschied: die Rolle.
         return RolePolicy(client, agent_id, roles=roles, mailbox=mailbox,
-                          report=args.report)
+                          report=args.report, memory_text=memory_text)
 
     print(f"Starte: {tag}, Modell {args.model}, Seed {args.seed}, "
           f"{args.sols} Sols, {args.agents} Agenten ...")
@@ -169,6 +175,8 @@ def main(argv=None):
         "condition": args.condition,
         "talk": args.talk,
         "report": args.report,
+        "memory": args.memory,                  # welches Logbuch (None = ohne Gedächtnis)
+        "memory_sha256": file_sha256(args.memory) if args.memory else None,
         "seed": args.seed, "sols": args.sols, "agents": args.agents,
         "scenario": args.scenario, "model": args.model,
         "roles_sha256": file_sha256(ROLES_PATH) if args.condition == "roles" else None,
