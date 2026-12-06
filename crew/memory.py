@@ -188,14 +188,16 @@ def load_log(path: str) -> list:
 
 def print_table(paths: list) -> None:
     """Vergleichstabelle für die Auswertung."""
-    print(f"{'Lauf':<44} {'Seed':>4} {'lebt':>5} {'1.Tod':>6} {'O2<=S10':>8} "
+    print(f"{'Lauf':<44} {'Seed':>4} {'Sols':>5} {'lebt':>5} {'1.Tod':>6} {'O2<=S10':>8} "
           f"{'gebaut':>7} {'abgebaut':>9}")
     for path in paths:
         m = mission_facts(path)
         first = m["first_death_sol"] if m["first_death_sol"] is not None else "-"
-        print(f"{m['source'][:44]:<44} {m['seed']!s:>4} {m['alive']:>3}/{m['crew']} "
+        sols = str(m["sols"]) if m["ended"] else f"{m['sols']}*"   # * = läuft noch / abgebrochen
+        print(f"{m['source'][:44]:<44} {m['seed']!s:>4} {sols:>5} {m['alive']:>3}/{m['crew']} "
               f"{first!s:>6} {m['o2_plants_by_sol10']:>8} "
               f"{m['done'].get('build', 0):>7} {m['done'].get('mine', 0):>9}")
+    print("* = Lauf ist NICHT fertig (kein Ende im Trace) -> noch nicht auswerten!")
 
 
 def main(argv=None):
@@ -212,6 +214,13 @@ def main(argv=None):
 
     if args.cmd == "build":
         missions = [mission_facts(path) for path in args.traces]
+        # Schutz: Ein halber Lauf würde der Crew falsche Fakten beibringen
+        # (z. B. "alle überlebt", obwohl der Lauf erst bei Sol 15 war).
+        unfinished = [m["source"] for m in missions if not m["ended"]]
+        if unfinished:
+            raise SystemExit("Abbruch: Diese Läufe sind noch NICHT fertig (kein Ende im Trace):\n  "
+                             + "\n  ".join(unfinished)
+                             + "\nWarte, bis sie fertig sind (wc -l -> 42 Zeilen bei 40 Sols).")
         save_log(missions, args.out)
         print(render_log(missions[-MAX_MISSIONS:]))
         print(f"\nGespeichert: {args.out}  ({len(missions)} Missionen)")
