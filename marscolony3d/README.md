@@ -76,6 +76,17 @@ Live equivalent while exploring: keys `4` third-person / `5` first-person,
   `ursina.saveScreenshot` / `scripts.screenshot`.
 * Time-based `invoke(delay=)` is useless under software GL (2 fps): CI smoke
   uses a frame-counted task instead.
+* `world_position_to_screen_position` returns GARBAGE before scene-graph
+  traversal (temp Entity, uncommitted net transform). Project manually:
+  `e.getNetTransform().getMat().xformPoint(...)` → camera inverse via
+  `getNetTransform().getInverse().getMat()` → `camera.lens.
+  getProjectionMat().xform(Vec4)`, then NDC → UI units (x*aspect/2, y/2).
+  Also: ursina 8 exports no `ui`/`render` — root UI is `camera.ui`, and an
+  `Entity` IS a panda `NodePath` (`TransformState.getMat()`, no `invert()`).
+* Crew markers (`CrewMarker`, on by default in video modes, `--no-crew-
+  markers` to opt out): dot + `A0x` tag in UI space so walls can't eat the
+  3px beans at iso-50m; fixed corner fan keeps huddled crew readable;
+  dead crew render grey + "x".
 
 ## Phase 2+ (not built yet)
 
