@@ -8,6 +8,10 @@ mit klarer Zuordnung, deutlich mehr Animation.
 Version 3: Karte füllt das Fenster, Kamera folgt der Crew, Gedankenblasen nur
 bei Bedarf (Hover/Anheften), kompakteres Habitat, dezentere Eiskristalle,
 Ereignisse auf Deutsch mit Namen statt Koordinaten.
+Version 4: Sol-Anzeige = echte Sol-Nummer aus dem Trace (vorher Bild-Index, 1 zu
+niedrig; Ereignisse erschienen einen Schritt zu spät). Funk (--talk). Funksprüche (Feld "say") als eigene Funk-Blasen auf
+der Karte (Knopf "Funk auf Karte"), Funk-Liste pro Sol rechts, Funk-Symbol
+über sprechenden Astronauten, Schalter des Laufs (Funk/Bericht/Logbuch) im Kopf.
 """
 from __future__ import annotations
 
@@ -139,6 +143,7 @@ def build_payload(run, ticks, end, crew):
     seen_struct = {s["id"] for s in first["structures"]}  # Base in Sol 0 ist Anfangszustand
     prev_dep = None
     name_of = {m["id"]: m["name"] for m in agents_meta}
+    any_say = False
 
     for t in ticks:
         st = t["state"]
@@ -163,11 +168,14 @@ def build_payload(run, ticks, end, crew):
         for a in t.get("actions", []):
             ac = a.get("action") or {}
             rat = clean_rationale(ac.get("rationale") or "")[:200]
+            say = clean_rationale(ac.get("say") or "")[:200] if isinstance(ac.get("say"), str) else ""
+            if say:
+                any_say = True
             acts.append({
                 "a": a.get("agent"), "t": ac.get("type"),
                 "dx": ac.get("dx"), "dy": ac.get("dy"),
                 "b": ac.get("structure"),
-                "st": a.get("status"), "r": a.get("reason"), "rat": rat,
+                "st": a.get("status"), "r": a.get("reason"), "rat": rat, "say": say,
             })
 
         # Ereignis-Leiste: Sturm, Tode, Gebäudefertigstellung — ohne Koordinaten.
@@ -214,6 +222,10 @@ def build_payload(run, ticks, end, crew):
             "model": run.get("model_id") or "Skript-Bot",
             "seed": run.get("seed"),
             "condition": crew.get("condition") or "-",
+            # Schalter des Laufs (aus .crew.json); Funk auch erkennen, wenn say im Trace steht
+            "talk": bool(crew.get("talk")) or any_say,
+            "report": bool(crew.get("report")),
+            "memory": bool(crew.get("memory")),
             "end": END_DE.get(end.get("reason"), str(end.get("reason"))),
             "agents": agents_meta,
             "caps": first["caps"],
@@ -250,6 +262,15 @@ main{display:flex;gap:12px;padding:10px 16px;flex:1 1 0;min-height:480px}
 #evlist{list-style:none;margin:0;padding:0;font-size:12.5px}
 #evlist li{padding:3px 0;border-bottom:1px dotted #2c211c}
 #evlist li b{color:var(--accent);font-weight:600;margin-right:6px}
+#radiobox{background:#17222a;border:1px solid #2d4250;border-radius:8px;padding:8px 12px;flex:0 0 auto;max-height:210px;overflow:auto}
+#radiobox h3{margin:0 0 2px;font-size:12px;color:#8fb3c7;text-transform:uppercase;letter-spacing:1px}
+#radiobox .hint{font-size:11px;color:#6f8a99;margin-bottom:5px}
+#radiolist{list-style:none;margin:0;padding:0;font-size:12.5px}
+#radiolist li{padding:4px 0;border-bottom:1px dotted #2a3a45;color:#dfe9ee}
+#radiolist li b{font-weight:600;margin-right:4px}
+#radiolist li.none{color:#6f8a99;font-style:italic}
+.flag{display:inline-block;padding:1px 8px;margin-left:4px;border-radius:10px;font-size:11.5px;font-weight:600;background:#2a201b;border:1px solid var(--line);color:var(--txt)}
+.flag.on{background:#e07a3f;border-color:#e07a3f;color:#1c120c}
 #controls{display:flex;gap:10px;align-items:center;padding:6px 16px;flex-wrap:wrap}
 button{background:#2a201b;color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:5px 12px;cursor:pointer;font:inherit}
 button:hover{background:#372a22}
@@ -280,11 +301,13 @@ button.active{background:var(--accent);color:#1c120c;border-color:var(--accent);
   <span class="k"><b id="hsol" style="font-size:15px"></b></span>
   <span class="k">Wetter <b id="hweather"></b></span>
   <span class="k" id="outwrap" hidden>Ausgang <span id="out"></span></span>
+  <span class="k" id="hflags"></span>
 </header>
 <main>
   <div id="mapwrap"><canvas id="map"></canvas></div>
   <div id="right">
     <canvas id="hab"></canvas>
+    <div id="radiobox" hidden><h3>&#128251; Funk</h3><div class="hint" id="radiohint"></div><ul id="radiolist"></ul></div>
     <div id="eventsbox"><h3>Ereignisse</h3><ul id="evlist"></ul></div>
   </div>
 </main>
@@ -295,6 +318,7 @@ button.active{background:var(--accent);color:#1c120c;border-color:var(--accent);
   <input type="range" id="slider" min="0" step="1" value="0">
   <div id="speeds"></div>
   <button id="btnthoughts" title="Alle Gedankenblasen ein-/ausblenden">Alle Gedanken</button>
+  <button id="btnradio" title="Funksprüche als Blasen auf der Karte zeigen" hidden>&#128251; Funk auf Karte</button>
   <span class="k" style="color:var(--dim);font-size:11.5px">Leertaste: Play/Pause &nbsp; Pfeiltasten: Schritt &nbsp; Über Astronaut fahren: Gedanke &nbsp; Klick: anheften</span>
 </div>
 <div id="cards"></div>
@@ -621,9 +645,23 @@ function drawThoughtIcon(g,X,Y,color,T,now,i){
   g.restore();
 }
 
+// Funk-Symbol: kleines Funkgerät mit Wellen, links über dem Helm
+function drawRadioIcon(g,X,Y,color,T,now){
+  const k=T/44, x=X-T*0.40, y=Y-T*0.70, pulse=0.5+0.5*Math.sin(now*0.006);
+  g.save();
+  g.fillStyle="#1c2a33";g.strokeStyle=color;g.lineWidth=1.6;
+  rr(g,x-6*k,y-4*k,12*k,10*k,2.5*k);g.fill();g.stroke();
+  g.beginPath();g.moveTo(x+3*k,y-4*k);g.lineTo(x+5*k,y-10*k);g.stroke();     // Antenne
+  g.fillStyle=color;g.beginPath();g.arc(x-1.5*k,y+1*k,1.8*k,0,7);g.fill();   // Lautsprecher
+  g.strokeStyle="rgba(170,215,240,"+(0.35+0.6*pulse)+")";g.lineWidth=1.3;   // Funkwellen
+  for(let j=1;j<=2;j++){g.beginPath();g.arc(x+5*k,y-10*k,(3+j*3.2)*k,-1.1,0.2);g.stroke();}
+  g.restore();
+}
+
 // ---- Sprechblasen: fester Platz, keine Überlappung, Linie zum Helm ----
 const MAXBW=210; // max. Blasenbreite in px
-function drawBubble(g,hx,hy,name,color,text,invalid,reason,placed,occ,solNow){
+function drawBubble(g,hx,hy,name,color,text,invalid,reason,placed,occ,solNow,radio){
+  if(radio)name="\u{1F4FB} "+name+" funkt:";
   g.save();g.font="12px system-ui,'Segoe UI',sans-serif";
   const lines=wrap(trunc(text||"",170),33).slice(0,3);
   if(wrap(text||"",33).length>3)lines[2]=trunc(lines[2],31)+"\u2026";
@@ -671,16 +709,18 @@ function drawBubble(g,hx,hy,name,color,text,invalid,reason,placed,occ,solNow){
   // Verbindungslinie vom Helm zum nächstgelegenen Punkt des Blasenrands
   const nx=Math.max(best.x,Math.min(hx,best.x+best.w)),ny=Math.max(best.y,Math.min(hy,best.y+best.h));
   g.strokeStyle=color;g.globalAlpha=0.85;g.lineWidth=1.4;
+  if(radio)g.setLineDash([4,3]);
   g.beginPath();g.moveTo(hx,hy);g.lineTo(nx,ny);g.stroke();
+  g.setLineDash([]);
   g.globalAlpha=1;
   // Blase: 2px Rand in Agentenfarbe, NAME fett in Agentenfarbe, Text darunter
-  g.fillStyle="rgba(242,238,232,0.96)";
-  rr(g,best.x,best.y,best.w,best.h,7);g.fill();
+  g.fillStyle=radio?"rgba(24,38,48,0.96)":"rgba(242,238,232,0.96)";
+  rr(g,best.x,best.y,best.w,best.h,radio?2:7);g.fill();
   g.strokeStyle=color;g.lineWidth=2;g.stroke();
   g.textAlign="left";
   g.fillStyle=color;g.font="bold 12px system-ui,'Segoe UI',sans-serif";
   g.fillText(name,best.x+8,best.y+15);
-  g.fillStyle="#241b15";g.font="12px system-ui,'Segoe UI',sans-serif";
+  g.fillStyle=radio?"#e3eef4":"#241b15";g.font="12px system-ui,'Segoe UI',sans-serif";
   lines.forEach((l,i)=>g.fillText(l,best.x+8,best.y+15+14+i*14));
   if(rl.length){g.fillStyle="#d0301f";g.font="bold 11px system-ui,sans-serif";
     rl.forEach((l,i)=>g.fillText(l,best.x+8,best.y+15+14+lines.length*14+4+i*12));}
@@ -813,7 +853,14 @@ const els=id=>document.getElementById(id);
 els("hmodel").textContent=D.meta.model;
 els("hseed").textContent=D.meta.seed;
 els("hcond").textContent=D.meta.condition;
-els("hsol").textContent="Sol 0 / "+LAST;
+{ // Schalter des Laufs als Plaketten: an = orange, aus = grau
+  const fl=[["Funk",D.meta.talk],["Bericht",D.meta.report],["Logbuch",D.meta.memory]];
+  els("hflags").innerHTML=fl.map(([n,on])=>'<span class="flag'+(on?' on':'')+'">'+(on?'':'ohne ')+n+'</span>').join("");
+}
+if(D.meta.talk){els("radiobox").hidden=false;els("btnradio").hidden=false;}
+// Anzeige nutzt die echte Sol-Nummer aus dem Trace (beginnt bei 1), nicht den Bild-Index
+const LASTSOL=D.frames[LAST].sol;
+els("hsol").textContent="Sol "+D.frames[0].sol+" / "+LASTSOL;
 const cards=D.meta.agents.map(a=>{
   const d=document.createElement("div");d.className="card";
   d.innerHTML='<div class="row"><span class="dot" style="background:'+a.color+'"></span>'+
@@ -861,12 +908,16 @@ map.addEventListener("mouseleave",()=>{hoverId=null;map.style.cursor="default";s
 map.addEventListener("click",()=>{if(hoverId)togglePin(hoverId);});
 const btnTh=els("btnthoughts");
 btnTh.onclick=()=>{allTh=!allTh;btnTh.classList.toggle("active",allTh);};
+let showRadio=false;
+const btnRadio=els("btnradio");
+btnRadio.onclick=()=>{showRadio=!showRadio;btnRadio.classList.toggle("active",showRadio);};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 let lastRendered=-1;
 function updatePanels(solNow){
   if(solNow===lastRendered)return;lastRendered=solNow;
   const f=D.frames[solNow];
-  els("hsol").textContent="Sol "+solNow+" / "+LAST;
+  els("hsol").textContent="Sol "+f.sol+" / "+LASTSOL;
   els("hweather").textContent=f.storm?"Staubsturm":"Klar";
   els("slider").value=solNow;
   const done=solNow>=LAST;
@@ -889,8 +940,16 @@ function updatePanels(solNow){
       st.textContent=dd?"tot — "+dd.cause_de:"tot";
     }
   });
+  // Funk-Liste: was in diesem Sol gefunkt wurde (kommt im nächsten Sol bei der Crew an)
+  if(D.meta.talk){
+    const said=f.actions.filter(x=>x.say);
+    els("radiohint").textContent="gesendet in Sol "+f.sol+" \u2192 die Crew hört es in Sol "+(f.sol+1);
+    els("radiolist").innerHTML=said.length
+      ? said.map(x=>'<li><b style="color:'+COL[x.a]+'">'+esc(NAME[x.a])+':</b> \u201E'+esc(x.say)+'\u201C</li>').join("")
+      : '<li class="none">kein Funkspruch in diesem Sol</li>';
+  }
   // Ereignis-Leiste: neuestes oben
-  const list=D.events.filter(e=>e.sol<=solNow).slice().reverse();
+  const list=D.events.filter(e=>e.sol<=f.sol).slice().reverse();
   els("evlist").innerHTML=list.map(e=>"<li><b>Sol "+e.sol+"</b>"+e.text+"</li>").join("");
 }
 
@@ -1014,6 +1073,12 @@ function render(now){
       g.fillStyle="rgba(232,217,168,0.8)";g.beginPath();g.moveTo(-3.4,-6);g.lineTo(3.4,-6);g.lineTo(0,-1);g.closePath();g.fill();
       g.restore();
     }
+    // Funk: Symbol immer, Blase nur mit Knopf "Funk auf Karte"
+    if(act&&act.say){
+      drawRadioIcon(g,X,Y,a.color,T,now);
+      if(showRadio)bubbles.push({X,Y,hx:X-T*0.40,hy:Y-T*0.78,name:a.name,color:a.color,
+        text:act.say,invalid:false,reason:null,radio:true});
+    }
     // Blase anzeigen? Standard: nur Gedanken-Symbol.
     const showB=allTh||pinned.has(a.id)||a.id===hoverId;
     if(showB&&act){
@@ -1067,7 +1132,7 @@ function render(now){
   const placed=[];
   for(const b of bubbles){
     if(!b.text)continue;
-    drawBubble(g,b.hx,b.hy,b.name,b.color,b.text,b.invalid,b.reason,placed,occ,f.sol);
+    drawBubble(g,b.hx,b.hy,b.name,b.color,b.text,b.invalid,b.reason,placed,occ,f.sol,b.radio);
   }
   drawHab(f,now,sol);
   updatePanels(sol);
