@@ -88,8 +88,11 @@ def sweep(path):
     }
 
 
-def main(paths=None):
-    paths = paths or sorted(glob.glob("runs/duties_s*_s30.trace.jsonl"))
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    paths = [p for p in argv if not p.endswith(".json")] or \
+        sorted(glob.glob("runs/duties_s*_s30.trace.jsonl"))
+    out = next((p for p in argv if p.endswith(".json")), "runs/duties_sweep_report.json")
     rows = [sweep(p) for p in paths]
     print(f"{'seed':<6}{'end':<10}{'Tote':<6}{'Tot-Sols':<22}{'Bauten':<8}"
           f"{'sust-Sols':<10}{'max-S streak':<13}{'Herde':<7}{'Echo':<6}{'W/F/O/P Ende'}")
@@ -102,7 +105,6 @@ def main(paths=None):
               f"{fs['water']}/{fs['food']}/{fs['o2']}/{fs['power']}")
         for b in r["builds"]:
             print(f"    sol {b['sol']:>2}  {b['agent']}  {b['structure']}")
-    out = "runs/duties_sweep_report.json"
     json.dump(rows, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"\nPayload: {out}  ({len(rows)} Läufe)")
 

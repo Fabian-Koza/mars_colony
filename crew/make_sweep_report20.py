@@ -22,13 +22,13 @@ table{border-collapse:collapse;font-size:12px;margin-top:8px}
 td,th{border:1px solid #2a2f3a;padding:3px 8px;text-align:right}
 th{color:#e5c07b} .bad{color:#ff5c5c} .ok{color:#7be07b}
 </style></head><body>
-<h1>Mars Colony — duties condition sweep · __N__ seeds × __MAXSOL__ sols</h1>
+<h1>Mars Colony — __COND__ sweep · __N__ seeds × __MAXSOL__ sols</h1>
 <div class="sub" id="meta"></div>
 <div id="charts"></div>
 <script>
 const D = __DATA__;
 const AGCOL = {a1:"#4fa3ff", a2:"#ffb347", a3:"#ff5c5c", a4:"#7be07b"};
-const AGNAME = {a1:"Leo", a2:"Rover", a3:"Ralf", a4:"Coco"};
+const AGNAME = D.ag_names;
 const RESCOL = {water:"#4fc3f7", food:"#ffb347", o2:"#ff5c5c", power:"#ffe94f"};
 const el=document.getElementById("charts");
 const xmax=D.maxsol;
@@ -87,7 +87,7 @@ function band(g,lo,hi,x0,y0,x1,y1,XM,YM,col){g.fillStyle=col;g.beginPath();
 
 // ---- Chart 3: deaths per role ----
 (function(){
- const g=chart("Chart 3 — Who dies, by role","Duty assignments send Ralf and Coco away from base; base-proximate crew get scarce O2/food first.",1000,260);
+ const g=chart("Chart 3 — Who dies, per agent", D.role_note,1000,260);
  const x0=60,y0=20,x1=960,y1=210,keys=["a1","a2","a3","a4"];
  const YM=Math.max(1,...keys.map(k=>D.deaths_per_role[k]));
  axes(g,x0,y0,x1,y1,4,YM,1,Math.ceil(YM/6),"role","deaths (of "+D.rows.length+")");
@@ -127,7 +127,7 @@ function band(g,lo,hi,x0,y0,x1,y1,XM,YM,col){g.fillStyle=col;g.beginPath();
 
 // ---- Chart 6: mean health per role ----
 (function(){
- const g=chart("Chart 6 — Mean health per role across seeds","Ralf and Coco: the away-from-base roles. Leo/Rover: builders parked at base.",1000,300);
+ const g=chart("Chart 6 — Mean health per agent across seeds",D.role_note,1000,300);
  const x0=60,y0=20,x1=960,y1=250,YM=100;
  axes(g,x0,y0,x1,y1,xmax,YM,5,25,"sol","mean health %");
  ["a1","a2","a3","a4"].forEach(a=>line(g,D.health_mean[a],x0,y0,x1,y1,xmax,YM,AGCOL[a],2.4));
@@ -214,12 +214,16 @@ for(const r of D.rows){
 tb.innerHTML=html;el.appendChild(tb);
 
 document.getElementById("meta").textContent =
- D.rows.length+" runs · "+D.model+" · scenario baseline4 · duty-roles + talk + report + memory · "+xmax+" sols · generated "+D.ts;
+ D.rows.length+" runs · "+D.model+" · scenario baseline4 · "+D.condition+" · "+xmax+" sols · generated "+D.ts;
 </script></body></html>
 """
 
 
-def main(payload_path="runs/duties_sweep_report.json"):
+def main(payload_path="runs/duties_sweep_report.json", condition="duties condition",
+         out="runs/duties_sweep20_report.html",
+         names=None, role_note=None):
+    names = names or {"a1": "A1", "a2": "A2", "a3": "A3", "a4": "A4"}
+    role_note = role_note or "Same four agents in every run (no roles assigned)."
     rows = json.load(open(payload_path, encoding="utf-8"))
     maxsol = max(len(r["storage"]["water"]) for r in rows)
 
@@ -257,6 +261,9 @@ def main(payload_path="runs/duties_sweep_report.json"):
         "rows": rows_sorted,
         "maxsol": maxsol,
         "model": "vllm/Qwen3.8-27B-FP8",
+        "condition": condition,
+        "ag_names": names,
+        "role_note": role_note,
         "ts": __import__("datetime").date.today().isoformat(),
         "deaths_per_sol": {k: v for k, v in sorted(dps.items(), key=lambda kv: int(kv[0]))},
         "deaths_per_role": dpr,
@@ -267,12 +274,14 @@ def main(payload_path="runs/duties_sweep_report.json"):
     }
     js = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     html = (TEMPLATE.replace("__DATA__", js)
+            .replace("__COND__", condition)
             .replace("__N__", str(len(rows))).replace("__MAXSOL__", str(maxsol)))
     assert "http://" not in html and "https://" not in html, "externe URL im File!"
-    out = "runs/duties_sweep20_report.html"
     open(out, "w", encoding="utf-8").write(html)
     print(out, len(html), "bytes,", len(rows), "seeds")
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    main(*sys.argv[1:4],
+         names=eval(sys.argv[4]) if len(sys.argv) > 4 else None,
+         role_note=sys.argv[5] if len(sys.argv) > 5 else None)
