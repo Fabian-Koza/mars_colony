@@ -63,7 +63,12 @@ class TestBackCompat(unittest.TestCase):
 
     def test_baseline4_bot_v2_hash_matches_0_3_reference(self):
         """Reference: demo3d run (engine 0.3.0, seed 42, 4 agents, bot v2,
-        120 sols) final state_hash — 0.4.0 must reproduce it exactly."""
+        120 sols) final state_hash. RE-BASELINED 2026-12-06 for ADR-0013:
+        cap-aware production changes dynamics wherever O2 pins at the cap
+        (baseline4 runs production 4/sol == crew draw 4/sol, so the old
+        engine burned water+power into the clamp EVERY sol; the guard is
+        the fix, the old hash encodes the leak). Pre-ADR-0013 traces do
+        not replay bit-identical — the ADR owns that trade."""
         path = tmp()
         from marscolony.bots import scripted_policy_v2, new_memory_v2
         res = run_episode(seed=42, n_agents=4, max_ticks=120, trace_path=path,
@@ -72,7 +77,7 @@ class TestBackCompat(unittest.TestCase):
         from marscolony.runner import metrics_from_trace
         self.assertEqual(
             metrics_from_trace(path)["final_state_hash"],
-            "d5e6b6ab6dd2326809beb554672ece41e9cf2023a52bdf59ac79df75a1d21d34")
+            "d12ad0f4ba19b848cefa212de2091f908d0168e48a1161052c19155e3587186c")
         self.assertEqual(replay(path)["mismatches"], [])
 
 
@@ -204,7 +209,7 @@ class TestBotV3(unittest.TestCase):
                     memory_factory=new_memory_v3)
         self.assertEqual(
             metrics_from_trace(path)["final_state_hash"],
-            "d5e6b6ab6dd2326809beb554672ece41e9cf2023a52bdf59ac79df75a1d21d34")
+            "d12ad0f4ba19b848cefa212de2091f908d0168e48a1161052c19155e3587186c")
 
     def test_v3_survives_maint4_seed50(self):
         """Pinned reference: seed 50, 4 agents, 120 sols — v2 dies at ~70

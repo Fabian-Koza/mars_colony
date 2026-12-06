@@ -128,6 +128,26 @@ class TestSystemsMath(unittest.TestCase):
         st, _ = step(st, [])
         self.assertEqual(st["storage"]["o2"], 0)
 
+    def test_extractor_idle_at_full_tank(self):
+        # ADR-0013: cap-aware production — a full O2 tank must not burn
+        # water/power into the clamp (this hole alone drained workshops).
+        st = self._state_with(
+            [{"type": "base", "x": 16, "y": 16},
+             {"type": "extractor", "x": 5, "y": 5}],
+            {"power": 5, "water": 10, "o2": 200, "food": 5})
+        st, _ = step(st, [])
+        self.assertEqual(st["storage"], {"power": 5, "water": 10, "o2": 200,
+                                         "food": 5})
+
+    def test_greenhouse_idle_at_full_silo(self):
+        st = self._state_with(
+            [{"type": "base", "x": 16, "y": 16},
+             {"type": "greenhouse", "x": 5, "y": 5}],
+            {"power": 5, "water": 10, "o2": 5, "food": 200})
+        st, _ = step(st, [])
+        self.assertEqual(st["storage"], {"power": 5, "water": 10, "o2": 5,
+                                         "food": 200})
+
     def test_panel_halved_in_storm(self):
         st = self._state_with(
             [{"type": "base", "x": 16, "y": 16},

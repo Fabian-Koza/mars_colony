@@ -100,8 +100,8 @@ def validate(scenario: dict) -> dict:
         if not isinstance(deg, dict):
             raise ValueError("degradation must be an object")
         for k, v in deg.items():
-            if not isinstance(v, int) or v < 0:
-                raise ValueError(f"degradation {k} must be int >= 0")
+            if not isinstance(v, (int, float)) or isinstance(v, bool) or v < 0:
+                raise ValueError(f"degradation {k} must be a number >= 0")
     if scenario["win"].get("sustained_sols", 1) < 1:
         raise ValueError("win.sustained_sols must be >= 1")
     if scenario.get("sol_cap", 1) < 1:

@@ -1,0 +1,39 @@
+{
+ "name": "workshop5",
+ "comment": "workshop4 rebalanced for a 120-sol campaign (Fabian 2026-12-06): richer ice (48/pack-fill), bigger packs (64), half wear. workshop4 itself is the torture world \u2014 lv2 machines run at EXACTLY crew draw (4 o2 out / 4 in) with zero margin, so every seed dies by sol ~70 no matter the crew. Same layout/rooms/ledger mechanics.",
+ "storage": {
+  "power": 20,
+  "water": 100,
+  "o2": 75,
+  "food": 70
+ },
+ "storeroom": {
+  "carry_cap": 64,
+  "fetch_water": 14,
+  "fetch_food": 8,
+  "mine_yield": 48,
+  "start_carry": {
+   "water": 14,
+   "food": 10
+  }
+ },
+ "deposits": {
+  "ice": {
+   "density_pct": 30,
+   "amount_min": 100,
+   "amount_max": 260,
+   "near_ring": 2,
+   "near_count": 6
+  }
+ },
+ "degradation": {
+  "panel": 0.5,
+  "extractor": 0.5,
+  "greenhouse": 0.5,
+  "generator": 0.5,
+  "store": 0.5,
+  "base": 0.5,
+  "storm_extra": 0.5
+ },
+ "sol_cap": 240
+}

@@ -120,7 +120,11 @@ def step(state: dict, actions: list) -> tuple:
         elif st["type"] == "extractor" and tier:
             unit = 2 if tier == 2 else 1
             w, o2, pw = unit * lv, unit * lv, 1 * lv
-            if out["water"] >= w and out["power"] >= pw:
+            # ADR-0013: cap-aware production — a plant never burns inputs
+            # into a full tank (the clamp would silently destroy them).
+            if out["o2"] >= s["caps"]["o2"]:
+                bal["clipped_stops"] = bal.get("clipped_stops", 0) + 1
+            elif out["water"] >= w and out["power"] >= pw:
                 out["water"] -= w
                 out["power"] -= pw
                 bal["water_in"] += w

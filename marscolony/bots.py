@@ -621,12 +621,16 @@ def _workshop_plan(obs: dict):
     return min(cands, key=lambda s: (_lv(s), s["x"], s["y"]))
 
 
-CARRY_CAP_V4 = 48          # mirror of workshop4 storeroom.carry_cap
+CARRY_CAP_V4 = 64          # mirror of workshop5 storeroom.carry_cap
+                           # (workshop4 worlds run 48 packs; the engine is
+                           # the real cap — this only times bot decisions)
 NEED_WATER = 5             # pocket rations that trigger a fetch trip —
 NEED_FOOD = 5              # sized to survive the WORST walk back to a store
-DEPOSIT_AT = 20            # bank only ABOVE what a fetch (14) + drink
-                           # margin uses: a threshold under fetch_water makes
-                           # a hungry crew fetch -> bank -> fetch and starve
+DEPOSIT_AT = 40            # bank only near-full packs (v4.2): one extra
+                           # mine per trip (~64 water/store-visit) — the
+                           # 120-sol campaigns died ~15% under water demand.
+                           # A threshold UNDER fetch_water makes a hungry
+                           # crew fetch -> bank -> fetch and starve
                            # standing on a full storeroom (probe, 2026-12-06)
 BOOT_UPGRADE_AT = 50       # storeroom boot: upgrade extractor/o2 while the
                            # o2 pool is still above this (lv1 net is negative
