@@ -1,0 +1,16 @@
+{
+  "condition": "plain",
+  "talk": true,
+  "report": true,
+  "memory": "memory/logbuch_42_43.json",
+  "memory_sha256": "f23b0f78c800f6dc3420bbb95267b9777bba40d7fd9089843e5f640f5ff26a68",
+  "seed": 67,
+  "sols": 30,
+  "agents": 4,
+  "scenario": "baseline4",
+  "model": "vllm/Qwen3.8-27B-FP8",
+  "roles_sha256": null,
+  "roles": {},
+  "rationale_requested": true,
+  "trace": "runs/plain_s67_s30.trace.jsonl"
+}

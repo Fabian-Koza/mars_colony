@@ -7,6 +7,30 @@ Format: `## YYYY-MM-DD — <agent> — <one-line summary>`
 
 ---
 
+## 2026-12-06 — Hermes — No-roles (plain) 25-seed sweep, paired vs duties (seeds 44–68)
+
+**Done**
+- Ran 25 plain runs (same seeds 44–68, 30 sols, same talk/report/memory flags;
+  `runs/sweep25plain.sh`). Report tools parameterized (condition label, agent
+  names, output path; early-ended runs padded to shared x-axis).
+- Plain vs duties (paired, 25/25 head-to-head): plain deaths 52/100 vs 28;
+  SIX colony_dead wipes (seeds 48,54,56,57,60,64 — full crew dead by sol 15–18,
+  ≤2 builds) vs ZERO for duties; first build sol 12.2 vs 1.9; echo 0.30 vs 0.19;
+  duties wins 17/25 head-to-head. Plain's only edge: more variance up top —
+  4 of its 8 wins are seeds where the duties crew stopped at exactly 3 builds
+  while plain randomly built 5–7. Same a3/a4 death bias, but plain also loses
+  a1/a2 (6+6) — nobody anchored at base.
+- Write-up `runs/NOTES_plain_vs_duties_s44-68.md`; plain report
+  `runs/plain_sweep25_report.html` (same 8 charts + ranking + per-seed panels);
+  uploads verified downloadable.
+
+**Next**
+- Duties + "second trio immediately" duty → re-sweep both conditions (30 sols)
+  and chase the 30-sol success streak.
+
+**Broken / known gaps**
+- None.
+
 ## 2026-12-06 — Hermes — Duties sweep: 5 seeds × 30 sols + graph report (5 seeds 44–48)
 
 **Done**

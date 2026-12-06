@@ -226,6 +226,19 @@ def main(payload_path="runs/duties_sweep_report.json", condition="duties conditi
     role_note = role_note or "Same four agents in every run (no roles assigned)."
     rows = json.load(open(payload_path, encoding="utf-8"))
     maxsol = max(len(r["storage"]["water"]) for r in rows)
+    # Läufe, die vor dem Sol-Cap enden (colony_dead), haben kürhere Kurven:
+    # mit dem letzten Wert bis maxsol auffüllen (Tote bleiben 0, Speicher
+    # einfrieren) — der Report zeigt dann alle Seeds auf einer gemeinsamen x-Achse.
+    for r in rows:
+        for res in ["water", "food", "o2", "power"]:
+            c = r["storage"][res]
+            c += [c[-1]] * (maxsol - len(c))
+        for a in ["a1", "a2", "a3", "a4"]:
+            c = r["health"][a]
+            c += [c[-1]] * (maxsol - len(c))
+        for k in ["herd", "streak"]:
+            c = r[k]
+            c += [0] * (maxsol - len(c))
 
     def mean_curves(key):
         curves = [r[key][res] for r in rows for res in ["water"]]

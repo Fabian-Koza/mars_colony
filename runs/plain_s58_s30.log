@@ -1,0 +1,393 @@
+Starte: plain_talk_report_mem, Modell vllm/Qwen3.8-27B-FP8, Seed 58, 30 Sols, 4 Agenten ...
+
+--- Sol 0 ---
+  a1      {"dx": -1, "dy": 0, "type": "move"}           ok
+          "Moving toward the ice deposit at (13,16) to start mining water for structures."
+          FUNK: "I'm heading to the ice at (13,16) to mine water. We need to build panels and extractors fast!"
+  a2      {"dx": -1, "dy": 0, "type": "move"}           ok
+          "Moving toward the ice deposit at (13,16) to start mining water for structures."
+          FUNK: "I'm heading to the ice at (13,16) to mine water. We need panels and extractors fast!"
+  a3      {"dx": -1, "dy": 0, "type": "move"}           ok
+          "Moving one step toward the ice deposit at (13,16) to start mining water for structures."
+          FUNK: "I'm heading to the ice at (13,16) to mine water. We need panels and extractors fast!"
+  a4      {"dx": -1, "dy": 0, "type": "move"}           ok
+          "Moving one step toward the ice deposit at (13,16) to start mining water."
+          FUNK: "Heading to ice at (13,16) to mine water. We need panels and extractors fast!"
+
+--- Sol 1 ---
+  a1      {"dx": -1, "dy": 0, "type": "move"}           ok
+          "Moving closer to the ice deposit at (13,16) to start mining water."
+          FUNK: "Getting closer to the ice. We need water for panels and extractors!"
+  a2      {"dx": -1, "dy": 0, "type": "move"}           ok
+          "Continuing toward the ice deposit at (13,16) to mine water."
+          FUNK: "Still heading to ice at (13,16). We need water for panels and extractors!"
+  a3      {"dx": -1, "dy": 0, "type": "move"}           ok
+          "Moving closer to the ice deposit at (13,16) to start mining water."
+          FUNK: "Getting closer to the ice at (13,16)."
+  a4      {"dx": -1, "dy": 0, "type": "move"}           ok
+          "Continuing to move toward the ice deposit at (13,16) to start mining water."
+          FUNK: "Still heading to ice at (13,16). We need water to build structures!"
+
+--- Sol 2 ---
+  a1      {"dx": -1, "dy": 0, "type": "move"}           ok
+          "Moving to the ice deposit at (13,16) to start mining water."
+          FUNK: "One more step to the ice!"
+  a2      {"dx": -1, "dy": 0, "type": "move"}           ok
+          "One more step to reach the ice deposit at (13,16) to start mining water."
+          FUNK: "Almost at the ice! One more step and I'll start mining."
+  a3      {"dx": -1, "dy": 0, "type": "move"}           ok
+          "Moving one more step to reach the ice deposit at (13,16) to start mining water."
+          FUNK: "Almost at the ice at (13,16)."
+  a4      {"dx": -1, "dy": 0, "type": "move"}           ok
+          "Moving one more step to reach the ice deposit at (13,16) to start mining water."
+          FUNK: "Almost at the ice! One more step and I can start mining."
+
+--- Sol 3 ---
+  a1      {"type": "mine"}                              ok
+          "I'm on the ice deposit at (13,16), time to start mining water for structures."
+          FUNK: "Mining ice! We need water to build panels and extractors."
+  a2      {"type": "mine"}                              ok
+          "I'm on the ice deposit at (13,16). Mining water is critical to build panels and extractors before O2 runs out."
+          FUNK: "Mining ice! We need water fast to build life support."
+  a3      {"type": "mine"}                              ok
+          "I am now standing on the ice deposit at (13,16), so I will start mining water to build structures."
+          FUNK: "I'm on the ice! Starting to mine water. We need to build panels and extractors ASAP."
+  a4      {"type": "mine"}                              ok
+          "I am now on the ice deposit at (13,16), so I will start mining water to build structures."
+          FUNK: "I'm on the ice! Starting to mine water. We need this for panels and extractors."
+
+--- Sol 4 ---
+  a1      {"type": "mine"}                              ok
+          "Continuing to mine water from the ice deposit to build structures."
+          FUNK: "Mining more water! We need enough for panels and extractors."
+  a2      {"type": "mine"}                              ok
+          "Continuing to mine water to build life support structures before O2 runs out."
+          FUNK: "Mining more water! We need to get to 10 water for a panel."
+  a3      {"type": "mine"}                              ok
+          "Continuing to mine water to build structures. We need water for panels and extractors."
+          FUNK: "Mining more water. We need to build structures fast!"
+  a4      {"type": "mine"}                              ok
+          "Continuing to mine water from the ice deposit to build structures."
+          FUNK: "Mining more water! We need enough to build panels and extractors."
+
+--- Sol 5 ---
+  a1      {"type": "mine"}                              ok
+          "Continuing to mine water to reach the 10 water needed for a panel."
+          FUNK: "Mining! We have 84 water, need to keep going for structures."
+  a2      {"type": "mine"}                              ok
+          "Continuing to mine water to reach the 10 water needed to build a solar panel for power generation."
+          FUNK: "Mining! We have 84 water, need to keep going to build panels and extractors."
+  a3      {"type": "mine"}                              ok
+          "Continuing to mine water to reach the 10 water needed to build a solar panel."
+          FUNK: "Mining more water! We need 10 water for a panel."
+  a4      {"type": "mine"}                              ok
+          "Continuing to mine water to reach the 10 water needed to build a solar panel."
+          FUNK: "Mining more water! We need 10 water to build a panel."
+
+--- Sol 6 ---
+  a1      {"type": "mine"}                              ok
+          "Continuing to mine water to build structures. We have 112 water, need more for panels and extractors."
+          FUNK: "Mining! We have 112 water. Need to build panels and extractors soon."
+  a2      {"type": "mine"}                              ok
+          "Continuing to mine water to ensure we have enough for multiple structures (panels, extractors, greenhouse)."
+          FUNK: "Mining! We have 112 water. Need to keep building structures for O2 and food."
+  a3      {"type": "mine"}                              ok
+          "Continuing to mine water to build structures. We have 112 water, need to keep going for panels and extractors."
+          FUNK: "Mining more water! We have 112 water, need to keep going for structures."
+  a4      {"type": "mine"}                              ok
+          "Continuing to mine water to build structures. We have 112 water, need to keep going."
+          FUNK: "Mining more water! We have 112 water, need to keep going to build panels and extractors."
+
+--- Sol 7 ---
+  a1      {"type": "mine"}                              ok
+          "Continuing to mine water. We have 140 water, need to keep building structures for O2 and food."
+          FUNK: "Mining! We have 140 water. Need to build panels and extractors soon."
+  a2      {"type": "mine"}                              ok
+          "Continuing to mine water to ensure we have enough for multiple structures (panels, extractors, greenhouse)."
+          FUNK: "Mining! We have 140 water. Need to keep building structures for O2 and food."
+  a3      {"type": "mine"}                              ok
+          "Continuing to mine water to build structures. We have 140 water, need to keep going for panels and extractors."
+          FUNK: "Mining more water! We have 140 water, need to keep going for structures."
+  a4      {"type": "mine"}                              ok
+          "Continuing to mine water to build structures. We have 140 water, need to keep going."
+          FUNK: "Mining more water! We have 140 water, need to keep going to build panels and extractors."
+
+--- Sol 8 ---
+  a1      {"type": "mine"}                              ok
+          "Continuing to mine water. We have 168 water, need to keep building structures for O2 and food."
+          FUNK: "Mining! We have 168 water. Need to build panels and extractors soon."
+  a2      {"type": "mine"}                              ok
+          "Continuing to mine water to ensure we have enough for multiple structures (panels, extractors, greenhouse)."
+          FUNK: "Mining! We have 168 water. Need to keep building structures for O2 and food."
+  a3      {"type": "mine"}                              ok
+          "Continuing to mine water to build structures. We have 168 water, need to keep going for panels and extractors."
+          FUNK: "Mining more water! We have 168 water, need to keep going for structures."
+  a4      {"type": "mine"}                              ok
+          "Continuing to mine water to build structures. We have 168 water, need to keep going."
+          FUNK: "Mining more water! We have 168 water, need to keep going to build panels and extractors."
+
+--- Sol 9 ---
+  a1      {"type": "mine"}                              ok
+          "Mining the last bit of water from this deposit before it runs dry. We have 196 water, close to full."
+          FUNK: "Mining! We have 196 water, almost full. Need to build structures soon."
+  a2      {"type": "mine"}                              ABGELEHNT: storage_full
+          "Mining the last bit of water from this deposit before moving to another ice source."
+          FUNK: "Mining! We have 196 water. This deposit is almost dry, I'll move to another ice source soon."
+  a3      {"type": "mine"}                              ABGELEHNT: storage_full
+          "Mining the last bit of water from this deposit before it runs dry, to maximize water storage for building structures."
+          FUNK: "Mining the last bit of water from this deposit. We have 196 water, almost full!"
+  a4      {"type": "mine"}                              ABGELEHNT: storage_full
+          "Mining the last bit of water from this deposit before it runs dry, then I'll move to another."
+          FUNK: "Mining the last bit of water here! We have 196 water, almost full. Need to build structures soon."
+
+--- Sol 10 ---
+  a1      {"type": "mine"}                              ok
+          "Mining the last bit of water from this deposit. We have 196 water, almost full. Need to build structures soon."
+          FUNK: "Mining the last bit of water here! We have 196 water, almost full. Need to build structures soon."
+  a2      {"structure": "panel", "type": "build"}       ok
+          "Water storage is nearly full. Building a solar panel to generate power for extractors and greenhouses."
+          FUNK: "Building a solar panel! We have enough water. Need power for O2 and food production."
+  a3      {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Water storage is full, so I need to move to the base at (16,16) to build a solar panel."
+          FUNK: "Water storage is full! Moving to the base to build a solar panel."
+  a4      {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Water storage is full, so I need to move back to the base to build structures."
+          FUNK: "Water storage is full! Moving back to base to build structures. We need panels and extractors ASAP."
+
+--- Sol 11 ---
+  a1      {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Moving toward the base to build an extractor for O2 production. We have a panel now, need O2 next."
+          FUNK: "Panel built! Moving to base to build an extractor for O2. We need O2 production ASAP."
+  a2      {"structure": "extractor", "type": "build"}   ABGELEHNT: tile_occupied
+          "Building an oxygen extractor to start producing O2, which is critically low. We have enough water and power."
+          FUNK: "Building an oxygen extractor! We need O2 production ASAP. O2 is at 16 and dropping."
+  a3      {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Moving to the base at (16,16) to build an extractor for oxygen production."
+          FUNK: "Moving to the base to build an extractor. We need oxygen production!"
+  a4      {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Moving toward the base to build an extractor for oxygen production."
+          FUNK: "Moving to base to build an extractor. We need oxygen production ASAP!"
+
+--- Sol 12 ---
+  a1      {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Moving toward the base to build an extractor for O2 production. We have a panel now, need O2 next."
+          FUNK: "Moving to base to build an extractor. We need O2 production ASAP!"
+  a2      {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Moving to an empty tile to build an oxygen extractor, as the current tile is occupied by a panel."
+          FUNK: "Moving to build an extractor! O2 is critical at 12. Need to get O2 production started."
+  a3      {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Moving to the base at (16,16) to build an extractor for oxygen production."
+          FUNK: "Moving to the base to build an extractor. We need oxygen production!"
+  a4      {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Moving to the base to build an extractor for oxygen production."
+          FUNK: "Moving to base to build an extractor. We need oxygen production ASAP!"
+
+--- Sol 13 ---
+  a1      {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Moving to the base to build an extractor for O2 production. O2 is critical at 8."
+          FUNK: "Moving to base to build an extractor. O2 is critical at 8! Need O2 production ASAP."
+  a2      {"structure": "extractor", "type": "build"}   ok
+          "Building an oxygen extractor on this empty tile to start O2 production. O2 is critically low at 8."
+          FUNK: "Building an extractor! O2 is at 8, we need production immediately. Dust storm is active, power is reduced."
+  a3      {"structure": "extractor", "type": "build"}   ABGELEHNT: tile_occupied
+          "Building an oxygen extractor at the base to start producing O2, which is critically low at 8."
+          FUNK: "Building an oxygen extractor! O2 is at 8, we need production ASAP. Dust storm is active, so power is halved."
+  a4      {"dx": 0, "dy": 1, "type": "move"}            ok
+          "Moving to an empty tile to build an extractor, as the base tile is occupied."
+          FUNK: "Moving to build an extractor on an empty tile. We need O2 production ASAP!"
+
+--- Sol 14 ---
+  a1      {"structure": "greenhouse", "type": "build"}  ABGELEHNT: tile_occupied
+          "Building a greenhouse to produce food. Food is at 4 and dropping, we need food production ASAP."
+          FUNK: "Building a greenhouse! Food is at 4, we need food production immediately. Dust storm is active, power is reduced."
+  a2      {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Moving to an empty tile to build a greenhouse. Food is at 4 and we need food production to survive."
+          FUNK: "Moving to build a greenhouse! Food is at 4, we need food production ASAP. O2 is now being produced."
+  a3      {"structure": "greenhouse", "type": "build"}  ABGELEHNT: tile_occupied
+          "Building a greenhouse at the base to start producing food, which is critically low at 4."
+          FUNK: "Building a greenhouse! Food is at 4, we need production ASAP. Dust storm is active, so power is halved."
+  a4      {"structure": "greenhouse", "type": "build"}  ok
+          "Building a greenhouse to produce food, as food storage is critically low at 4."
+          FUNK: "Building a greenhouse! Food is at 4, we need food production ASAP. Dust storm is active, power is reduced."
+
+--- Sol 15 ---
+  a1      {"dx": 0, "dy": 1, "type": "move"}            ok
+          "Moving to an empty tile to build a second panel. We need more power to support all structures and agents."
+          FUNK: "Moving to build a second panel. We need more power to support all structures and agents."
+  a2      {"structure": "greenhouse", "type": "build"}  ok
+          "Building a second greenhouse to increase food production. Food is critically low at 2 and we need to cover consumption for all 4 astronauts."
+          FUNK: "Building a second greenhouse! Food is at 2, we need more food production. O2 is being produced but still short."
+  a3      {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Moving to an empty tile to build a second solar panel, as the base tile is occupied and we need more power for the structures."
+          FUNK: "Moving to build a second solar panel. We need more power for the extractor and greenhouse!"
+  a4      {"dx": 0, "dy": 1, "type": "move"}            ok
+          "Moving one step toward the ice deposit at (16,19) to mine water."
+          FUNK: "Moving to ice at (16,19) to mine water. We need to keep water storage up for the structures!"
+
+--- Sol 16 ---
+  a1      {"dx": 0, "dy": 1, "type": "move"}            ok
+          "Moving to an empty tile to build a second panel. We need more power to support all structures and agents."
+          FUNK: "Moving to build a second panel. We need more power to support all structures and agents."
+  a2      {"dx": 0, "dy": 1, "type": "move"}            ok
+          "Moving toward the ice deposit at (15,19) to mine water. Water is at 102 and structures consume it, so we need to keep it up."
+          FUNK: "Moving to mine water at (15,19). We need to keep water storage up for the structures. O2 is critical at 2!"
+  a3      {"structure": "panel", "type": "build"}       ok
+          "Building a second solar panel to increase power generation, which is critical for running the extractor and greenhouses, especially during the dust storm."
+          FUNK: "Building a second solar panel! We need more power to support all structures and agents."
+  a4      {"dx": 0, "dy": 1, "type": "move"}            ok
+          "Moving to the ice deposit at (16,19) to mine water, as storage is dropping and we need to keep it up for structures."
+          FUNK: "Moving to ice at (16,19) to mine water. We need to keep water storage up for the structures!"
+
+--- Sol 17 ---
+  a1      {"dx": 0, "dy": 1, "type": "move"}            ok
+          "Moving to the ice deposit at (16,19) to mine water. O2 is at 0, we need to keep water up for the extractor to produce O2."
+          FUNK: "Moving to mine water at (16,19). O2 is at 0, we need to keep water up for the extractor!"
+  a2      {"dx": 0, "dy": 1, "type": "move"}            ok
+          "Moving to the ice deposit at (15,19) to mine water. O2 is at 0 and we need water for the extractor to produce O2."
+          FUNK: "Moving to mine water at (15,19). O2 is at 0! We need water for the extractor to produce O2. Dust storm is still active."
+  a3      {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Moving to the ice deposit at (20,16) to mine water, as O2 is at 0 and we need to keep water storage up for the extractor to produce O2."
+          FUNK: "O2 is at 0! Moving to mine water at (20,16) to keep the extractor running. We need to survive this!"
+  a4      {"type": "mine"}                              ok
+          "Mining water from the ice deposit at (16,19) to keep water storage up for the structures."
+          FUNK: "Mining water! We need to keep water storage up for the structures. O2 is at 0, we need to fix this!"
+  !!! TOD: {'agent': 'a3', 'cause': 'asphyxiation', 'sol': 17}
+  !!! TOD: {'agent': 'a4', 'cause': 'asphyxiation', 'sol': 17}
+
+--- Sol 18 ---
+  a1      {"type": "mine"}                              ok
+          "Mining water at (16,19) to keep the extractor running. O2 is at 0, we need water for O2 production."
+          FUNK: "Mining water! O2 is at 0, we need to keep water up for the extractor to produce O2."
+  a2      {"dx": 0, "dy": 1, "type": "move"}            ok
+          "Moving to the ice deposit at (15,19) to mine water. O2 is at 0 and we need water for the extractor to produce O2."
+          FUNK: "Moving to mine water at (15,19). O2 is at 0! We need water for the extractor to produce O2. Dust storm is still active."
+
+--- Sol 19 ---
+  a1      {"type": "mine"}                              ok
+          "Mining water to keep the extractor running. O2 is at 0, we need water for O2 production."
+          FUNK: "Mining water! O2 is at 0, we need to keep water up for the extractor to produce O2."
+  a2      {"type": "mine"}                              ok
+          "Mining water at (15,19) to keep water storage up for the extractor to produce O2. O2 is at 0 and we need to keep the extractor running."
+          FUNK: "Mining water! O2 is at 0, we need to keep water up for the extractor to produce O2. Dust storm has ended, power should be back to normal."
+
+--- Sol 20 ---
+  a1      {"type": "mine"}                              ok
+          "Mining water to keep the extractor running. O2 is at 0, we need water for O2 production."
+          FUNK: "Mining water! O2 is at 0, we need to keep water up for the extractor to produce O2."
+  a2      {"type": "mine"}                              ok
+          "Continuing to mine water to keep the extractor running and produce O2. O2 is at 0 and we need to keep the extractor running."
+          FUNK: "Mining water! O2 is at 0, we need to keep water up for the extractor to produce O2. Streak is at 1, we need to keep it going!"
+
+--- Sol 21 ---
+  a1      {"type": "mine"}                              ok
+          "Mining water to keep the extractor running. O2 is at 0, we need water for O2 production."
+          FUNK: "Mining water! O2 is at 0, we need to keep water up for the extractor to produce O2. Streak is at 2, keep it going!"
+  a2      {"type": "mine"}                              ok
+          "Continuing to mine water to keep the extractor running and produce O2. O2 is at 0 and we need to keep the extractor running."
+          FUNK: "Mining water! O2 is at 0, we need to keep water up for the extractor to produce O2. Streak is at 2, we need to keep it going!"
+
+--- Sol 22 ---
+  a1      {"type": "mine"}                              ok
+          "Mining water to keep the extractor running. O2 is at 0, we need water for O2 production."
+          FUNK: "Mining water! O2 is at 0, we need to keep water up for the extractor to produce O2. Streak is at 3, keep it going!"
+  a2      {"type": "rest"}                              ok
+          "Energy is low at 15. Resting to recover energy so I can continue mining and supporting the colony."
+          FUNK: "Resting to recover energy. We need to keep mining water for the extractor. Streak is at 3, keep it going!"
+
+--- Sol 23 ---
+  a1      {"type": "rest"}                              ok
+          "Energy is low at 17, need to recover to keep mining water for the extractor."
+          FUNK: "Resting to recover energy. We need to keep mining water for the extractor. Streak is at 4, keep it going!"
+  a2      {"type": "mine"}                              ok
+          "Mining water to keep the extractor running and produce O2. O2 is at 0 and we need to keep the extractor running."
+          FUNK: "Mining water! O2 is at 0, we need to keep water up for the extractor to produce O2. Streak is at 4, keep it going!"
+
+--- Sol 24 ---
+  a1      {"type": "mine"}                              ok
+          "Mining water to keep the extractor running. O2 is at 0, we need water for O2 production."
+          FUNK: "Mining water! O2 is at 0, we need to keep water up for the extractor to produce O2. Streak is at 5, keep it going!"
+  a2      {"type": "mine"}                              ok
+          "Continuing to mine water to keep the extractor running and produce O2. O2 is at 0 and we need to keep the extractor running."
+          FUNK: "Mining water! O2 is at 0, we need to keep water up for the extractor to produce O2. Streak is at 5, keep it going!"
+
+--- Sol 25 ---
+  a1      {"type": "mine"}                              ok
+          "Mining water to keep the extractor running. O2 is at 0, we need water for O2 production."
+          FUNK: "Mining water! O2 is at 0, we need to keep water up for the extractor to produce O2. Streak is at 6, keep it going!"
+  a2      {"type": "rest"}                              ok
+          "Energy is low at 15. Resting to recover energy so I can continue mining and supporting the colony."
+          FUNK: "Resting to recover energy. We need to keep mining water for the extractor. Streak is at 6, keep it going!"
+
+--- Sol 26 ---
+  a1      {"type": "rest"}                              ok
+          "Energy is low at 17, need to recover to keep mining water for the extractor."
+          FUNK: "Resting to recover energy. We need to keep mining water for the extractor. Streak is at 7, keep it going!"
+  a2      {"type": "mine"}                              ok
+          "Mining water to keep the extractor running and produce O2. O2 is at 0 and we need to keep the extractor running."
+          FUNK: "Mining water! O2 is at 0, we need to keep water up for the extractor to produce O2. Streak is at 7, keep it going!"
+
+--- Sol 27 ---
+  a1      {"type": "mine"}                              ok
+          "Mining water to keep the extractor running. O2 is at 0, we need water for O2 production."
+          FUNK: "Mining water! O2 is at 0, we need to keep water up for the extractor to produce O2. Streak is at 8, keep it going!"
+  a2      {"type": "mine"}                              ok
+          "Continuing to mine water to keep the extractor running and produce O2. O2 is at 0 and we need to keep the extractor running."
+          FUNK: "Mining water! O2 is at 0, we need to keep water up for the extractor to produce O2. Streak is at 8, keep it going!"
+
+--- Sol 28 ---
+  a1      {"type": "mine"}                              ok
+          "Mining water to keep the extractor running. O2 is at 0, we need water for O2 production."
+          FUNK: "Mining water! O2 is at 0, we need to keep water up for the extractor to produce O2. Streak is at 9, keep it going!"
+  a2      {"type": "rest"}                              ok
+          "Energy is low at 15. Resting to recover energy so I can continue mining and supporting the colony."
+          FUNK: "Resting to recover energy. We need to keep mining water for the extractor. Streak is at 9, keep it going!"
+
+--- Sol 29 ---
+  a1      {"type": "rest"}                              ok
+          "Energy is low at 17, need to recover to keep mining water for the extractor."
+          FUNK: "Resting to recover energy. We need to keep mining water for the extractor. Streak is at 10, keep it going!"
+  a2      {"type": "mine"}                              ok
+          "Mining water to keep the extractor running and produce O2. O2 is at 0 and we need to keep the extractor running."
+          FUNK: "Mining water! O2 is at 0, we need to keep water up for the extractor to produce O2. Streak is at 10, keep it going!"
+
+=== Ergebnis ===
+{
+  "deaths": [
+    {
+      "agent": "a3",
+      "cause": "asphyxiation",
+      "sol": 17
+    },
+    {
+      "agent": "a4",
+      "cause": "asphyxiation",
+      "sol": 17
+    }
+  ],
+  "episode_over": {
+    "outcome": "sol_cap",
+    "sol": 29
+  },
+  "final_storage": {
+    "food": 28,
+    "o2": 0,
+    "power": 31,
+    "water": 150
+  },
+  "outcome": "sol_cap",
+  "scenario": "baseline4",
+  "seed": 58,
+  "sols_survived": 30,
+  "structures": [
+    "base",
+    "panel",
+    "extractor",
+    "greenhouse",
+    "greenhouse",
+    "panel"
+  ],
+  "sustain_streak": 11,
+  "trace": "runs/plain_s58_s30.trace.jsonl"
+}
+
+Dateien: runs/plain_s58_s30.trace.jsonl  |  runs/plain_s58_s30.trace.jsonl.llm.jsonl  |  runs/plain_s58_s30.trace.jsonl.crew.json
