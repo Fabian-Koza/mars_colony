@@ -692,6 +692,46 @@ def _logistics_core(obs: dict, mem: dict) -> dict:
             return _steer(obs, mem, (tgt["x"], tgt["y"]))
         return {"type": "rest"}
 
+    # 0b. LIFE-SUPPORT EMERGENCY (bot v4.1 — 10-seed sweep 2026-12-06:
+    #     every colony died asphyxiation at extractor/panel integrity
+    #     36-42, because the emergency block above only guards base/store
+    #     <=30 and the fetch intercept further down preempted v3's upkeep
+    #     pass — the crew fetched water while the air ran out). panel /
+    #     extractor / greenhouse under INTEGRITY_EMERG, or their output
+    #     resource at EMERG_RES, pulls the two nearest able crew; once a
+    #     resource hits <=8 everyone is a mechanic. Repair is performed
+    #     standing ON the structure tile (engine rule).
+    INTEGRITY_EMERG, EMERG_RES = 50, 12
+    LS_RES = {"panel": "power", "extractor": "o2", "greenhouse": "food"}
+    cs = obs["colony_storage"]
+    ls_emerg = [s for s in obs["structures"]
+                if s["type"] in LS_RES
+                and (s.get("integrity", 100) <= INTEGRITY_EMERG
+                     or cs.get(LS_RES[s["type"]], 99) <= EMERG_RES)]
+    if ls_emerg:
+        ls_emerg.sort(key=lambda s: (s.get("integrity", 100), s["x"], s["y"]))
+        tgt = ls_emerg[0]
+        res_left = cs.get(LS_RES[tgt["type"]], 99)
+        if res_left > 8:                     # critical air: whole crew
+            crew = sorted(_crewpicture(obs, mem),
+                          key=lambda r: (abs(r["x"] - tgt["x"])
+                                         + abs(r["y"] - tgt["y"]), r["id"]))
+            responders = {r["id"] for r in crew[:2]}
+            if me["id"] not in responders:
+                pass                          # not my call, keep the flow
+            else:
+                if (x, y) == (tgt["x"], tgt["y"]):
+                    return ({"type": "repair"} if me["energy"] >= REPAIR_MIN_ENERGY
+                            else {"type": "rest"})
+                if me["energy"] >= 12:
+                    return _steer(obs, mem, (tgt["x"], tgt["y"]))
+                return {"type": "rest"}
+        elif (x, y) != (tgt["x"], tgt["y"]):
+            return (_steer(obs, mem, (tgt["x"], tgt["y"]))
+                    if me["energy"] >= 12 else {"type": "rest"})
+        elif me["energy"] >= REPAIR_MIN_ENERGY:
+            return {"type": "repair"}
+
     # 1. the workshop job and its sticky holder come FIRST. Sticky because
     #    recomputing "nearest crew" every sol makes the job bounce between
     #    diverging crew; the job key comes from the shared observation, so
