@@ -28,9 +28,13 @@ class Minimap:
         ui = camera.ui
         self.panel = Entity(parent=ui, model="square",
                             position=(0.64, -0.52), scale=(MAP_W * 2.1, MAP_W * 2.24),
-                            color=PANEL, z=0.2)   # UI: LOWER z = further
-                                                   # back; panel must sit
-                                                   # BEHIND cells and dots
+                            color=PANEL, z=0.3, transparent=True)
+                                                   # ursina 8.3 smoke captures
+                                                   # dropped this panel at
+                                                   # z=0.2 (pixel-scan proved
+                                                   # terrain at panel centre);
+                                                   # matched the caption's z
+                                                   # and alpha explicitly
         Text(text="BASE MAP", parent=ui, position=(self.panel.x, self.panel.y + MAP_W * 1.06),
              scale=0.9, color=C(1, 1, 1, 0.75), origin=(0, 0), z=0.3)
         self._cells = {}      # (x,y) type -> Entity
@@ -52,16 +56,24 @@ class Minimap:
         v = self.app.village
         keys = tuple(sorted(v.huts.keys()))
         if keys != self._last_keys:                    # rebuild on change
-            for e in self._cells.values():
-                e.destroy()
-            self._cells = {}
+            # ursina 8.3.0 has no Entity.destroy() (crashed the first smoke
+            # run) — cells are stable small quads, so recycle+disable
+            used = set()
             for (x, y), hut in v.huts.items():
                 col = CELL_COL.get(hut.stype, UNKNOWN)
                 ux, uy = self._to_ui((x + 0.5) * 4.0, (y + 0.5) * 4.0)
-                self._cells[(x, y, hut.stype)] = Entity(
-                    parent=camera.ui, model="square",
-                    position=(ux, uy), scale=MAP_W * 0.16,
-                    color=col, z=0.35)
+                key3 = (x, y, hut.stype)
+                e = self._cells.get(key3)
+                if e is None:
+                    e = Entity(parent=camera.ui, model="square",
+                               scale=MAP_W * 0.16, z=0.35)
+                    self._cells[key3] = e
+                e.color, e.enabled = col, True
+                e.position = (ux, uy)
+                used.add(key3)
+            for k, e in self._cells.items():
+                if k not in used:
+                    e.enabled = False
             self._last_keys = keys
         for ag, dot in zip(self.app.agents, self._dots):
             p = ag.root.world_position
