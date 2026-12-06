@@ -62,6 +62,12 @@ class CameraRig:
             camera.rotation_x = self.free_pitch
 
     def update(self):
+        if getattr(self, "video_lock", False):
+            # headless video owns the camera directly; the interactive
+            # modes (esp. rig.iso, which recenters every tick) must not
+            # fight it (2026-12-06: iso video frames came out frozen-
+            # distance because rig.iso overwrote the scripted cam)
+            return
         a = self.app
         ctr = a.colony_center
         if self.mode == "iso":

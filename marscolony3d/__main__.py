@@ -32,7 +32,7 @@ def main():
                     help="rendered frames per sol (higher = smoother/longer encode)")
     ap.add_argument("--video-size", type=_size, default=None, metavar="WxH",
                     help="render resolution (default 1280x720)")
-    ap.add_argument("--video-mode", choices=["orbit", "follow", "director"],
+    ap.add_argument("--video-mode", choices=["orbit", "follow", "director", "iso"],
                     default="orbit",
                     help="orbit: wide context sweep; follow: one mp4 per agent "
                          "with close chase cam; director: single mp4 cutting "
@@ -195,9 +195,10 @@ def run_video(app, args):
     import shutil
     import time as _t
     import math
-    from ursina import camera as ucam, Vec3
+    from ursina import camera as ucam, Vec3, Text, color as ucolor
     from . import agents3d
     agents3d.INSTANT = True
+    app.rig.video_lock = True   # scripted video cam owns the camera
     if args.video_mode in ("follow", "director"):
         app.village.video_dollhouse = True   # chase cams need see-through huts:
                                              # roofs off colony-wide + camera
@@ -237,9 +238,17 @@ def run_video(app, args):
                   for k in idxs]
     else:
         passes = [(-1, out0, out0 + "_frames")]
-    dmap = _director_map(ticks, total_all) if args.video_mode == "director" else None
+    dmap = _director_map(ticks, total_all) if args.video_mode in (
+        "director", "iso") else None
 
     st = {"n": 0, "phase": 0, "t0": _t.time(), "pass": 0, "yaw": None}
+    dist_lab = None
+    if args.video_mode == "iso" and os.environ.get("MARS3D_ISO_DIST_LABEL"):
+        # side readout of camera distance in meters so the viewer can pick
+        # a zoom number to keep (Fabian 2026-12-06)
+        dist_lab = Text(text="", position=(0.90, 0), origin=(1, 0),
+                        scale=1.8, color=ucolor.white)  # bare tuple crashes
+                                                        # ursina 8.3 textnode
 
     def _encode(frames, out, label):
         import subprocess
@@ -317,6 +326,31 @@ def run_video(app, args):
             ucam.look_at(Vec3(ctr[0], 2, ctr[1]))
             ucam.rotation_z = 0
             label = "orbit"
+        elif args.video_mode == "iso":
+            # Fixed 45deg isometric showcase cam (Fabian 2026-12-06: "show
+            # us the world — not top-down, not agent-focused"): classic iso
+            # yaw, ~33deg pitch via height=dist*0.66, no sweep. Slow
+            # 95->75 m push-in so the landscape reads first and the growing
+            # base becomes the subject. MARS3D_ISO_YAW/DIST0/DIST1 override.
+            p = (sol - start + f) / max(1.0, total - 1)
+            yaw = math.radians(float(os.environ.get("MARS3D_ISO_YAW", "45")))
+            dist = (float(os.environ.get("MARS3D_ISO_DIST0", "95"))
+                    + (float(os.environ.get("MARS3D_ISO_DIST1", "75")) -
+                       float(os.environ.get("MARS3D_ISO_DIST0", "95"))) * min(1.0, p * 1.15))
+            ctr = app.colony_center
+            cx, cz = (ctr[0] + math.sin(yaw) * dist * 0.72,
+                      ctr[1] + math.cos(yaw) * dist * 0.72)
+            cy = dist * 0.66
+            try:
+                cy = max(cy, app.terrain.height(cx, cz) + 6.0)
+            except Exception:
+                pass
+            ucam.position = (cx, cy, cz)
+            ucam.look_at(Vec3(ctr[0], 2.0, ctr[1]))
+            ucam.rotation_z = 0
+            if dist_lab is not None:
+                dist_lab.text = f"CAMERA DISTANCE\n{dist:.0f} m"
+            label = "iso"
         else:
             tgt = t_idx if dmap is None else dmap[sol]
             aid = ids[tgt] if tgt < len(ids) else f"agent{tgt + 1}"
@@ -373,6 +407,7 @@ def run_video(app, args):
         # rig.follow, so drive those fields — writing hud2 here loses the
         # race against the async screenshot buffer.
         app.rig.mode = "orbit" if args.video_mode == "orbit" else (
+            "iso" if args.video_mode == "iso" else
             "chase" if args.video_mode == "follow" else "director")
         if args.video_mode == "director" and dmap is not None:
             app.rig.follow = dmap[sol]
