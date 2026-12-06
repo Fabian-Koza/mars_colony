@@ -113,6 +113,8 @@ def main(argv=None):
                    help="Agenten sehen jeden Sol, für wie viele die Produktion reicht")
     p.add_argument("--memory", default=None, metavar="LOGBUCH",
                    help="Logbuch früherer Crews in den Prompt (erstellt mit: python -m crew.memory build)")
+    p.add_argument("--roles", default=None, metavar="JSON",
+                   help="Rollen-Datei (Standard: crew/roles.json) — z.B. crew/roles_duties.json")
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--agents", type=int, default=4)
     p.add_argument("--sols", type=int, default=3)
@@ -141,7 +143,7 @@ def main(argv=None):
 
     # 3) Für jeden Agenten ein Policy-Objekt. Die Engine ruft factory() in der
     #    Reihenfolge a1, a2, a3, a4 auf (wie in Fabians __main__.py).
-    roles = load_roles() if args.condition == "roles" else {}
+    roles = load_roles(args.roles) if args.condition == "roles" else {}
     counter = {"n": 0}
     if args.report:
         add_crew_alive()
@@ -179,7 +181,7 @@ def main(argv=None):
         "memory_sha256": file_sha256(args.memory) if args.memory else None,
         "seed": args.seed, "sols": args.sols, "agents": args.agents,
         "scenario": args.scenario, "model": args.model,
-        "roles_sha256": file_sha256(ROLES_PATH) if args.condition == "roles" else None,
+        "roles_sha256": file_sha256(args.roles or ROLES_PATH) if args.condition == "roles" else None,
         "roles": roles,
         "rationale_requested": True,            # beide Gruppen (fairer Vergleich)
         "trace": out,

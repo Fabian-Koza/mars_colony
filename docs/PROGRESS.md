@@ -7,6 +7,32 @@ Format: `## YYYY-MM-DD — <agent> — <one-line summary>`
 
 ---
 
+## 2026-12-06 — Hermes — razia-V2 A/B experiment: talk vs plain vs duty-roles (seed 44, 10 sols)
+
+**Done**
+- Ran 4 arms (seed 44, 10 sols, baseline4, all `--report --memory`, Qwen3.8-27B-FP8):
+  talk / notalk / plain / duties. Tooling: new `crew/compare_arms.py` (builds, herd size,
+  echo score, storage per arm) and `--roles PATH` flag in `run_crew.py`.
+- **Talk costs action:** talk arm built once (sol 8), notalk started sol 5 and built twice;
+  40 radio lines, echo 0.32, chatter about panels never converted to builds.
+- **The herd literally blocks building:** builds land on the agent's own tile; all crew pile
+  onto one ice tile, so 1–2 of every 2–4 build actions die as `tile_occupied` in all base arms.
+- **Duties break the herd (single-factor diff vs. talk arm):** `crew/roles_duties.json`
+  (Leader assigns build order/tiles, Engineer builds-before-mines, Daredevil spreads,
+  Joker covers) produced the first full survival trio on the branch — panel sol 2, extractor
+  sol 4, greenhouse sol 8 — herd_max 7 (vs 14–20), echo 0.0, O2 32 / food 24 (vs 20 / 20).
+- Residual pathology: Rover shadows Leo tile-for-tile and fails all 4 own builds; water fell
+  to 37 by sol 10 (less mining + extractor draw). Full write-up `runs/NOTES_ab_s44_s10.md`.
+
+**Next**
+- Extend duties arm to 30–40 sols: does it survive the water ledger?
+- Fix the shadowing (duty text must force tile check against `nearby_agents`).
+- Replicate duties across seeds 44/45/46 (n=1 per arm so far — directions consistent, magnitudes not yet defensible).
+- Fold seed-44 runs into the logbook (`python -m crew.memory build`) so `--memory` can learn from them.
+
+**Broken / known gaps**
+- None new. Arms are single-seed; treat effect sizes as indicative.
+
 ## 2026-12-06 — Hermes — razia-V2 branch opened + first full-stack crew session (seed 44)
 
 - Branched `razia-V2` from `origin/razia` (ad4bc06), pushed to GitHub.
