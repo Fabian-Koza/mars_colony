@@ -336,15 +336,19 @@ def run_video(app, args):
                 if st["yaw"] is None:
                     st["yaw"] = 0.0
                 yr = math.radians(st["yaw"])
-                d = max(6.0, args.video_cam_dist)
+                _dmin = float(os.environ.get("MARS3D_DIST", "0"))
+                d = max(6.0, args.video_cam_dist, _dmin)
                 cx = ax - math.sin(yr) * d
                 cz = az - math.cos(yr) * d
                 # single chase profile (d=12 -> boom 6.6): clears hut trim/
                 # kits between cam and agent at ~29deg, bean lands ~12-18%
                 # of frame height both inside and outside the colony
                 # (pv9 config, picked from the pv2..pv12 test ladder,
-                # Fabian 2026-12-06)
-                cy = ay + max(5.5, d * 0.55)
+                # Fabian 2026-12-06). MARS3D_BOOM/MARS3D_DIST override for
+                # preview ladders (defaults = byte-identical behaviour).
+                _bmult = float(os.environ.get("MARS3D_BOOM", "0.55"))
+                _bmin = float(os.environ.get("MARS3D_BOOM_MIN", "5.5"))
+                cy = ay + max(_bmin, d * _bmult)
                 try:  # clamp against the CAMERA's tile, not the agent's —
                     # a boom over a rock buries the cam inside the hillfill
                     cy = max(cy, app.terrain.height(cx, cz) + 2.2,
