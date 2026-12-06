@@ -178,13 +178,14 @@ class Hut:
         self.roof_group.enabled = visible
 
     def set_view(self, cam):
-        """Dollhouse cutaway: walls on the camera's side retract so the
-        interior reads from any angle (Lockdown Protocol promo style)."""
+        """Dollhouse cutaway: BOTH walls on the camera's dominant axis
+        retract (Fabian fix 2026-12-06: hiding only the camera-side wall
+        left the far-side wall of every hut BETWEEN cam and agent blocking
+        the chase sight line). Cross-axis walls stay for enclosure read."""
         dx, dz = cam[0] - self.footprint[0], cam[1] - self.footprint[1]
         axis = "x" if abs(dx) > abs(dz) else "z"
-        sign = 1 if (dx if axis == "x" else dz) > 0 else -1
         for (a, s), ents in self.walls.items():
-            hide = (a == axis and s == sign)
+            hide = (a == axis)
             for e in ents:
                 e.enabled = not hide
 
@@ -265,10 +266,13 @@ class Village:
 
     def cutaway(self, focus, cam=None):
         """focus=(wx,wz) or None: hide roofs where a camera should look in.
-        cam=(wx,wz): dollhouse-retract the camera-side walls everywhere."""
+        cam=(wx,wz): dollhouse-retract the camera-side walls everywhere.
+        video_dollhouse=True (chase/director videos): roofs OFF colony-wide
+        so a chase cam never stares into an intermediate hut's roof slab."""
         huts = list(self.huts.values()) + ([self.storage] if self.storage else [])
         for hut in huts:
-            hut.set_roof(not (focus and hut.contains(focus[0], focus[1])))
+            hut.set_roof(False if getattr(self, "video_dollhouse", False)
+                         else not (focus and hut.contains(focus[0], focus[1])))
             if cam:
                 hut.set_view(cam)
 

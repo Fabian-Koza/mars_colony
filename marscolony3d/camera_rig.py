@@ -80,9 +80,9 @@ class CameraRig:
             p = ag.root.position
             if self.mode == "third":
                 yaw = math.radians(ag.root.rotation_y)
-                back = Vec3(-math.sin(yaw) * 9, 5.5, -math.cos(yaw) * 9)
+                back = Vec3(-math.sin(yaw) * 12, 5.0, -math.cos(yaw) * 12)
                 camera.position = p + back
-                camera.look_at(p + Vec3(0, 2, 0))
+                camera.look_at(p + Vec3(0, 1.2, 0))
                 camera.rotation_z = 0
             else:
                 camera.position = p + Vec3(0, 2.45, 0)

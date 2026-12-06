@@ -32,11 +32,13 @@ class Agent3D:
         self.alive = True
         # parent=None in ursina 8.x = DETACHED entity (never in the render
         # tree — agents were invisible in every video until 2026-12-05).
-        # 0.85 x 1.9u bean = 1.6u tall vs ~2.4u buildings: crew walk INTO
-        # doors instead of towering over the dome (old humanoid was 5.3u).
+        # 0.68 x 1.9u bean = 1.3u tall vs 4.0u room ceilings (Fabian fix
+        # 2026-12-06: at 0.85 the chase cam still made the crew read taller
+        # than the walls). Ref ratio (Lockdown Protocol shots): character
+        # ~1/3 of ceiling height — small crew, big heroic facility.
         from ursina import scene as _scene
         self.root = Entity(parent=parent if parent is not None else _scene,
-                           scale=0.85)
+                           scale=0.68)
         c = self.root
         suit = accent
         pack = _mix(accent, C(0.25, 0.25, 0.30), 0.45)

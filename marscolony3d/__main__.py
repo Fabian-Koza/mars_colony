@@ -198,6 +198,11 @@ def run_video(app, args):
     from ursina import camera as ucam, Vec3
     from . import agents3d
     agents3d.INSTANT = True
+    if args.video_mode in ("follow", "director"):
+        app.village.video_dollhouse = True   # chase cams need see-through huts:
+                                             # roofs off colony-wide + camera
+                                             # -axis walls retract (Fabian
+                                             # 2026-12-06)
     if args.video_agent_scale:
         for ag in app.agents:
             ag.root.scale = args.video_agent_scale
@@ -334,8 +339,12 @@ def run_video(app, args):
                 d = max(6.0, args.video_cam_dist)
                 cx = ax - math.sin(yr) * d
                 cz = az - math.cos(yr) * d
-                cy = ay + d * 0.5   # higher boom looks down slightly: the
-                                    # bean stays visible over walkway roofs
+                # single chase profile (d=12 -> boom 6.6): clears hut trim/
+                # kits between cam and agent at ~29deg, bean lands ~12-18%
+                # of frame height both inside and outside the colony
+                # (pv9 config, picked from the pv2..pv12 test ladder,
+                # Fabian 2026-12-06)
+                cy = ay + max(5.5, d * 0.55)
                 try:  # clamp against the CAMERA's tile, not the agent's —
                     # a boom over a rock buries the cam inside the hillfill
                     cy = max(cy, app.terrain.height(cx, cz) + 2.2,
@@ -343,7 +352,9 @@ def run_video(app, args):
                 except Exception:
                     pass
                 ucam.position = (cx, cy, cz)
-                ucam.look_at(Vec3(ax, ay + 1.6, az))
+                ucam.look_at(Vec3(ax, ay + 1.0, az))   # chest of 0.68-scale
+                                                        # bean: room volume
+                                                        # stays in frame
                 ucam.rotation_z = 0
                 if os.environ.get("MARS3D_DEBUG") and n < 3:
                     rp = app.agents[tgt].root
