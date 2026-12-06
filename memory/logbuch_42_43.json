@@ -1,0 +1,134 @@
+{
+  "missions": [
+    {
+      "source": "roles_talk_report_s42_40.trace.jsonl",
+      "seed": 42,
+      "sols": 40,
+      "ended": "sol_cap",
+      "crew": 4,
+      "alive": 2,
+      "first_death_sol": 21,
+      "deaths": [
+        {
+          "agent": "a3",
+          "name": "Ralf",
+          "cause": "asphyxiation",
+          "sol": 21
+        },
+        {
+          "agent": "a4",
+          "name": "Coco",
+          "cause": "asphyxiation",
+          "sol": 21
+        }
+      ],
+      "empty_sol": {
+        "food": 17,
+        "o2": 20
+      },
+      "builds": [
+        [
+          5,
+          "panel"
+        ],
+        [
+          9,
+          "extractor"
+        ],
+        [
+          12,
+          "greenhouse"
+        ]
+      ],
+      "o2_plants_by_sol10": 1,
+      "o2_for": 2,
+      "food_for": 2,
+      "done": {
+        "move": 19,
+        "mine": 60,
+        "build": 3,
+        "wait": 24,
+        "rest": 13
+      },
+      "rejected": [
+        [
+          "mine",
+          "storage_full",
+          4
+        ],
+        [
+          "build",
+          "tile_occupied",
+          1
+        ]
+      ]
+    },
+    {
+      "source": "roles_talk_report_s43_40.trace.jsonl",
+      "seed": 43,
+      "sols": 40,
+      "ended": "sol_cap",
+      "crew": 4,
+      "alive": 2,
+      "first_death_sol": 21,
+      "deaths": [
+        {
+          "agent": "a3",
+          "name": "Ralf",
+          "cause": "asphyxiation",
+          "sol": 21
+        },
+        {
+          "agent": "a4",
+          "name": "Coco",
+          "cause": "asphyxiation",
+          "sol": 21
+        }
+      ],
+      "empty_sol": {
+        "food": 15,
+        "o2": 20
+      },
+      "builds": [
+        [
+          9,
+          "extractor"
+        ],
+        [
+          11,
+          "panel"
+        ],
+        [
+          14,
+          "greenhouse"
+        ],
+        [
+          16,
+          "panel"
+        ]
+      ],
+      "o2_plants_by_sol10": 1,
+      "o2_for": 2,
+      "food_for": 2,
+      "done": {
+        "wait": 3,
+        "move": 21,
+        "mine": 61,
+        "build": 4,
+        "rest": 19
+      },
+      "rejected": [
+        [
+          "mine",
+          "storage_full",
+          12
+        ],
+        [
+          "build",
+          "tile_occupied",
+          4
+        ]
+      ]
+    }
+  ]
+}
