@@ -40,4 +40,4 @@ Radio + memory give the crew a *shared narrative* but not division of labor. If 
 to mine. Next experiment idea: role-conditioned build costs or a rule that the Leader
 *assigns* first structures, then measure whether talk helps or hurts vs. plain.
 
-Clip: `s44-razia-V2-iso50.mp4` (iso world cam, fixed 50 m, roofs open).
+Clip: `s44-razia-2d-viewer.mp4` — Razia's own 2D viewer (map, thought+radio bubbles, FUNK log), frame-stepped headless with "Alle Gedanken" on. (An iso-50m 3D cut also exists but the 2D viewer is the right feed for this branch.)
