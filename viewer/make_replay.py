@@ -8,10 +8,10 @@ mit klarer Zuordnung, deutlich mehr Animation.
 Version 3: Karte füllt das Fenster, Kamera folgt der Crew, Gedankenblasen nur
 bei Bedarf (Hover/Anheften), kompakteres Habitat, dezentere Eiskristalle,
 Ereignisse auf Deutsch mit Namen statt Koordinaten.
-Version 4: Sol-Anzeige = echte Sol-Nummer aus dem Trace (vorher Bild-Index, 1 zu
-niedrig; Ereignisse erschienen einen Schritt zu spät). Funk (--talk). Funksprüche (Feld "say") als eigene Funk-Blasen auf
-der Karte (Knopf "Funk auf Karte"), Funk-Liste pro Sol rechts, Funk-Symbol
-über sprechenden Astronauten, Schalter des Laufs (Funk/Bericht/Logbuch) im Kopf.
+Version 4: Funk (--talk). Funksprüche (Feld "say") erscheinen in der Gedankenblase
+unter dem Gedanken (mit Funk-Symbol), rechts steht der ganze Funkverkehr bis zum
+aktuellen Sol. Schalter des Laufs (Funk/Bericht/Logbuch) als Plaketten im Kopf.
+Die Sol-Anzeige liest die Sol-Nummer direkt aus dem Trace (Traces beginnen bei Sol 0).
 """
 from __future__ import annotations
 
@@ -257,18 +257,20 @@ main{display:flex;gap:12px;padding:10px 16px;flex:1 1 0;min-height:480px}
 #map{position:absolute;inset:0;width:100%;height:100%;background:#17110d;border:1px solid var(--line);border-radius:8px;display:block}
 #right{width:400px;flex:0 0 400px;display:flex;flex-direction:column;gap:10px;min-height:0}
 #hab{width:100%;height:320px;flex:0 0 320px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
-#eventsbox{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;flex:1 1 auto;min-height:120px;overflow:auto}
+#eventsbox{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;flex:1 1 0;min-height:110px;overflow:auto}
 #eventsbox h3{margin:0 0 6px;font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:1px}
 #evlist{list-style:none;margin:0;padding:0;font-size:12.5px}
 #evlist li{padding:3px 0;border-bottom:1px dotted #2c211c}
 #evlist li b{color:var(--accent);font-weight:600;margin-right:6px}
-#radiobox{background:#17222a;border:1px solid #2d4250;border-radius:8px;padding:8px 12px;flex:0 0 auto;max-height:210px;overflow:auto}
+#radiobox{background:#17222a;border:1px solid #2d4250;border-radius:8px;padding:8px 12px;flex:1 1 0;min-height:110px;overflow:auto}
 #radiobox h3{margin:0 0 2px;font-size:12px;color:#8fb3c7;text-transform:uppercase;letter-spacing:1px}
 #radiobox .hint{font-size:11px;color:#6f8a99;margin-bottom:5px}
 #radiolist{list-style:none;margin:0;padding:0;font-size:12.5px}
 #radiolist li{padding:4px 0;border-bottom:1px dotted #2a3a45;color:#dfe9ee}
 #radiolist li b{font-weight:600;margin-right:4px}
 #radiolist li.none{color:#6f8a99;font-style:italic}
+#radiolist li.sol{color:#8fb3c7;font-size:11px;font-weight:600;border-bottom:none;padding:6px 0 1px}
+#radiolist li.now{background:rgba(143,179,199,0.10)}
 .flag{display:inline-block;padding:1px 8px;margin-left:4px;border-radius:10px;font-size:11.5px;font-weight:600;background:#2a201b;border:1px solid var(--line);color:var(--txt)}
 .flag.on{background:#e07a3f;border-color:#e07a3f;color:#1c120c}
 #controls{display:flex;gap:10px;align-items:center;padding:6px 16px;flex-wrap:wrap}
@@ -318,7 +320,6 @@ button.active{background:var(--accent);color:#1c120c;border-color:var(--accent);
   <input type="range" id="slider" min="0" step="1" value="0">
   <div id="speeds"></div>
   <button id="btnthoughts" title="Alle Gedankenblasen ein-/ausblenden">Alle Gedanken</button>
-  <button id="btnradio" title="Funksprüche als Blasen auf der Karte zeigen" hidden>&#128251; Funk auf Karte</button>
   <span class="k" style="color:var(--dim);font-size:11.5px">Leertaste: Play/Pause &nbsp; Pfeiltasten: Schritt &nbsp; Über Astronaut fahren: Gedanke &nbsp; Klick: anheften</span>
 </div>
 <div id="cards"></div>
@@ -645,23 +646,9 @@ function drawThoughtIcon(g,X,Y,color,T,now,i){
   g.restore();
 }
 
-// Funk-Symbol: kleines Funkgerät mit Wellen, links über dem Helm
-function drawRadioIcon(g,X,Y,color,T,now){
-  const k=T/44, x=X-T*0.40, y=Y-T*0.70, pulse=0.5+0.5*Math.sin(now*0.006);
-  g.save();
-  g.fillStyle="#1c2a33";g.strokeStyle=color;g.lineWidth=1.6;
-  rr(g,x-6*k,y-4*k,12*k,10*k,2.5*k);g.fill();g.stroke();
-  g.beginPath();g.moveTo(x+3*k,y-4*k);g.lineTo(x+5*k,y-10*k);g.stroke();     // Antenne
-  g.fillStyle=color;g.beginPath();g.arc(x-1.5*k,y+1*k,1.8*k,0,7);g.fill();   // Lautsprecher
-  g.strokeStyle="rgba(170,215,240,"+(0.35+0.6*pulse)+")";g.lineWidth=1.3;   // Funkwellen
-  for(let j=1;j<=2;j++){g.beginPath();g.arc(x+5*k,y-10*k,(3+j*3.2)*k,-1.1,0.2);g.stroke();}
-  g.restore();
-}
-
 // ---- Sprechblasen: fester Platz, keine Überlappung, Linie zum Helm ----
 const MAXBW=210; // max. Blasenbreite in px
 function drawBubble(g,hx,hy,name,color,text,invalid,reason,placed,occ,solNow,radio){
-  if(radio)name="\u{1F4FB} "+name+" funkt:";
   g.save();g.font="12px system-ui,'Segoe UI',sans-serif";
   const lines=wrap(trunc(text||"",170),33).slice(0,3);
   if(wrap(text||"",33).length>3)lines[2]=trunc(lines[2],31)+"\u2026";
@@ -670,7 +657,13 @@ function drawBubble(g,hx,hy,name,color,text,invalid,reason,placed,occ,solNow,rad
   for(const l of lines)bw=Math.max(bw,Math.min(MAXBW,g.measureText(l).width+16));
   bw=Math.min(bw,MAXBW);
   const rl=(invalid&&reason)?wrap(reason,30).slice(0,2):[];
-  const hgt=20+lines.length*14+4+(rl.length?rl.length*12+3:0);
+  // Funkspruch (falls vorhanden): höchstens 2 Zeilen, ganzer Text steht rechts im Funk-Kasten
+  const fl=radio?wrap("\u{1F4FB} \u201E"+radio+"\u201C",33):[];
+  if(fl.length>2){fl.length=2;fl[1]=trunc(fl[1],31)+"\u2026";}
+  g.font="italic 12px system-ui,'Segoe UI',sans-serif";
+  for(const l of fl)bw=Math.min(MAXBW,Math.max(bw,g.measureText(l).width+16));
+  g.font="12px system-ui,'Segoe UI',sans-serif";
+  const hgt=20+lines.length*14+4+(rl.length?rl.length*12+3:0)+(fl.length?9+fl.length*14:0);
   // Viele Kandidaten: oben in vier Höhen, seitlich versetzt, links/rechts/unten.
   const hw=Math.round(bw/2);
   const cands=[[hx,hy-hgt-16],[hx,hy-hgt-64],[hx,hy-hgt-112],[hx,hy-hgt-160],
@@ -709,21 +702,26 @@ function drawBubble(g,hx,hy,name,color,text,invalid,reason,placed,occ,solNow,rad
   // Verbindungslinie vom Helm zum nächstgelegenen Punkt des Blasenrands
   const nx=Math.max(best.x,Math.min(hx,best.x+best.w)),ny=Math.max(best.y,Math.min(hy,best.y+best.h));
   g.strokeStyle=color;g.globalAlpha=0.85;g.lineWidth=1.4;
-  if(radio)g.setLineDash([4,3]);
   g.beginPath();g.moveTo(hx,hy);g.lineTo(nx,ny);g.stroke();
-  g.setLineDash([]);
   g.globalAlpha=1;
   // Blase: 2px Rand in Agentenfarbe, NAME fett in Agentenfarbe, Text darunter
-  g.fillStyle=radio?"rgba(24,38,48,0.96)":"rgba(242,238,232,0.96)";
-  rr(g,best.x,best.y,best.w,best.h,radio?2:7);g.fill();
+  g.fillStyle="rgba(242,238,232,0.96)";
+  rr(g,best.x,best.y,best.w,best.h,7);g.fill();
   g.strokeStyle=color;g.lineWidth=2;g.stroke();
   g.textAlign="left";
   g.fillStyle=color;g.font="bold 12px system-ui,'Segoe UI',sans-serif";
   g.fillText(name,best.x+8,best.y+15);
-  g.fillStyle=radio?"#e3eef4":"#241b15";g.font="12px system-ui,'Segoe UI',sans-serif";
+  g.fillStyle="#241b15";g.font="12px system-ui,'Segoe UI',sans-serif";
   lines.forEach((l,i)=>g.fillText(l,best.x+8,best.y+15+14+i*14));
   if(rl.length){g.fillStyle="#d0301f";g.font="bold 11px system-ui,sans-serif";
     rl.forEach((l,i)=>g.fillText(l,best.x+8,best.y+15+14+lines.length*14+4+i*12));}
+  if(fl.length){ // Trennlinie, dann Funkspruch in Blau und kursiv
+    const y0=best.y+15+14+lines.length*14+4+(rl.length?rl.length*12+3:0)-8;
+    g.strokeStyle="rgba(47,111,143,0.45)";g.lineWidth=1;
+    g.beginPath();g.moveTo(best.x+8,y0);g.lineTo(best.x+best.w-8,y0);g.stroke();
+    g.fillStyle="#1f5f80";g.font="italic 12px system-ui,'Segoe UI',sans-serif";
+    fl.forEach((l,i)=>g.fillText(l,best.x+8,y0+15+i*14));
+  }
   g.restore();
 }
 
@@ -857,8 +855,8 @@ els("hcond").textContent=D.meta.condition;
   const fl=[["Funk",D.meta.talk],["Bericht",D.meta.report],["Logbuch",D.meta.memory]];
   els("hflags").innerHTML=fl.map(([n,on])=>'<span class="flag'+(on?' on':'')+'">'+(on?'':'ohne ')+n+'</span>').join("");
 }
-if(D.meta.talk){els("radiobox").hidden=false;els("btnradio").hidden=false;}
-// Anzeige nutzt die echte Sol-Nummer aus dem Trace (beginnt bei 1), nicht den Bild-Index
+if(D.meta.talk)els("radiobox").hidden=false;
+// Anzeige liest die Sol-Nummer direkt aus dem Trace (Traces beginnen bei Sol 0)
 const LASTSOL=D.frames[LAST].sol;
 els("hsol").textContent="Sol "+D.frames[0].sol+" / "+LASTSOL;
 const cards=D.meta.agents.map(a=>{
@@ -908,9 +906,6 @@ map.addEventListener("mouseleave",()=>{hoverId=null;map.style.cursor="default";s
 map.addEventListener("click",()=>{if(hoverId)togglePin(hoverId);});
 const btnTh=els("btnthoughts");
 btnTh.onclick=()=>{allTh=!allTh;btnTh.classList.toggle("active",allTh);};
-let showRadio=false;
-const btnRadio=els("btnradio");
-btnRadio.onclick=()=>{showRadio=!showRadio;btnRadio.classList.toggle("active",showRadio);};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 let lastRendered=-1;
@@ -942,11 +937,16 @@ function updatePanels(solNow){
   });
   // Funk-Liste: was in diesem Sol gefunkt wurde (kommt im nächsten Sol bei der Crew an)
   if(D.meta.talk){
-    const said=f.actions.filter(x=>x.say);
-    els("radiohint").textContent="gesendet in Sol "+f.sol+" \u2192 die Crew hört es in Sol "+(f.sol+1);
-    els("radiolist").innerHTML=said.length
-      ? said.map(x=>'<li><b style="color:'+COL[x.a]+'">'+esc(NAME[x.a])+':</b> \u201E'+esc(x.say)+'\u201C</li>').join("")
-      : '<li class="none">kein Funkspruch in diesem Sol</li>';
+    els("radiohint").textContent="neueste oben \u00B7 jeder Spruch kommt im nächsten Sol bei der Crew an";
+    let html="";
+    for(let s2=solNow;s2>=0;s2--){
+      const fr=D.frames[s2], said=fr.actions.filter(x=>x.say);
+      if(!said.length)continue;
+      const cls=s2===solNow?' now':'';
+      html+='<li class="sol'+cls+'">Sol '+fr.sol+'</li>';
+      html+=said.map(x=>'<li class="'+cls.trim()+'"><b style="color:'+COL[x.a]+'">'+esc(NAME[x.a])+':</b> \u201E'+esc(x.say)+'\u201C</li>').join("");
+    }
+    els("radiolist").innerHTML=html||'<li class="none">noch kein Funkspruch</li>';
   }
   // Ereignis-Leiste: neuestes oben
   const list=D.events.filter(e=>e.sol<=f.sol).slice().reverse();
@@ -1073,17 +1073,11 @@ function render(now){
       g.fillStyle="rgba(232,217,168,0.8)";g.beginPath();g.moveTo(-3.4,-6);g.lineTo(3.4,-6);g.lineTo(0,-1);g.closePath();g.fill();
       g.restore();
     }
-    // Funk: Symbol immer, Blase nur mit Knopf "Funk auf Karte"
-    if(act&&act.say){
-      drawRadioIcon(g,X,Y,a.color,T,now);
-      if(showRadio)bubbles.push({X,Y,hx:X-T*0.40,hy:Y-T*0.78,name:a.name,color:a.color,
-        text:act.say,invalid:false,reason:null,radio:true});
-    }
     // Blase anzeigen? Standard: nur Gedanken-Symbol.
     const showB=allTh||pinned.has(a.id)||a.id===hoverId;
     if(showB&&act){
       bubbles.push({X,Y,hx:X,hy:Y-T*0.32,name:a.name,color:a.color,
-        text:act.rat||actLabel(act),invalid:act.st==="invalid",reason:act.r});
+        text:act.rat||actLabel(act),invalid:act.st==="invalid",reason:act.r,radio:act.say||""});
     }else{
       drawThoughtIcon(g,X,Y,a.color,T,now,i);
     }
