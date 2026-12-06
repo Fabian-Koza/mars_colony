@@ -16,6 +16,9 @@ AGENT_COLORS = [C(0.20, 0.45, 0.95),   # 01 blue
                 C(0.95, 0.55, 0.10),   # 02 orange
                 C(0.20, 0.75, 0.35),   # 03 green
                 C(0.65, 0.35, 0.90)]   # 04 purple
+# crew-marker fan (UI units): dot+tag sit at agent screen pos + own offset
+FAN_OFFSETS = [(0.026, 0.012), (-0.030, 0.012),
+               (0.026, -0.014), (-0.030, -0.014)]
 VISOR = C(0.78, 0.82, 0.88)
 BOOT = C(0.22, 0.22, 0.26)
 INSTANT = False   # True = snap agents (video mode); False = tween walks
@@ -113,6 +116,65 @@ class Agent3D:
 
     def set_status(self, energy, health):
         self.status_label.text = f"E{int(energy)} H{int(health)}"
+
+
+class CrewMarker:
+    """Screen-space crew tag (2026-12-06 QA): at iso-50m the bean is ~3px
+    and hut walls ate every crew figure (1/4 partially visible on the
+    seed-51 sol-60 frame). The WORK panel was the only place the crew
+    survived — this draws an accent DOT + ID tag in UI space, so NOTHING
+    in the world can occlude it. Dead crew: grey + 'x' suffix (the dot
+    keeps counting on screen, like the WORK panel does)."""
+
+    def __init__(self, agent_id, accent):
+        from ursina import camera as _c
+        _ui = _c.ui
+        self.accent = accent
+        self._base = f"A{agent_id:02d}"
+        # fixed radial fan so markers of crew standing on one tile (the
+        # w5 crew huddle HARD — sol 60 s51: three on two tiles) never
+        # stack into one invisible dot
+        self._off = FAN_OFFSETS[(agent_id - 1) % 4]
+        self.dot = Entity(parent=_ui, model="circle", scale=0.020,
+                          color=accent, position=(0, 9, 0.5))
+        self.tag = Text(parent=_ui, text=self._base, scale=1.0,
+                        color=accent, origin=(0, 0), position=(0, 9, 0.51))
+
+    def set_pose(self, world_entity, alive):
+        # Direct matrix math on COMMITTED transforms — ursina's
+        # world_position_to_screen_position builds a temp Entity and reads
+        # its net transform, which is garbage pre-traversal (probe
+        # 2026-12-06: two different tiles projected to exactly 0.000,
+        # one to x=5.5). Reading getPos()/camera matrices lags at most
+        # one frame; at 0.5 s/sol video that is invisible.
+        from panda3d.core import Point3, Vec4
+        from ursina import camera as _c
+        # ursina 8.x Entity IS a panda NodePath — getNetTransform() is
+        # root-relative and gives world coords without needing a `render`
+        # handle (ursina 8 does not export one).
+        pt = world_entity.getNetTransform().getMat().xformPoint(Point3(0, 2.6, 0))
+        p = _c.getNetTransform().getInverse().getMat().xformPoint(pt)
+        m = _c.lens.getProjectionMat().xform(Vec4(p[0], p[1], p[2], 1.0))
+        w = m[3]
+        ar = _c.aspect_ratio
+        sx = (m[0] / w * ar / 2) if w > 1e-6 else 9e9
+        sy = (m[1] / w / 2) if w > 1e-6 else 9e9
+        vis = (abs(sx) <= ar / 2 + 0.05 and abs(sy) <= 0.55
+               and world_entity.enabled)
+        self.dot.enabled = self.tag.enabled = vis
+        if not vis:
+            return
+        self.dot.position = (sx + self._off[0], sy + self._off[1], 0.5)
+        self.tag.position = (sx + self._off[0], sy + self._off[1] + 0.016,
+                             0.51)
+        if alive:
+            self.dot.color = self.tag.color = self.accent
+            self.dot.alpha = self.tag.alpha = 1.0
+            self.tag.text = self._base
+        else:
+            self.dot.color = self.tag.color = C(0.55, 0.55, 0.58)
+            self.dot.alpha = self.tag.alpha = 0.4
+            self.tag.text = self._base + " x"
 
 
 def lerp3(cur, target, speed=12.0):

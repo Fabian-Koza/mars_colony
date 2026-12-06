@@ -71,7 +71,23 @@ class MarsColonyApp(Entity):
                          color=C(0.6, 0.65, 0.7), origin=(0, 0))
         self.help.text = HELP
         self._acc = 0.0
+        self.crew_markers = None    # list[agents3d.CrewMarker] | None
         self.update_snapshot(self.sol)
+
+    def enable_crew_markers(self):
+        """On-screen dot+ID crew tags that geometry can never occlude."""
+        from .agents3d import CrewMarker
+        if self.crew_markers is None:
+            self.crew_markers = [
+                CrewMarker(k + 1, AGENT_COLORS[k]) for k in
+                range(len(self.agents))]
+        self._sync_crew_markers()
+
+    def _sync_crew_markers(self):
+        if not self.crew_markers:
+            return
+        for ag, m in zip(self.agents, self.crew_markers):
+            m.set_pose(ag.root, ag.alive)
 
     # ------------------------------------------------------------------
     def agent_positions(self, i):
@@ -119,6 +135,7 @@ class MarsColonyApp(Entity):
             ag.set_engine_pose(wx, wz, 0.35 if abs(wx - cx) < 56 and abs(wz - cz) < 56 else y,
                                alive=eng["alive"])
             ag.set_status(eng.get("energy", 0), eng.get("health", 0))
+        self._sync_crew_markers()
         # engine-built structures -> walkable rooms (phase 3)
         self.village.sync(s["structures"], s["sol"], s["storage"])
         # deposits glow / depletion
@@ -189,6 +206,7 @@ class MarsColonyApp(Entity):
         sun_el = self.env.update(dt)
         for ag in self.agents:
             ag.animate(dt)
+        self._sync_crew_markers()
         self.minimap.update()
         self.hud2.text = f"camera: {self.rig.mode}" + (" (following a%02d)" % (self.rig.follow + 1)
                        if getattr(self.rig, "hud_follow", True) else "")

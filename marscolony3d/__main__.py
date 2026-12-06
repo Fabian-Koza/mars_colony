@@ -54,6 +54,10 @@ def main():
     ap.add_argument("--no-taskbar", action="store_true",
                     help="disable the TASKS right rail in follow/director "
                          "video modes")
+    ap.add_argument("--no-crew-markers", action="store_true",
+                    help="disable the on-screen dot+ID crew tags that video "
+                         "modes enable by default (2026-12-06: at iso-50m "
+                         "walls ate the 3px crew figures)")
     ap.add_argument("--ffmpeg", default="ffmpeg", help="ffmpeg binary for encoding")
     args = ap.parse_args()
 
@@ -212,6 +216,8 @@ def run_video(app, args):
                                              # -axis walls retract (Fabian
                                              # 2026-12-06: "we dont need them
                                              # closed" — iso films roofs-off too)
+    if not args.no_crew_markers:
+        app.enable_crew_markers()            # dot+ID tags nothing can eat
     if args.video_agent_scale:
         for ag in app.agents:
             ag.root.scale = args.video_agent_scale
