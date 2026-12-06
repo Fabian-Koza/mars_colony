@@ -251,10 +251,13 @@ class Village:
             if h.stype == "base":
                 h.set_stock(totals)
         if self.storage is None:
-            # decorative annex: sits BETWEEN tiles (never collides with engine
-            # structures) next to the base tile
+            # decorative annex: sits 1.5 cells east of the base centre. The
+            # "never collides" claim was WRONG (2026-12-06 blueprint QA): the
+            # crew can build onto the two cells its footprint spans — hide it
+            # then, instead of drawing rooms through each other.
             base = next((k for k, h in self.huts.items() if h.stype == "base"), None)
-            if base:
+            if base and (base[0] + 1, base[1]) not in self.huts \
+                    and (base[0] + 2, base[1]) not in self.huts:
                 bx, bz = (base[0] + 0.5) * CELL, (base[1] + 0.5) * CELL
                 self.storage = Hut("storage", bx + CELL * 1.5, bz,
                                    self._floor_y(bx + CELL * 1.5, bz),

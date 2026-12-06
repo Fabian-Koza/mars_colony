@@ -42,6 +42,7 @@ class MarsColonyApp(Entity):
 
         # engine grid centre -> world centre
         gw, gh = snap0["grid"]["w"], snap0["grid"]["h"]
+        self.grid_w, self.grid_h = gw, gh
         self.colony_center = (gw * CELL / 2, gh * CELL / 2)
 
         self.terrain = MarsTerrain(snap0["grid"], snap0["deposits"])
@@ -59,6 +60,8 @@ class MarsColonyApp(Entity):
         self.playing = False
         self.agents = [Agent3D(i + 1, AGENT_COLORS[i]) for i in range(4)]
         self.rig = CameraRig(self)
+        from .minimap import Minimap
+        self.minimap = Minimap(self)
 
         self.hud = Text(position=(-0.55, 0.46), scale=1.15,
                         color=color.white, origin=(0, 0))
@@ -185,6 +188,7 @@ class MarsColonyApp(Entity):
         sun_el = self.env.update(dt)
         for ag in self.agents:
             ag.animate(dt)
+        self.minimap.update()
         self.hud2.text = f"camera: {self.rig.mode} (following a{self.rig.follow+1:02d})"
         # day/night inside a sol, 1 sol = self.speed real seconds
         if self.playing:
