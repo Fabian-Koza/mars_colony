@@ -124,11 +124,11 @@ def _make_taskbar(ids, colors):
     ui = camera.ui
     panel = Entity(parent=ui, model="quad", position=(0.72, 0.16),
                    scale=(0.52, 0.62), color=C(0, 0, 0, 0.6))
-    header = Text(text="TASKS", parent=ui, position=(0.48, 0.42),
-                  scale=0.95, color=color.white, origin=(0, 0))
+    header = Text(text="TASKS", parent=ui, position=(0.45, 0.42),
+                  scale=0.85, color=color.white, origin=(0, 0))
     rows, rowc = [], []
     for i in range(len(ids)):
-        t = Text(text="", parent=ui, position=(0.48, 0.34 - i * 0.075),
+        t = Text(text="", parent=ui, position=(0.45, 0.34 - i * 0.075),
                  scale=0.8, origin=(0, 0))
         rows.append(t)
         rowc.append(colors[i % len(colors)])

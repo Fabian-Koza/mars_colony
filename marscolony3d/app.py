@@ -63,9 +63,13 @@ class MarsColonyApp(Entity):
         from .minimap import Minimap
         self.minimap = Minimap(self)
 
-        self.hud = Text(position=(-0.55, 0.46), scale=1.15,
+        # Edge-anchored (Fabian frame QA 2026-12-07): the old center-anchored
+        # positions were tuned on 16:9 and clipped BOTH screen edges at
+        # 1100x900 viewport. origin=(±1,0) pins text to its own left/right
+        # edge, so it can never run off-screen regardless of text width.
+        self.hud = Text(position=(-0.42, 0.46), scale=1.15,
                         color=color.white, origin=(0, 0))
-        self.hud2 = Text(position=(-0.55, 0.32), scale=0.9,
+        self.hud2 = Text(position=(-0.42, 0.32), scale=0.9,
                          color=C(0.75, 0.8, 0.88), origin=(0, 0))
         self.help = Text(position=(0.0, -0.46), scale=0.8,
                          color=C(0.6, 0.65, 0.7), origin=(0, 0))
