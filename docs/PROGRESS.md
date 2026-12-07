@@ -28,6 +28,13 @@ Format: `## YYYY-MM-DD — <agent> — <one-line summary>`
 - Duties + "second trio immediately" duty → re-sweep both conditions (30 sols)
   and chase the 30-sol success streak.
 
+**Done (later same day)**
+- Death-mechanics deep-dive: 72/80 sweep deaths = asphyxiation (instant kill at
+  any HP, rules.py §3); consumption served in agent-id order → structural a3/a4
+  doom (corrected earlier "base proximity" claim in all notes). Health curves now
+  drop to 0 the sol after death (HP-at-death labelled). Full interpretation
+  write-up over all 50 runs: `runs/NOTES_full_analysis_s44-68.md`.
+
 **Broken / known gaps**
 - None.
 
