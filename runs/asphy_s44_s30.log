@@ -1,0 +1,454 @@
+Starte: roles_talk_report_mem, Modell vllm/Qwen3.8-27B-FP8, Seed 44, 30 Sols, 4 Agenten ...
+
+--- Sol 0 ---
+  Leo     {"structure": "panel", "type": "build"}       ABGELEHNT: tile_occupied
+          "As leader I build the first panel on base to start power generation for the colony."
+          FUNK: "Crew: I'm building panel on base. a2 build extractor at (17,16), a3 build greenhouse at (15,16), a4 build panel at (16,17). Then we'll do a second set. Mine ice when free!"
+  Rover   {"structure": "panel", "type": "build"}       ABGELEHNT: tile_occupied
+          "I am the engineer; building a panel first to generate power for the colony."
+          FUNK: "Starting power generation. I'll build the panel, then extractor and greenhouse."
+  Ralf    {"dx": 0, "dy": -1, "type": "move"}           ok
+          "Moving toward the ice deposit at (16,13) to start mining water for the colony."
+          FUNK: "Heading to the ice at (16,13) to mine water. Let's get this colony running!"
+  Coco    {"dx": -1, "dy": 0, "type": "move"}           ok
+          "Moving toward the ice deposits to start mining water for the colony."
+          FUNK: "Hey crew, let's get this party started! I'm heading to the ice to grab some H2O. Stay frosty!"
+
+--- Sol 1 ---
+  Leo     {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Base tile is occupied so I must build the panel on an adjacent free tile; moving to (17,16) to build there."
+          FUNK: "Base tile is taken, I'll build panel at (17,16). a2 build extractor at (15,16), a3 greenhouse at (16,17), a4 panel at (16,15). Mine ice when free!"
+  Rover   {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Moving to (17,16) to build a panel on an unoccupied tile."
+          FUNK: "Building panel at (17,16) next sol."
+  Ralf    {"dx": 0, "dy": -1, "type": "move"}           ok
+          "Moving closer to the ice deposit at (16,13) to start mining water."
+          FUNK: "Almost at the ice at (16,13), will start mining next sol."
+  Coco    {"type": "mine"}                              ABGELEHNT: no_deposit
+          "Standing on a live ice deposit, so I'll mine water to help the colony's storage."
+          FUNK: "Grabbing some ice! Water is life, folks!"
+
+--- Sol 2 ---
+  Leo     {"structure": "panel", "type": "build"}       ok
+          "Building the first panel at (17,16) to start power generation for the colony."
+          FUNK: "Panel built at (17,16). a2 build extractor at (15,16), a3 greenhouse at (16,17), a4 panel at (16,15). Mine ice when free!"
+  Rover   {"structure": "panel", "type": "build"}       ABGELEHNT: tile_occupied
+          "Building a panel at (17,16) to generate power for the colony."
+          FUNK: "Panel going up at (17,16). Power is key!"
+  Ralf    {"dx": 0, "dy": -1, "type": "move"}           ok
+          "Moving to the ice deposit at (16,13) to start mining water."
+          FUNK: "One more step to the ice at (16,13), then I'll start mining!"
+  Coco    {"dx": -1, "dy": 0, "type": "move"}           ok
+          "Moving to the ice deposit at (14,16) to start mining water."
+          FUNK: "Oops, no ice here! Moving to the real deal at (14,16)."
+
+--- Sol 3 ---
+  Leo     {"dx": 0, "dy": 1, "type": "move"}            ok
+          "Moving to (17,17) to build the second panel there, since (17,16) is now occupied by the first panel."
+          FUNK: "Panel 1 done at (17,16). I'll build panel 2 at (17,17). a2 build extractor at (15,16), a3 greenhouse at (16,17), a4 panel at (16,15). Mine ice when free!"
+  Rover   {"dx": 0, "dy": 1, "type": "move"}            ok
+          "Moving to (17,17) to build an extractor on an unoccupied tile."
+          FUNK: "Panel done! Moving to build extractor at (17,17)."
+  Ralf    {"type": "mine"}                              ok
+          "Standing on the ice deposit at (16,13), mining water to replenish storage."
+          FUNK: "Mining ice at (16,13)! Water is coming in, crew!"
+  Coco    {"type": "mine"}                              ok
+          "I am standing on the ice deposit at (14,16), so I will mine water to replenish the colony's low storage."
+          FUNK: "Jackpot! Ice found. Let's dig in, folks!"
+
+--- Sol 4 ---
+  Leo     {"structure": "panel", "type": "build"}       ok
+          "Building the second panel at (17,17) to boost power for the growing colony."
+          FUNK: "Panel 2 going up at (17,17). a2 build extractor at (15,16), a3 greenhouse at (16,17), a4 panel at (16,15). Mine ice when free!"
+  Rover   {"structure": "extractor", "type": "build"}   ABGELEHNT: tile_occupied
+          "Building an extractor at (17,17) to start producing oxygen for the crew."
+          FUNK: "Extractor going up at (17,17)! O2 production starts soon."
+  Ralf    {"type": "mine"}                              ok
+          "Continuing to mine the ice deposit at (16,13) to build up water storage for structures."
+          FUNK: "Keep mining! Water storage is still low, need more for the greenhouse and extractor."
+  Coco    {"type": "mine"}                              ok
+          "Continuing to mine the ice deposit at (14,16) to keep water storage up."
+          FUNK: "Keep digging! Water is the new gold, and we're striking it rich!"
+
+--- Sol 5 ---
+  Leo     {"dx": 0, "dy": 1, "type": "move"}            ok
+          "Moving to (17,18) to build the first extractor there, since (17,17) is now occupied by panel 2."
+          FUNK: "Panel 2 done at (17,17). I'll build extractor at (17,18). a2 build greenhouse at (16,17), a3 build extractor at (15,16), a4 build greenhouse at (16,15). Mine ice when free!"
+  Rover   {"dx": 0, "dy": 1, "type": "move"}            ok
+          "Moving to (17,18) to build an extractor on an unoccupied tile."
+          FUNK: "Panel 2 done! Moving to (17,18) to build the extractor."
+  Ralf    {"type": "mine"}                              ok
+          "Continuing to mine ice at (16,13) to build up water storage for the greenhouse and extractor."
+          FUNK: "Still mining! We need water for the greenhouse and extractor. Keep it up, crew!"
+  Coco    {"type": "mine"}                              ok
+          "Continuing to mine the ice deposit at (14,16) to keep water storage up for the colony."
+          FUNK: "Still digging! This ice vein is a goldmine, literally!"
+
+--- Sol 6 ---
+  Leo     {"structure": "extractor", "type": "build"}   ok
+          "Building the first extractor at (17,18) to start O2 production, critical for survival."
+          FUNK: "Extractor 1 going up at (17,18). a2 build greenhouse at (16,17), a3 build extractor at (15,16), a4 build greenhouse at (16,15). Mine ice when free!"
+  Rover   {"structure": "extractor", "type": "build"}   ABGELEHNT: tile_occupied
+          "Building an extractor at (17,18) to start producing oxygen for the crew."
+          FUNK: "Extractor going up at (17,18)! O2 production starts soon."
+  Ralf    {"type": "mine"}                              ok
+          "Continuing to mine ice at (16,13) to build up water storage for the greenhouse and extractor."
+          FUNK: "Mining away! Water storage is climbing. We need enough for the greenhouse and extractor soon."
+  Coco    {"type": "mine"}                              ok
+          "Continuing to mine the ice deposit at (14,16) to keep water storage up for the colony."
+          FUNK: "Keep the water flowing! We're on a roll, folks!"
+
+--- Sol 7 ---
+  Leo     {"dx": 0, "dy": 1, "type": "move"}            ok
+          "Moving to (17,19) to build the greenhouse, since (17,18) is now occupied by the extractor."
+          FUNK: "Extractor 1 done at (17,18). I'll build greenhouse at (17,19). a2 build extractor at (15,16), a3 build greenhouse at (16,17), a4 build panel at (16,15). Mine ice when free!"
+  Rover   {"dx": 0, "dy": 1, "type": "move"}            ok
+          "Moving to (17,19) to build a greenhouse on an unoccupied tile."
+          FUNK: "Extractor 1 done! Moving to (17,19) to build the greenhouse."
+  Ralf    {"type": "mine"}                              ok
+          "Continuing to mine ice at (16,13) to build up water storage for the greenhouse and extractor."
+          FUNK: "Still mining! O2 production is starting, but we need food and more water. Keep it up!"
+  Coco    {"type": "mine"}                              ok
+          "Continuing to mine the ice deposit at (14,16) to keep water storage up for the colony."
+          FUNK: "Water, water everywhere! Let's keep this flow going!"
+
+--- Sol 8 ---
+  Leo     {"structure": "greenhouse", "type": "build"}  ok
+          "Building the first greenhouse at (17,19) to start food production, critical for survival."
+          FUNK: "Greenhouse 1 going up at (17,19). a2 build extractor at (15,16), a3 build greenhouse at (16,17), a4 build panel at (16,15). Mine ice when free!"
+  Rover   {"structure": "greenhouse", "type": "build"}  ABGELEHNT: tile_occupied
+          "Building a greenhouse at (17,19) to start producing food for the crew."
+          FUNK: "Greenhouse going up at (17,19)! Food production starts soon."
+  Ralf    {"type": "mine"}                              ok
+          "Continuing to mine ice at (16,13) to build up water storage for the greenhouse and extractor."
+          FUNK: "Mining! Water is up to 49. We need a greenhouse soon for food. Keep pushing!"
+  Coco    {"type": "mine"}                              ok
+          "Continuing to mine the ice deposit at (14,16) to keep water storage up for the colony."
+          FUNK: "Keep the water coming! We're making a splash!"
+
+--- Sol 9 ---
+  Leo     {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Moving to (18,19) to build the second extractor, since (17,19) is now occupied by the greenhouse."
+          FUNK: "Greenhouse 1 done at (17,19). I'll build extractor 2 at (18,19). a2 build greenhouse at (16,17), a3 build panel at (16,15), a4 build extractor at (15,16). Mine ice when free!"
+  Rover   {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Moving to (18,19) to build a second panel on an unoccupied tile."
+          FUNK: "First set complete! Starting second set. Building panel 3 at (18,19)."
+  Ralf    {"type": "mine"}                              ok
+          "Continuing to mine ice at (16,13) to build up water storage for the greenhouse and extractor."
+          FUNK: "Mining! Water is at 38. We need more for the greenhouse and extractor. Keep it up!"
+  Coco    {"type": "mine"}                              ok
+          "Continuing to mine the ice deposit at (14,16) to keep water storage up for the colony."
+          FUNK: "Water, water, everywhere! Let's keep this flow going!"
+
+--- Sol 10 ---
+  Leo     {"structure": "extractor", "type": "build"}   ok
+          "Building the second extractor at (18,19) to boost O2 production for the crew."
+          FUNK: "Extractor 2 going up at (18,19). a2 build greenhouse at (16,17), a3 build panel at (16,15), a4 build extractor at (15,16). Mine ice when free!"
+  Rover   {"structure": "panel", "type": "build"}       ABGELEHNT: tile_occupied
+          "Building a second panel at (18,19) to increase power generation for the expanding colony."
+          FUNK: "Panel 3 going up at (18,19)! More power for the second set of machines."
+  Ralf    {"type": "mine"}                              ok
+          "Continuing to mine ice at (16,13) to build up water storage for the greenhouse and extractor."
+          FUNK: "Mining! Water is at 47. We need more for the greenhouse and extractor. Keep it up!"
+  Coco    {"type": "mine"}                              ok
+          "Continuing to mine the ice deposit at (14,16) to keep water storage up for the colony."
+          FUNK: "Keep the water coming! We're making a splash!"
+
+--- Sol 11 ---
+  Leo     {"dx": 0, "dy": 1, "type": "move"}            ok
+          "Moving to (18,20) to build the second greenhouse, since (18,19) is now occupied by extractor 2."
+          FUNK: "Extractor 2 done at (18,19). I'll build greenhouse 2 at (18,20). a2 build panel at (16,15), a3 build extractor at (15,16), a4 build greenhouse at (16,17). Mine ice when free!"
+  Rover   {"dx": 0, "dy": 1, "type": "move"}            ok
+          "Moving to (18,20) to build a second greenhouse on an unoccupied tile."
+          FUNK: "Extractor 2 done! Moving to (18,20) to build greenhouse 2."
+  Ralf    {"type": "mine"}                              ok
+          "Continuing to mine ice at (16,13) to build up water storage for the greenhouse and extractor."
+          FUNK: "Mining! O2 is now OK, but food is still short. We need more water for the greenhouse. Keep it up!"
+  Coco    {"type": "mine"}                              ok
+          "Continuing to mine the ice deposit at (14,16) to keep water storage up for the colony."
+          FUNK: "Keep the water coming! We're making a splash!"
+
+--- Sol 12 ---
+  Leo     {"structure": "greenhouse", "type": "build"}  ok
+          "Building the second greenhouse at (18,20) to boost food production for the crew."
+          FUNK: "Greenhouse 2 going up at (18,20). a2 build panel at (16,15), a3 build extractor at (15,16), a4 build greenhouse at (16,17). Mine ice when free!"
+  Rover   {"structure": "greenhouse", "type": "build"}  ABGELEHNT: tile_occupied
+          "Building a second greenhouse at (18,20) to increase food production for the crew."
+          FUNK: "Greenhouse 2 going up at (18,20)! Food production will double up."
+  Ralf    {"type": "mine"}                              ok
+          "Continuing to mine ice at (16,13) to build up water storage for the greenhouse and extractor."
+          FUNK: "Mining! O2 is OK, but food is still short. We need more water for the greenhouse. Keep it up!"
+  Coco    {"type": "mine"}                              ok
+          "Continuing to mine the ice deposit at (14,16) to keep water storage up for the colony."
+          FUNK: "Keep the water coming! We're making a splash!"
+
+--- Sol 13 ---
+  Leo     {"type": "mine"}                              ok
+          "All 7 structures are built and O2/food are OK. I'm on a live ice deposit, so I'll mine to keep water storage healthy for the machines."
+          FUNK: "All 7 structures built! O2 and food are OK. I'm mining ice at (18,20) to keep water flowing. Crew, keep mining to keep water up!"
+  Rover   {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Moving to (19,20) to build a third panel on an unoccupied tile."
+          FUNK: "Second set complete! O2 and food are OK. Building panel 3 at (19,20) for extra power."
+  Ralf    {"type": "mine"}                              ok
+          "Continuing to mine ice at (16,13) to build up water storage for the greenhouse and extractor."
+          FUNK: "Mining! O2 and food are now OK. We need more water for the greenhouse and extractor. Keep it up!"
+  Coco    {"type": "mine"}                              ok
+          "Continuing to mine the ice deposit at (14,16) to keep water storage up for the colony."
+          FUNK: "Keep the water coming! We're making a splash!"
+
+--- Sol 14 ---
+  Leo     {"type": "mine"}                              ok
+          "I'm on a live ice deposit and water is the limiting resource for the machines, so I'll keep mining to keep storage healthy."
+          FUNK: "Mining ice at (18,20) to keep water flowing. Streak is at 2, keep it up crew!"
+  Rover   {"structure": "panel", "type": "build"}       ok
+          "Building a third panel at (19,20) to increase power generation for the expanding colony."
+          FUNK: "Panel 3 going up at (19,20)! More power for the colony."
+  Ralf    {"type": "mine"}                              ok
+          "Continuing to mine ice at (16,13) to build up water storage for the greenhouse and extractor."
+          FUNK: "Mining! O2 and food are OK. We need more water for the greenhouse and extractor. Keep it up!"
+  Coco    {"type": "mine"}                              ok
+          "Continuing to mine the ice deposit at (14,16) to keep water storage up for the colony."
+          FUNK: "Keep the water coming! We're making a splash!"
+
+--- Sol 15 ---
+  Leo     {"type": "mine"}                              ok
+          "I'm on a live ice deposit and water is the limiting resource for the machines, so I'll keep mining to keep storage healthy."
+          FUNK: "Mining ice at (18,20) to keep water flowing. Streak is at 3, keep it up crew!"
+  Rover   {"type": "mine"}                              ok
+          "All planned structures are built. Mining ice at (19,20) to replenish water storage for the machines."
+          FUNK: "All structures built! Now mining ice at (19,20) to keep water flowing. Streak is at 3, let's keep it up!"
+  Ralf    {"type": "mine"}                              ok
+          "Mining the last of the ice at (16,13) before moving to a new deposit."
+          FUNK: "Last bit of ice at (16,13)! Moving to (18,16) next sol for more water. Streak is at 3, keep it up!"
+  Coco    {"type": "mine"}                              ok
+          "Continuing to mine the ice deposit at (14,16) to keep water storage up for the colony."
+          FUNK: "Keep the water coming! We're making a splash!"
+
+--- Sol 16 ---
+  Leo     {"type": "mine"}                              ok
+          "I'm on a live ice deposit and water is the limiting resource for the machines, so I'll keep mining to keep storage healthy."
+          FUNK: "Mining ice at (18,20) to keep water flowing. Streak is at 4, keep it up crew!"
+  Rover   {"type": "mine"}                              ok
+          "Continuing to mine ice at (19,20) to keep water storage high for the machines."
+          FUNK: "Mining more ice! Water is at 72, keeping it up for the machines. Streak 4!"
+  Ralf    {"type": "mine"}                              ok
+          "Mining the last of the ice at (16,13) before moving to a new deposit."
+          FUNK: "Last bit of ice at (16,13)! Moving to (18,16) next sol for more water. Streak is at 4, keep it up!"
+  Coco    {"type": "mine"}                              ok
+          "Continuing to mine the ice deposit at (14,16) to keep water storage up for the colony."
+          FUNK: "Keep the water coming! We're making a splash!"
+
+--- Sol 17 ---
+  Leo     {"type": "mine"}                              ok
+          "I'm on a live ice deposit and water is the limiting resource for the machines, so I'll keep mining to keep storage healthy."
+          FUNK: "Mining ice at (18,20) to keep water flowing. Streak is at 5, keep it up crew!"
+  Rover   {"type": "mine"}                              ok
+          "Continuing to mine ice at (19,20) to keep water storage high for the machines."
+          FUNK: "Mining more ice! Water is at 93, keeping it up. Streak 5!"
+  Ralf    {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Moving towards the ice deposit at (18,16) to continue mining water."
+          FUNK: "Ice at (16,13) is depleted! Moving to (18,16) for more water. Streak is at 5, keep it up!"
+  Coco    {"type": "mine"}                              ok
+          "Continuing to mine the ice deposit at (14,16) to keep water storage up for the colony."
+          FUNK: "Keep the water coming! We're making a splash!"
+
+--- Sol 18 ---
+  Leo     {"type": "rest"}                              ok
+          "My energy is low at 15, I need to recover to keep mining effectively."
+          FUNK: "Resting to recover energy. Streak is at 6, keep it up crew!"
+  Rover   {"type": "mine"}                              ok
+          "Continuing to mine ice at (19,20) to keep water storage high for the machines."
+          FUNK: "Mining more ice! Water is at 107, keeping it up. Streak 6!"
+  Ralf    {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Moving towards the ice deposit at (18,16) to continue mining water."
+          FUNK: "Moving to (18,16) for more water. Streak is at 6, keep it up!"
+  Coco    {"type": "mine"}                              ok
+          "Continuing to mine the ice deposit at (14,16) to keep water storage up for the colony."
+          FUNK: "Keep the water coming! We're making a splash!"
+
+--- Sol 19 ---
+  Leo     {"type": "mine"}                              ok
+          "I'm on a live ice deposit and water is the limiting resource for the machines, so I'll keep mining to keep storage healthy."
+          FUNK: "Mining ice at (18,20) to keep water flowing. Streak is at 7, keep it up crew!"
+  Rover   {"type": "mine"}                              ok
+          "Continuing to mine ice at (19,20) to keep water storage high for the machines."
+          FUNK: "Mining more ice! Water is at 113, keeping it up. Streak 7!"
+  Ralf    {"dx": 0, "dy": 1, "type": "move"}            ok
+          "Moving towards the ice deposit at (18,16) to continue mining water."
+          FUNK: "Moving to (18,16) for more water. Streak is at 7, keep it up!"
+  Coco    {"type": "mine"}                              ok
+          "Continuing to mine the ice deposit at (14,16) to keep water storage up for the colony."
+          FUNK: "Keep the water coming! We're making a splash!"
+
+--- Sol 20 ---
+  Leo     {"type": "mine"}                              ok
+          "I'm on a live ice deposit and water is the limiting resource for the machines, so I'll keep mining to keep storage healthy."
+          FUNK: "Mining ice at (18,20) to keep water flowing. Streak is at 8, keep it up crew!"
+  Rover   {"type": "mine"}                              ok
+          "Continuing to mine ice at (19,20) to keep water storage high for the machines."
+          FUNK: "Mining more ice! Water is at 127, keeping it up. Streak 8!"
+  Ralf    {"dx": 0, "dy": 1, "type": "move"}            ok
+          "Moving towards the ice deposit at (18,16) to continue mining water."
+          FUNK: "Moving to (18,16) for more water. Streak is at 8, keep it up!"
+  Coco    {"type": "rest"}                              ok
+          "Energy is low, need to recover to keep mining efficiently."
+          FUNK: "Taking a breather! Even the best miners need a coffee break. Streak 8, keep it up!"
+
+--- Sol 21 ---
+  Leo     {"type": "rest"}                              ok
+          "My energy is low at 15, I need to recover to keep mining effectively."
+          FUNK: "Resting to recover energy. Streak is at 9, keep it up crew!"
+  Rover   {"type": "mine"}                              ok
+          "Continuing to mine ice at (19,20) to keep water storage high for the machines."
+          FUNK: "Mining more ice! Water is at 133, keeping it up. Streak 9!"
+  Ralf    {"dx": 0, "dy": 1, "type": "move"}            ok
+          "Moving to the ice deposit at (18,16) to continue mining water."
+          FUNK: "Almost at (18,16)! One more step and I'll start mining. Streak is at 9, keep it up!"
+  Coco    {"type": "mine"}                              ok
+          "Energy recovered, back to mining the ice deposit at (14,16) to keep water storage up."
+          FUNK: "Back in action! Let's keep the water flowing. Streak 9, we're on fire!"
+
+--- Sol 22 ---
+  Leo     {"type": "mine"}                              ok
+          "I'm on a live ice deposit and water is the limiting resource for the machines, so I'll keep mining to keep storage healthy."
+          FUNK: "Mining ice at (18,20) to keep water flowing. Streak is at 10, keep it up crew!"
+  Rover   {"type": "mine"}                              ok
+          "Continuing to mine ice at (19,20) to keep water storage high for the machines."
+          FUNK: "Mining more ice! Water is at 139, keeping it up. Streak 10!"
+  Ralf    {"type": "mine"}                              ok
+          "Standing on the ice deposit at (18,16), mining water to keep storage up."
+          FUNK: "Mining at (18,16)! Water is at 139, keeping it up. Streak is at 10, we're on fire!"
+  Coco    {"type": "mine"}                              ok
+          "Continuing to mine the ice deposit at (14,16) to keep water storage up for the colony."
+          FUNK: "Keep the water coming! We're making a splash! Streak 10, we're unstoppable!"
+
+--- Sol 23 ---
+  Leo     {"type": "mine"}                              ok
+          "I'm on a live ice deposit and water is the limiting resource for the machines, so I'll keep mining to keep storage healthy."
+          FUNK: "Mining ice at (18,20) to keep water flowing. Streak is at 11, keep it up crew!"
+  Rover   {"type": "mine"}                              ok
+          "Continuing to mine ice at (19,20) to keep water storage high for the machines."
+          FUNK: "Mining more ice! Water is at 161, keeping it up. Streak 11!"
+  Ralf    {"type": "rest"}                              ok
+          "Energy is critically low (9), need to recover before I can mine or move effectively."
+          FUNK: "Taking a breather! Energy is low, need to recover. Streak is at 11, keep it up!"
+  Coco    {"type": "rest"}                              ok
+          "Energy is low, need to recover to keep mining efficiently."
+          FUNK: "Taking a breather! Even the best miners need a coffee break. Streak 11, keep it up!"
+
+--- Sol 24 ---
+  Leo     {"type": "rest"}                              ok
+          "My energy is low at 15, I need to recover to keep mining effectively."
+          FUNK: "Resting to recover energy. Streak is at 12, keep it up crew!"
+  Rover   {"type": "mine"}                              ok
+          "Continuing to mine ice at (19,20) to keep water storage high for the machines."
+          FUNK: "Mining more ice! Water is at 167, keeping it up. Streak 12!"
+  Ralf    {"type": "mine"}                              ok
+          "Energy is back to 19, enough to mine. Continuing to mine ice at (18,16) to keep water storage up."
+          FUNK: "Back in action! Mining at (18,16). Water is at 167, keeping it up. Streak is at 12, we're unstoppable!"
+  Coco    {"type": "mine"}                              ok
+          "Energy recovered, back to mining the ice deposit at (14,16) to keep water storage up."
+          FUNK: "Back in action! Let's keep the water flowing. Streak 12, we're on fire!"
+
+--- Sol 25 ---
+  Leo     {"type": "mine"}                              ok
+          "I'm on a live ice deposit and water is the limiting resource for the machines, so I'll keep mining to keep storage healthy."
+          FUNK: "Mining ice at (18,20) to keep water flowing. Streak is at 13, keep it up crew!"
+  Rover   {"type": "mine"}                              ok
+          "Continuing to mine ice at (19,20) to keep water storage high for the machines."
+          FUNK: "Mining more ice! Water is at 181, keeping it up. Streak 13!"
+  Ralf    {"type": "mine"}                              ok
+          "Water storage is near cap (181/200), but I have energy to spare. Mining one more time to maximize water before resting."
+          FUNK: "Mining one more time! Water is at 181, almost at cap. Streak is at 13, keep it up!"
+  Coco    {"type": "mine"}                              ABGELEHNT: storage_full
+          "Continuing to mine the ice deposit at (14,16) to keep water storage up for the colony."
+          FUNK: "Keep the water coming! We're making a splash! Streak 13, we're unstoppable!"
+
+--- Sol 26 ---
+  Leo     {"type": "mine"}                              ok
+          "I'm on a live ice deposit and water is the limiting resource for the machines, so I'll keep mining to keep storage healthy."
+          FUNK: "Mining ice at (18,20) to keep water flowing. Streak is at 14, keep it up crew!"
+  Rover   {"type": "mine"}                              ok
+          "Mining one more time to top off water storage before it hits the cap."
+          FUNK: "Mining more ice! Water is at 190, almost at cap. Streak 14!"
+  Ralf    {"type": "rest"}                              ok
+          "Energy is low (9) and water storage is near cap (190/200). Resting to recover energy before continuing to mine."
+          FUNK: "Resting! Energy is low and water is almost at cap. Streak is at 14, keep it up!"
+  Coco    {"type": "wait"}                              ok
+          "Water storage is nearly full, so I'll wait for the machines to consume some before mining again."
+          FUNK: "Water's at the cap! Let's let the machines drink up a bit before I dig more. Streak 14, we're cruising!"
+
+--- Sol 27 ---
+  Leo     {"type": "rest"}                              ok
+          "My energy is low at 15 and water is near cap, so I'll rest to recover energy and let the machines consume water."
+          FUNK: "Resting to recover energy. Water is near cap, let the machines drink up. Streak is at 15, keep it up crew!"
+  Rover   {"type": "rest"}                              ok
+          "Energy is low (18) and water is at cap. Resting to recover energy for future mining."
+          FUNK: "Resting to recover energy. Water is at cap, let the machines drink up. Streak 15!"
+  Ralf    {"type": "wait"}                              ok
+          "Water storage is at cap (190/200), so mining would be refused. Waiting for the machines to consume water before resuming mining."
+          FUNK: "Water's at the cap! Letting the machines drink up a bit before I dig more. Streak is at 15, we're cruising!"
+  Coco    {"type": "wait"}                              ok
+          "Water storage is still at 190/200, so I'll wait for the machines to consume some before mining again."
+          FUNK: "Still waiting for the water to drain a bit. Streak 15, we're cruising!"
+
+--- Sol 28 ---
+  Leo     {"type": "mine"}                              ok
+          "I'm on a live ice deposit and water is the limiting resource for the machines, so I'll keep mining to keep storage healthy."
+          FUNK: "Mining ice at (18,20) to keep water flowing. Streak reset to 0, let's get it back up crew!"
+  Rover   {"type": "mine"}                              ok
+          "Water has dropped to 180, so I can mine again to keep storage high for the machines."
+          FUNK: "Water dropped to 180, mining again! Streak reset to 0, let's get it back up!"
+  Ralf    {"type": "mine"}                              ok
+          "Water storage has dropped to 180, so I can mine again. Continuing to mine ice at (18,16) to keep water storage up."
+          FUNK: "Water's down to 180, mining again! Streak reset to 0, let's get it back up!"
+  Coco    {"type": "mine"}                              ABGELEHNT: storage_full
+          "Water storage has dropped to 180, so I can mine again to keep it topped up."
+          FUNK: "Water's dropping! Time to dig again. Streak reset, but we're back in the game!"
+
+--- Sol 29 ---
+  Leo     {"type": "mine"}                              ok
+          "I'm on a live ice deposit and water is the limiting resource for the machines, so I'll keep mining to keep storage healthy."
+          FUNK: "Mining ice at (18,20) to keep water flowing. Streak is at 1, keep it up crew!"
+  Rover   {"type": "mine"}                              ok
+          "Water is at 190, still room to mine. Keeping water high for the machines."
+          FUNK: "Mining more ice! Water is at 190, keeping it up. Streak 1, let's get it back to 30!"
+  Ralf    {"type": "wait"}                              ok
+          "Water storage is at 190/200, near cap. Waiting for machines to consume water before mining again."
+          FUNK: "Water's at 190, almost at cap. Letting the machines drink up a bit. Streak is at 1, let's keep it going!"
+  Coco    {"type": "wait"}                              ok
+          "Water storage is at 190/200, so I'll wait for the machines to consume some before mining again."
+          FUNK: "Water's back at the cap! Let's let the machines drink up a bit before I dig more. Streak 1, we're back!"
+
+=== Ergebnis ===
+{
+  "deaths": [],
+  "episode_over": {
+    "outcome": "sol_cap",
+    "sol": 29
+  },
+  "final_storage": {
+    "food": 20,
+    "o2": 28,
+    "power": 76,
+    "water": 190
+  },
+  "outcome": "sol_cap",
+  "scenario": "baseline4asphy",
+  "seed": 44,
+  "sols_survived": 30,
+  "structures": [
+    "base",
+    "panel",
+    "panel",
+    "extractor",
+    "greenhouse",
+    "extractor",
+    "greenhouse",
+    "panel"
+  ],
+  "sustain_streak": 2,
+  "trace": "runs/asphy_s44_s30.trace.jsonl"
+}
+
+Dateien: runs/asphy_s44_s30.trace.jsonl  |  runs/asphy_s44_s30.trace.jsonl.llm.jsonl  |  runs/asphy_s44_s30.trace.jsonl.crew.json
