@@ -18,5 +18,10 @@ the old one (update the old one's Status line to point at the new number).
 | [0007](0007-scenario-format-declarative-data.md) | Scenarios are declarative data files | Accepted |
 | [0008](0008-experiment-protocol.md) | Experiment protocol: paired seeds, versioned artifacts, ≥5 seeds | Accepted |
 | [0009](0009-defer-comms-and-private-ownership.md) | Defer inter-agent communication and private ownership | Accepted |
+| [0010](0010-scenario-gated-maintenance-loop.md) | Scenario-gated maintenance loop: integrity, tiers, repair | Accepted |
+| [0011](0011-workshop-lean-rooms-and-generator.md) | Workshop: lean buildings, craftable generator, room levels | Accepted |
+| [0012](0012-storerooms-physical-supply-chain.md) | Storerooms are places: physical supply chain, carried pockets | Accepted |
+| [0013](0013-cap-aware-production.md) | Cap-aware production: machines idle instead of burning into full stores | Accepted |
+| [0014](0014-medbay-faster-recovery.md) | Medbay: a place that makes recovery faster | Accepted |
 
 Keep the table above current when adding a record.

@@ -1,6 +1,6 @@
 # Mars Colony — Guidebook
 
-> **Engine version this describes:** `0.4.0-engine` (branch `Nafi`; 0.3.x work lived on `engine`).
+> **Engine version this describes:** `0.5.0-engine` (branch `Nafi`; 0.3.x work lived on `engine`).
 > Maintenance rule: this file is updated in the same commit that bumps
 > `marscolony.__version__`. If guidebook and code disagree, the version
 > stamp above is stale — trust the code and fix this file.
@@ -68,7 +68,7 @@ Position, `energy` 0–100, `health` 0–100.
 | move dx,dy | 2 | one orthogonal step, must be passable & in bounds |
 | mine | 5 | only on a tile with a **live** deposit; +8 (or remainder) to storage |
 | build type | 8 | on your own tile, passable, unoccupied; costs water |
-| rest | 0 | +10 energy |
+| rest | 0 | +10 energy (+20 standing on a live medbay, ADR-0014) |
 | wait | 0 | no-op |
 | repair | 6 | on the tile of a degrading structure; +35 integrity (cap 100); rejected `no_degradation` / `no_structure_here` / `structure_healthy` |
 
@@ -90,6 +90,9 @@ Start: power 20, water 40, o2 60, food 60.
 | panel | 10 | +2 power (halved during storms) |
 | extractor | 15 | 2 water + 1 power → +2 o2 |
 | greenhouse | 20 | 1 water + 1 power → +2 food |
+| generator | 12 | +2 power, storm-immune (ADR-0011) |
+| store | 10 | extra storeroom hut (storeroom worlds, ADR-0012) |
+| medbay | 20 | rest on its tile: +20 energy (vs +10); fed heal +2/sol (vs +1) (ADR-0014) |
 
 One structure per tile; no multi-tile buildings (ADR-0003: one tile =
 one room). Structures never block movement; agents may share tiles.

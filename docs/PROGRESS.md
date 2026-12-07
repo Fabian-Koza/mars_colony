@@ -7,6 +7,44 @@ Format: `## YYYY-MM-DD — <agent> — <one-line summary>`
 
 ---
 
+## 2026-12-07 — Hermes — engine 0.5.0: MEDBAY (ADR-0014) + renderer dollhouse cross-ghost + ADR debt closed
+
+**Engine (0.5.0-engine, worldbook 1.3).** New structure `medbay` (cost 20
+water, not upgradable). Standing ON a live medbay: `rest` restores +20
+energy (vs +10) and fed heal is +2/sol (vs +1). On-tile like repair; dead
+medbay = floor patch. Wear is scenario data — w5 declares `medbay: 0.5`.
+Byte-identity: no new state keys, no RNG; baseline4/v2/seed-42 still
+reproduces `d12ad0f4…`, now pinned AGAIN in `tests/test_medbay.py` so a
+regression from this feature names itself. Suite 116/116.
+`BUILD_COST_V2` mirror in bots.py updated (mirror test guards it). Bots
+UNCHANGED — v4.x does not build medbays; whether LLM crews adopt a service
+building is the next experiment (worldbook 1.3 teaches it).
+Version bump 0.5.0: pre-0.5 traces must be regenerated (deterministic,
+seconds) before replay/render.
+
+**Renderer.** (a) Dollhouse v2: in video modes the NEAR-SIDE cross-axis
+walls now ghost at alpha 0.22 (Fabian "we dont need them closed" — the
+cross walls were what ate the bean figures at iso-50m; far-side stays
+solid for the enclosure read). (b) MEDBAY kit: cot (dark frame + mattress
++ red blanket), IV pole/green bag, ROOFTOP red-cross mast. QA lessons
+encoded in code comments: wall-mounted crosses float away with the wall
+in the cutaway, and at film distance only skyline-scale crosses read as
+crosses; props need contrast against the white floor. Smoke-verified
+end-to-end: engine trace with a real medbay (health 40→60 in 10 sols =
++2/sol live) → iso render → vision QA (cross confirmed above skyline).
+
+**Docs debt.** ADR-0011/0012/0013 records written retroactively (they
+were shipped with code+tests but never recorded) + new ADR-0014 + README
+index rows 0010-0014. Guidebook stamp → 0.5.0; structures table gained
+the generator/store/medbay rows it was missing.
+
+**Next:** bot v4.4 (early-water: DEPOSIT_AT vs early storms — 6/11 seeds
+die before sol ~105); LLM experiment "does worldbook 1.3 get a medbay
+built?"; optional medbay cameo re-film of a w5 seed with the dollhouse v2
+renderer.
+
+---
+
 ## 2026-12-06b — Hermes — engine 0.4.1a hotfix (missing 0.4.1 hunk) + bot v4.3 REJECTED by ablation
 
 **Worktree note:** Nafi now also lives at `/home/operations/razia/nafi_render`
