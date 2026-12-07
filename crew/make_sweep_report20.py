@@ -127,7 +127,8 @@ function band(g,lo,hi,x0,y0,x1,y1,XM,YM,col){g.fillStyle=col;g.beginPath();
 
 // ---- Chart 6: mean health per role ----
 (function(){
- const g=chart("Chart 6 — Mean health per agent across seeds",D.role_note,1000,300);
+ const g=chart("Chart 6 — Mean health per agent across seeds",
+  "MEAN over "+D.rows.length+" seeds — the line only reaches 0 if the agent dies in ALL seeds; seeds where they survive keep pulling it up. Per-seed truth (HP to 0 after death) is in the panels below. "+D.role_note,1000,300);
  const x0=60,y0=20,x1=960,y1=250,YM=100;
  axes(g,x0,y0,x1,y1,xmax,YM,5,25,"sol","mean health %");
  ["a1","a2","a3","a4"].forEach(a=>line(g,D.health_mean[a],x0,y0,x1,y1,xmax,YM,AGCOL[a],2.4));
