@@ -1,0 +1,44 @@
+{
+  "name": "baseline4asphy",
+  "map": {
+    "mode": "procedural",
+    "w": 32,
+    "h": 32,
+    "crater_pct": 1,
+    "basalt_pct": 15
+  },
+  "base": null,
+  "storage": {
+    "power": 20,
+    "water": 40,
+    "o2": 60,
+    "food": 60
+  },
+  "caps": {
+    "power": 100,
+    "water": 200,
+    "o2": 200,
+    "food": 200
+  },
+  "deposits": {
+    "ice": {
+      "yields": "water",
+      "density_pct": 20,
+      "amount_min": 100,
+      "amount_max": 260
+    }
+  },
+  "events": {
+    "storm": {
+      "p_pct": 2,
+      "dur_min": 3,
+      "dur_max": 6
+    }
+  },
+  "win": {
+    "sustained_sols": 30
+  },
+  "sol_cap": 120,
+  "comment": "baseline4 + slow_asphyxia variant (missed O2 ration = -25 HP, death at 0) - variant-rule experiment, razia-V2 only.",
+  "slow_asphyxia": true
+}

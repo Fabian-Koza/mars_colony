@@ -30,6 +30,9 @@ MAX_ENERGY = 100
 MAX_HEALTH = 100
 CONSUME = {"o2": 1, "water": 1, "food": 1}
 STARVE_DAMAGE = 10
+# Variant rule (ADR-pending, opt-in per scenario via "slow_asphyxia": true):
+# a missed O2 ration costs this much health instead of an instant kill.
+ASPHYXIA_DAMAGE = 25
 
 
 def canonical_json(obj) -> str:
@@ -98,7 +101,13 @@ def step(state: dict, actions: list) -> tuple:
             bal["cons_o2"] += 1
         else:
             bal["shortfall"] = True
-            _kill(s, a, "asphyxiation", deaths)
+            if s.get("scenario", {}).get("slow_asphyxia"):
+                # opt-in variant: suffocation drains health like starvation
+                a["health"] -= ASPHYXIA_DAMAGE
+                if a["health"] <= 0:
+                    _kill(s, a, "asphyxiation", deaths)
+            else:
+                _kill(s, a, "asphyxiation", deaths)
             continue
         if out["water"] >= CONSUME["water"]:
             out["water"] -= CONSUME["water"]
