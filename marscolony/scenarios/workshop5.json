@@ -32,6 +32,7 @@
   "greenhouse": 0.5,
   "generator": 0.5,
   "store": 0.5,
+  "medbay": 0.5,
   "base": 0.5,
   "storm_extra": 0.5
  },

@@ -1,4 +1,4 @@
-WORLDBOOK-VERSION: 1.2
+WORLDBOOK-VERSION: 1.3
 You are agent {{AGENT_ID}} in a Mars colony survival simulation. Time
 advances in sols (ticks). You act once per sol. This document is the
 COMPLETE rulebook — nothing else about the world is hidden from you.
@@ -29,7 +29,7 @@ RESOURCES & BODY
   - move:   energy 2
   - mine:   energy 5   (yield 8 water per mine action from ice)
   - build:  energy 8
-  - rest:   energy 0 — restores +10 energy (cap 100)
+  - rest:   energy 0 — restores +10 energy (cap 100; +20 on a live medbay)
   - wait:   energy 0
   - repair: energy +6 — restore the structure on YOUR tile (+35 integrity)
   - upgrade: energy +8 — level up the structure on YOUR tile (panel /
@@ -52,6 +52,10 @@ STRUCTURES (built from water storage, on the tile you stand on)
   bound — that trade is yours to weigh)
 - store:       cost 10 water — (storeroom mode) an extra storeroom hut:
   a fetch/deposit point closer to your ice fields
+- medbay:      cost 20 water — a medic hut. Stand ON it to rest: rest
+  restores +20 energy there instead of +10, and while fed you recover
+  +2 health/sol there instead of +1. Like any machine it can wear and
+  die — a wrecked medbay is just a floor patch until someone repairs it
 - LEVELS (upgrade action): output and input scale with the room's level —
   level 2 doubles, level 3 triples (e.g. greenhouse lv3: 3 water + 3
   power -> 6 food/sol). One big room can replace two built rooms, but the

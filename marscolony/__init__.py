@@ -10,4 +10,4 @@ a `degradation` block. Scenarios without degradation stay byte-identical
 to 0.3.0 (state shape and hashes unchanged); 0.3.0 traces replay only with
 0.3.x code."""
 
-__version__ = "0.4.0-engine"
+__version__ = "0.5.0-engine"

@@ -223,7 +223,8 @@ PLAN = ["panel", "extractor", "greenhouse",
 # mirror of the engine's build costs (observation does not expose them —
 # the worldbook teaches them to LLM agents; a guard test keeps these honest)
 BUILD_COST_V2 = {"panel": 10, "extractor": 15, "greenhouse": 20,
-                 "generator": 12, "store": 10}   # mirror of engine BUILD_COST
+                 "generator": 12, "store": 10,
+                 "medbay": 20}          # mirror of engine BUILD_COST
 # ADR-0011 (workshop): policy context for bot v4 episodes. One policy per
 # episode (runner guarantee), so a module flag is safe and keeps v2/v3
 # call sites untouched.

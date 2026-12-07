@@ -25,9 +25,16 @@ from .world import (
 ACTION_COST = {"move": 2, "mine": 5, "build": 8, "rest": 0, "wait": 0,
                "repair": 6, "upgrade": 8}
 BUILD_COST = {"panel": 10, "extractor": 15, "greenhouse": 20,
-              "generator": 12, "store": 10}
+              "generator": 12, "store": 10, "medbay": 20}
 MINE_YIELD = 8
 REST_ENERGY = 10
+# ADR-0014 (engine v0.5 "medbay"): a medic hut speeds crew recovery.
+# Standing ON a live medbay tile: rest restores MEDBAY_REST_ENERGY instead
+# of REST_ENERGY, and the fed per-sol health regen becomes MEDBAY_HEAL.
+# Not upgradable. Its balance counters appear ONLY when actually used, so
+# runs without a medbay stay byte-identical to 0.4.x (pinned hashes safe).
+MEDBAY_REST_ENERGY = 20
+MEDBAY_HEAL = 2
 REPAIR_YIELD = 35           # integrity restored per repair action
 MAX_ENERGY = 100
 MAX_HEALTH = 100
@@ -56,6 +63,12 @@ def storerooms(state: dict) -> list:
     """Live storeroom structures (integrity > 0 when tracked)."""
     return [st for st in state["structures"]
             if st["type"] in STORE_TYPES and st.get("integrity", 1) > 0]
+
+
+def medbay_under(state: dict, x: int, y: int) -> bool:
+    """ADR-0014: is there a LIVE medbay on this tile?"""
+    st = structure_at(state, x, y)
+    return bool(st) and st["type"] == "medbay" and st.get("integrity", 1) > 0
 
 
 def has_storeroom(state: dict) -> bool:
@@ -192,7 +205,12 @@ def step(state: dict, actions: list) -> tuple:
         if not fed and a["health"] <= 0:
             _kill(s, a, "starvation_or_dehydration", deaths)
         elif fed and a["health"] < MAX_HEALTH:
-            a["health"] = min(MAX_HEALTH, a["health"] + 1)
+            # ADR-0014: a fed crew standing on a live medbay regenerates
+            # faster (MEDBAY_HEAL instead of the +1 baseline)
+            a["health"] = min(
+                MAX_HEALTH,
+                a["health"] + (MEDBAY_HEAL if medbay_under(s, a["x"], a["y"])
+                               else 1))
 
     # 4. environment / events — sole RNG consumer per tick (besides actions,
     #    which currently draw none). Storm parameters are scenario data
@@ -441,7 +459,10 @@ def _resolve_action(state: dict, intent: dict) -> dict:
         produced = moved
 
     elif atype == "rest":
-        a["energy"] = min(MAX_ENERGY, a["energy"] + REST_ENERGY)
+        # ADR-0014: resting ON a live medbay tile doubles the recovery
+        gain = MEDBAY_REST_ENERGY if medbay_under(state, a["x"], a["y"]) \
+            else REST_ENERGY
+        a["energy"] = min(MAX_ENERGY, a["energy"] + gain)
         produced = {"energy": a["energy"]}
 
     # wait: no-op
