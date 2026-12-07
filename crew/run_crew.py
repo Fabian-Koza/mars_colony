@@ -35,24 +35,39 @@ class NoThinkClient(OpenAICompatClient):
     """
 
     def complete(self, system: str, messages: list) -> str:
-        payload = {
+        base = {
             "model": self.model,
             "temperature": self.temperature,
             "messages": [{"role": "system", "content": system}] + messages,
-            # <- der einzige Unterschied zu Fabians Version:
-            "chat_template_kwargs": {"enable_thinking": False},
         }
-        req = urllib.request.Request(
-            self.url,
-            data=json.dumps(payload).encode(),
-            headers={"Content-Type": "application/json",
-                     "Authorization": f"Bearer {self.api_key}"},
-        )
-        for _ in range(2):                      # 1 Wiederholung bei Netzwerkfehler
+        # 'enable_thinking' ist ein Qwen-Knopf; Modelle mit Mistral-Tokeniser
+        # antworten darauf mit HTTP 400 — wir senden ohne ihn erneut.
+        payloads = [dict(base, chat_template_kwargs={"enable_thinking": False}), base]
+        for attempt in range(3):
+            payload = payloads[0] if attempt == 0 else payloads[1]
+            req = urllib.request.Request(
+                self.url,
+                data=json.dumps(payload).encode(),
+                headers={"Content-Type": "application/json",
+                         "Authorization": f"Bearer {self.api_key}"},
+            )
             try:
                 with urllib.request.urlopen(req, timeout=self.timeout) as r:
                     body = json.loads(r.read().decode())
-                return body["choices"][0]["message"]["content"] or ""
+                msg = body["choices"][0]["message"]
+                out = msg.get("content") or ""
+                if out.strip():
+                    return out
+                # Reasoning-Modelle liefern content=null und schreiben alles in
+                # 'reasoning' — letztes flache JSON aus dem Denktext ist die Aktion.
+                import re
+                think = msg.get("reasoning") or msg.get("reasoning_content") or ""
+                cand = re.findall(r"\{[^{}]*\}", think)
+                return cand[-1] if cand else ""
+            except urllib.error.HTTPError as e:
+                if e.code == 400 and attempt == 0:
+                    continue                     # ohne chat_template_kwargs erneut
+                continue
             except (urllib.error.URLError, KeyError, TimeoutError,
                     json.JSONDecodeError):
                 continue

@@ -7,6 +7,26 @@ Format: `## YYYY-MM-DD — <agent> — <one-line summary>`
 
 ---
 
+## 2026-12-08 (Nacht) — Hermes — Duties v2, Modell-Bake-off, Langsam-Erstickung
+
+- **Duties v2** (zweites Trio fest im Prompt, `crew/roles_duties2.json`):
+  6/100 Tode (v1: 28, plain: 52), 23/25 Seeds ohne Tote, Builds 8.1 im
+  Mittel, 20/25 Paar-Siege gegen v1. Report: `runs/duties2_sweep_report.html`.
+  Notes: `runs/NOTES_master_duties2_bakeoff_asphyxia.md`.
+- **Bake-off** 6 Modelle x 3 Seeds: GLM-5.3-Flash gewinnt deutlich
+  (0 Tode, Streak 10.3, sauberstes JSON) — Kandidat fuer neuen Default.
+  Mistral-Debakel war ein BUG in `crew/run_crew.py`: chat_template_kwargs
+  fuehrt beim Mistral-Tokeniser zu HTTP 400 -> 256/256 leere Antworten ->
+  Auto-Wait -> erstickte Crew. Behoben (400-Retry ohne Parameter +
+  reasoning-Fallback), Korrektur-Laeufe nachfolgend.
+- **Langsam-Erstickung** (`baseline4asphy`, opt-in slow_asphyxia): n=10
+  Episodes gegen Instant-Regel — kein Nutzen, Rettungs-Fenster wird nicht
+  genutzt. Empfehlung an Fabian: Engine-Default bleibt Soforttod.
+- Nebenbefund: die 10 Fehlschlaege in tests/test_scenarios.py bestanden auf
+  diesem Fork unveraendert weiter (nicht verursachen, nicht beheben) —
+  Rueckfrage an Fabian.
+
+
 ## 2026-12-06 — Hermes — No-roles (plain) 25-seed sweep, paired vs duties (seeds 44–68)
 
 **Done**
