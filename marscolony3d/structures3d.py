@@ -28,6 +28,7 @@ Z_HUB = C(0.92, 0.93, 0.96)
 Z_ENG = C(0.20, 0.45, 0.75)
 Z_STO = C(0.95, 0.55, 0.10)
 Z_GRN = C(0.25, 0.75, 0.30)
+Z_MED = C(0.85, 0.25, 0.28)
 WILT = C(0.55, 0.45, 0.15)
 
 ROOM_INFO = {
@@ -35,6 +36,7 @@ ROOM_INFO = {
     "greenhouse": ("GREENHOUSE", Z_GRN),
     "extractor": ("ENGINEERING", Z_ENG),
     "panel": ("ENERGY BAY", Z_ENG),
+    "medbay": ("MEDBAY", Z_MED),
     "_": ("STORAGE", Z_STO),
 }
 W, D, H, T = CELL, CELL, 4.0, 0.35   # footprint = exactly one cell: huts abut
@@ -153,6 +155,31 @@ class Hut:
                     color=C(0.10, 0.30, 0.20))                  # batteries
             box(position=(-0.8, 2.0, -0.9), scale=(1.4, 0.15, 0.9),
                 color=W_MARK)                                   # warning cap
+        elif stype == "medbay":
+            # ADR-0014 medic hut. Readability rules learned from QA: props
+            # need contrast against the white floor (dark frame, red
+            # blanket) and the cross goes on a ROOFTOP mast — wall-mounted
+            # signs vanish with the wall in the dollhouse cutaway, and at
+            # film distance only a skyline-scale cross reads as a cross.
+            cross = C(0.90, 0.20, 0.22)
+            box(position=(0, 0.45, -0.4), scale=(W - 1.7, 0.3, D - 2.1),
+                color=W_SUPP)                                   # cot frame
+            box(position=(0, 0.75, -0.4), scale=(W - 1.9, 0.28, D - 2.3),
+                color=C(0.95, 0.95, 0.97))                      # mattress
+            box(position=(0, 0.92, 0.35), scale=(W - 2.2, 0.16, 0.75),
+                color=cross)                                    # blanket
+            box(position=(-1.15, 3.0, 1.15), scale=(0.2, 3.6, 0.2),
+                color=W_SUPP)                                   # mast
+            box(position=(-1.15, 5.05, 1.15), scale=(1.7, 0.55, 0.45),
+                color=cross)                                    # cross —
+            box(position=(-1.15, 5.05, 1.15), scale=(0.55, 1.7, 0.45),
+                color=cross)                                    # cross |
+            Entity(model=Cylinder(resolution=8, radius=0.5, start=-0.5,
+                                  height=1),
+                   parent=P, position=(1.35, 1.6, 1.05), scale=(0.32, 3.2, 0.32),
+                   color=W_SUPP)                                # IV pole
+            box(position=(1.35, 3.05, 1.05), scale=(0.55, 0.8, 0.55),
+                color=C(0.55, 0.90, 0.60))                      # IV bag
         elif stype == "base":
             Entity(model=Cylinder(resolution=10, radius=0.5, start=-0.5, height=1),
                    parent=P, position=(0, 0.45, 0), scale=(1.8, 0.9, 1.8),
@@ -177,17 +204,28 @@ class Hut:
     def set_roof(self, visible):
         self.roof_group.enabled = visible
 
-    def set_view(self, cam):
+    def set_view(self, cam, ghost_cross=False):
         """Dollhouse cutaway: BOTH walls on the camera's dominant axis
         retract (Fabian fix 2026-12-06: hiding only the camera-side wall
         left the far-side wall of every hut BETWEEN cam and agent blocking
-        the chase sight line). Cross-axis walls stay for enclosure read."""
+        the chase sight line).
+        ghost_cross=True (iso video dollhouse, Fabian 'we dont need them
+        closed' 2026-12-06b): the near-side walls of the OTHER axis go
+        semi-transparent instead of staying solid — the cross walls were
+        what ate the bean figures at iso-50m. Far-side walls stay solid
+        so the rooms still read as enclosed boxes from the camera."""
         dx, dz = cam[0] - self.footprint[0], cam[1] - self.footprint[1]
         axis = "x" if abs(dx) > abs(dz) else "z"
         for (a, s), ents in self.walls.items():
             hide = (a == axis)
+            ghost = (ghost_cross and not hide
+                     and s == (1 if (dx if a == "x" else dz) > 0 else -1))
             for e in ents:
                 e.enabled = not hide
+                if hide:
+                    continue
+                e.transparent = ghost
+                e.alpha = 0.22 if ghost else 1.0
 
     def contains(self, wx, wz):
         x, z, hw, hd = self.footprint
@@ -277,7 +315,8 @@ class Village:
             hut.set_roof(False if getattr(self, "video_dollhouse", False)
                          else not (focus and hut.contains(focus[0], focus[1])))
             if cam:
-                hut.set_view(cam)
+                hut.set_view(cam, ghost_cross=getattr(
+                    self, "video_dollhouse", False))
 
     def set_all_roofs(self, visible):
         for hut in list(self.huts.values()) + ([self.storage] if self.storage else []):
