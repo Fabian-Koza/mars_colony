@@ -29,7 +29,7 @@ th{color:#e5c07b} .bad{color:#ff5c5c} .ok{color:#7be07b}
 const D = __DATA__;
 const AGCOL = {a1:"#4fa3ff", a2:"#ffb347", a3:"#ff5c5c", a4:"#7be07b"};
 const AGNAME = D.ag_names;
-const RESCOL = {water:"#4fc3f7", food:"#ffb347", o2:"#ff5c5c", power:"#ffe94f"};
+const RESCOL = {water:"#4fc3f7", food:"#7be07b", o2:"#ff5c5c", power:"#ffe94f"};
 const el=document.getElementById("charts");
 const xmax=D.maxsol;
 
@@ -74,15 +74,36 @@ function band(g,lo,hi,x0,y0,x1,y1,XM,YM,col){g.fillStyle=col;g.beginPath();
   ry+=4*13+3;});
 })();
 
-// ---- Chart 2: deaths per sol pooled ----
+// ---- Chart 2: deaths per sol pooled (stacked by agent) ----
 (function(){
- const g=chart("Chart 2 — Deaths per sol (pooled over "+D.rows.length+" seeds)",
-  "The colony always collapses in the same window — the food/O2 ledger breaks ~"+D.crash_window+" sols before the cap.",1000,300);
- const XM=xmax,YM=Math.max(4,Math.max(...Object.values(D.deaths_per_sol),1));
- const x0=60,y0=20,x1=960,y1=250;axes(g,x0,y0,x1,y1,XM,YM,5,1,"sol","crew dead");
- Object.entries(D.deaths_per_sol).forEach(([s,n])=>{const bw=(x1-x0)/XM*0.6,x=x0+(x1-x0)*s/XM-bw/2,y=y1-(y1-y0)*n/YM;
-  g.fillStyle="#ff5c5c";g.fillRect(x,y,bw,y1-y);
-  g.fillStyle="#ffb3b3";g.font="12px Consolas";g.textAlign="center";g.fillText(n,x+bw/2,y-4);});
+ const g=chart("Chart 2 — Deaths per sol (pooled over "+D.rows.length+" seeds, stacked by agent)",
+  "The colony always collapses in the same window — the food/O2 ledger breaks ~"+D.crash_window+" sols before the cap.",1000,320);
+ // Build deaths-per-sol per agent
+ const deathsByAgentPerSol={};
+ D.rows.forEach(r=>Object.entries(r.death_sol).forEach(([a,s])=>{
+  if(s!=null){if(!deathsByAgentPerSol[s])deathsByAgentPerSol[s]={a1:0,a2:0,a3:0,a4:0};deathsByAgentPerSol[s][a]++;}
+ }));
+ const XM=xmax,maxStackedDeath=Math.max(...Object.values(deathsByAgentPerSol).map(o=>Object.values(o).reduce((a,b)=>a+b,0)),1);
+ const YM=maxStackedDeath;
+ const x0=60,y0=20,x1=960,y1=270;axes(g,x0,y0,x1,y1,XM,YM,5,1,"sol","crew dead");
+ Object.entries(deathsByAgentPerSol).forEach(([s,agentsMap])=>{
+  const bw=(x1-x0)/XM*0.6,x=x0+(x1-x0)*s/XM-bw/2;
+  let yTop=y1;
+  ["a1","a2","a3","a4"].forEach(a=>{
+   const count=agentsMap[a];
+   if(count>0){
+    const h=(y1-y0)*count/YM;
+    g.fillStyle=AGCOL[a];g.fillRect(x,yTop-h,bw,h);
+    yTop-=h;
+   }
+  });
+  const total=Object.values(agentsMap).reduce((a,b)=>a+b,0);
+  g.fillStyle="#ffb3b3";g.font="12px Consolas";g.textAlign="center";g.fillText(total,x+bw/2,(y1-(y1-y0)*total/YM)-4);
+ });
+ // Legend
+ let ox=x0+20;g.font="12px Consolas";g.textAlign="left";
+ ["a1","a2","a3","a4"].forEach(a=>{g.fillStyle=AGCOL[a];g.fillRect(ox,290,10,10);
+  g.fillStyle="#d8dee9";g.fillText(AGNAME[a],ox+14,299);ox+=100;});
 })();
 
 // ---- Chart 3: deaths per role ----
@@ -97,18 +118,36 @@ function band(g,lo,hi,x0,y0,x1,y1,XM,YM,col){g.fillStyle=col;g.beginPath();
   g.fillText(v,x+bw/2,y-4);g.fillText(AGNAME[k],x+bw/2,y1+34);});
 })();
 
-// ---- Chart 4: survival duration histogram ----
+// ---- Chart 4: survival duration histogram (stacked by agent) ----
 (function(){
- const g=chart("Chart 4 — How long an agent survives (all "+(D.rows.length*4)+" crew)",
-  "Bar = number of agents whose life ended in that sol bucket (30 = reached run end alive).",1000,280);
+ const g=chart("Chart 4 — How long an agent survives (all "+(D.rows.length*4)+" crew, stacked by agent)",
+  "Bar = number of agents whose life ended in that sol bucket (30 = reached run end alive), split by agent.",1000,320);
  const buckets={};
  D.rows.forEach(r=>["a1","a2","a3","a4"].forEach(a=>{const s=r.death_sol[a]===null?xmax:r.death_sol[a];
-  const b=Math.floor(s/5)*5;buckets[b]=(buckets[b]||0)+1;}));
- const YM=Math.max(...Object.values(buckets),1),x0=60,y0=20,x1=960,y1=230;
+  const b=Math.floor(s/5)*5;
+  if(!buckets[b])buckets[b]={a1:0,a2:0,a3:0,a4:0};
+  buckets[b][a]++;}));
+ const maxStackedCount=Math.max(...Object.values(buckets).map(o=>Object.values(o).reduce((a,b)=>a+b,0)),1);
+ const YM=maxStackedCount,x0=60,y0=20,x1=960,y1=270;
  axes(g,x0,y0,x1,y1,xmax,YM,5,Math.ceil(YM/6),"sol bucket","agents");
- Object.entries(buckets).forEach(([b,n])=>{const bw=(x1-x0)/xmax*4.5,x=x0+(x1-x0)*b/xmax,y=y1-(y1-y0)*n/YM;
-  g.fillStyle=b>=xmax?"#7be07b":"#ff5c5c";g.fillRect(x,y,bw,y1-y);
-  g.fillStyle="#d8dee9";g.font="12px Consolas";g.textAlign="center";g.fillText(n,x+bw/2,y-4);});
+ Object.entries(buckets).forEach(([b,agentsMap])=>{
+  const bw=(x1-x0)/xmax*4.5,x=x0+(x1-x0)*b/xmax;
+  let yTop=y1;
+  ["a1","a2","a3","a4"].forEach(a=>{
+   const count=agentsMap[a];
+   if(count>0){
+    const h=(y1-y0)*count/YM;
+    g.fillStyle=AGCOL[a];g.fillRect(x,yTop-h,bw,h);
+    yTop-=h;
+   }
+  });
+  const total=Object.values(agentsMap).reduce((a,b)=>a+b,0);
+  g.fillStyle="#d8dee9";g.font="12px Consolas";g.textAlign="center";g.fillText(total,x+bw/2,(y1-(y1-y0)*total/YM)-4);
+ });
+ // Legend
+ let ox=x0+20;g.font="12px Consolas";g.textAlign="left";
+ ["a1","a2","a3","a4"].forEach(a=>{g.fillStyle=AGCOL[a];g.fillRect(ox,290,10,10);
+  g.fillStyle="#d8dee9";g.fillText(AGNAME[a],ox+14,299);ox+=100;});
 })();
 
 // ---- Chart 5: mean storage curves with min/max band ----
@@ -176,9 +215,9 @@ function band(g,lo,hi,x0,y0,x1,y1,XM,YM,col){g.fillStyle=col;g.beginPath();
   if(r.rank===1){g.fillStyle="#7be07b";g.textAlign="right";g.font="bold 11px Consolas";g.fillText("BEST",x1+38,y+3);}});
 })();
 
-// ---- Per-seed panels: storage (left) + health (right), scorecard + rank badge ----
+// ---- Per-seed panels: storage (left) + health (right) + resource timeline, scorecard + rank badge ----
 D.rows.forEach(r=>{
- const W=1100,H=210,g=mk(W,H).getContext("2d");
+ const W=1100,H=400,g=mk(W,H).getContext("2d");
  // scorecard header
  g.fillStyle="#e5c07b";g.font="bold 13px Consolas";g.textAlign="left";
  g.fillText("#"+r.rank+"  seed "+r.seed+"   builds "+r.builds_total+
@@ -188,25 +227,24 @@ D.rows.forEach(r=>{
    "   end W"+r.final_storage.water+" F"+r.final_storage.food+" O2 "+r.final_storage.o2+" P"+r.final_storage.power,10,18);
  if(r.rank===1){g.fillStyle="#7be07b";g.font="bold 14px Consolas";g.textAlign="right";g.fillText("★ BEST",W-12,18);}
  else if(!r.deaths_total){g.fillStyle="#7be07b88";g.font="12px Consolas";g.textAlign="right";g.fillText("all alive",W-12,18);}
- // left: storage
- g.fillStyle="#9aa5b1";g.font="11px Consolas";g.textAlign="left";
- g.fillText("storage",60,34); g.fillText("health %",620,34);
- axes(g,60,40,520,180,xmax,200,10,100,"","");
- ["water","food","o2","power"].forEach(k=>line(g,r.storage[k],60,40,520,180,xmax,200,RESCOL[k],1.8));
- r.builds.forEach(b=>{const x=60+(520-60)*b.sol/xmax;
-  g.fillStyle="#7be07b";g.beginPath();g.moveTo(x,184);g.lineTo(x-4,190);g.lineTo(x+4,190);g.closePath();g.fill();});
- // right: health
- axes(g,620,40,1080,180,xmax,100,10,50,"","");
- ["a1","a2","a3","a4"].forEach(a=>line(g,r.health[a],620,40,1080,180,xmax,100,AGCOL[a],1.8));
+ // health chart (full width)
+ axes(g,60,40,1080,180,xmax,100,10,50,"","");
+ ["a1","a2","a3","a4"].forEach(a=>line(g,r.health[a],60,40,1080,180,xmax,100,AGCOL[a],1.8));
  Object.entries(r.death_sol).forEach(([a,s])=>{if(s==null)return;
-   const x=620+(1080-620)*s/xmax;g.strokeStyle=AGCOL[a];g.setLineDash([4,3]);
+   const x=60+(1080-60)*s/xmax;g.strokeStyle=AGCOL[a];g.setLineDash([4,3]);
    g.beginPath();g.moveTo(x,40);g.lineTo(x,180);g.stroke();g.setLineDash([]);
-   // HP-Plateau am Todessol markieren: Erstickungstod tritt bei beliebiger HP auf
    const hp=r.health[a][s];
    if(hp>0){g.fillStyle=AGCOL[a];g.font="9px Consolas";g.textAlign="left";
     g.fillText(hp+"HP",x+2,40+(180-40)*(1-hp/100)-3);}});
- g.fillStyle="#7a828e";g.font="10px Consolas";g.textAlign="center";
- g.fillText("green ▲ = build sol",290,200);g.fillText("dashed = death sol",850,200);
+ // bottom: resource timeline
+ g.fillStyle="#9aa5b1";g.font="11px Consolas";g.textAlign="left";
+ g.fillText("resource timeline",60,230);
+ axes(g,60,250,1080,380,xmax,200,10,100,"","");
+ ["water","food","o2","power"].forEach(k=>line(g,r.storage[k],60,250,1080,380,xmax,200,RESCOL[k],2));
+ // Legend for bottom chart
+ let ox=60+20;g.font="11px Consolas";g.textAlign="left";
+ ["water","food","o2","power"].forEach(k=>{g.fillStyle=RESCOL[k];g.fillRect(ox,235,8,8);
+  g.fillStyle="#d8dee9";g.fillText(k,ox+12,242);ox+=90;});
 });
 
 // ---- Tabelle ----
