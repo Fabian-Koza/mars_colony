@@ -7,6 +7,30 @@ Format: `## YYYY-MM-DD — <agent> — <one-line summary>`
 
 ---
 
+## 2026-12-10 (3) — Hermes — GLM-25-Seed-Sweep: Default-Kandidat bestaetigt
+
+**Done**
+- GLM-5.3-Flash x 25 Seeds (44-68, duties-v2, 30 Sols): 25/25 Laeufe fertig,
+  0 Fehler. Gepaart gegen q27-duties2 (identische Seeds/Welten):
+  Tode 0 vs 6 (kein Seed schlechter), max-Streak 8.84 vs 5.72 (19:4),
+  Sust-Sols 16.04 vs 9.48 (23:1), Bauten 12.24 vs 8.12 (23:2).
+  Backoff-Eindruck (n=3) auf n=25 bestaetigt — GLM ist klar besser,
+  dafuer ~3x langsamer.
+- Auto-Finalisierung (glm_finalize.sh) hat Report im Fabian-Layout,
+  Paarvergleich, Zip und tmpfiles-Upload ohne Session-Beteiligung erledigt;
+  Link an Fabian geliefert (runs/GLM_REPORT_LINK.txt).
+
+**Next**
+- Auf Fabians Go: DEFAULT_MODEL in crew/run_crew.py auf GLM stellen.
+- Benchmark-Report auf n=25-Arme (GLM, q27) erweitern.
+- Ziel 30er-Streak bleibt offen (bester Einzel-Streak siehe Metrics-Datei);
+  Duties-v3-Idee (Skalaueberschreitung) als naechster Prompt-Iter.
+- Offene Frage: 10 Fehlschlaege in tests/test_scenarios.py — zurueckportieren?
+
+**Broken / known gaps**
+- None neu. (tmpfiles-Link ist Einmal-Download — bei Bedarf neu updaten.)
+
+
 ## 2026-12-10 (2) — Hermes — Fabian-Layout adopted, LLM-Benchmark-Report
 
 **Done**
