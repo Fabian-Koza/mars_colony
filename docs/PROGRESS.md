@@ -7,6 +7,42 @@ Format: `## YYYY-MM-DD — <agent> — <one-line summary>`
 
 ---
 
+## 2026-12-10 (2) — Hermes — Fabian-Layout adopted, LLM-Benchmark-Report
+
+**Done**
+- Fabians eigenen Report-Edit (via tmpfiles-Rueckkanal) 1:1 ins Generator-
+  Layout uebernommen: `crew/make_sweep_report20.py` liefert jetzt Chart 2/4
+  gestackt nach Crew + vollbreite Health-/Ressourcen-Panels + food gruen
+  (Sektionen byte-identisch aus seiner Datei, Browser-Render verifiziert).
+- Neues `crew/make_model_benchmark.py`: Modell-Benchmark im selben Layout —
+  18 Backoff-Laeufe (6 Modelle x Seeds 44-46), Charts: Modell-Ranking,
+  je Metrik ein Balken-Canvas, Streudiagramm streak-vs-Tode pro Lauf,
+  Survival-Gantt gruppiert nach Modell, Panels pro Lauf, Modell-Tabelle.
+- Ergebnis (n=3/Modell): #1 GLM-5.3-Flash (0/12 Tode, Streak 10.3, Sust 17.7,
+  5 ungueltige) — #2 Mistral-Large-4 NACH Client-Fix (0 Tode, Streak 9.7,
+  Sust 15.7, 5 ungueltige) — #3 q27 — #4 qflash — #5 q4moe (61 ungueltige) —
+  #6 gemma (4 Tode). "Kaputte Antworten" = ungueltige Engine-Aktionen
+  (Definition bestaetigt gegen alte Backoff-Tabelle).
+- Metrologie-Gate: eingebettetes JS laeuft jetzt durch `node --check`, bevor
+  ein Report ausgeliefert wird (Syntaxfehler hatte Chart 1 geschluckt).
+- Zip (Benchmark + duties2- und plain-25-Seed-Reports im neuen Layout) via
+  tmpfiles geliefert: runs/mars_colony_reports_fab_2026-12-10.zip
+  (Download verifiziert). Rueckkanal dokumentiert: er zippt, laedt auf
+  tmpfiles.org hoch, schickt Seitenlink.
+
+**Next**
+- GLM-25-Seed-Sweep laeuft (5 parallel); danach Paar-Vergleich glm25 vs.
+  duties2 und Update des Benchmarks auf n=25 fuer GLM/q27.
+- Bei GLM-Bestaetigung: DEFAULT_MODEL in crew/run_crew.py umstellen.
+- Duties-v3-Idee (Skalaueberschreitung bei 2 fertigen Trios) entwerfen.
+- Offene Frage an Fabian: 10 Fehlschlaege in tests/test_scenarios.py
+  zurueckportieren oder ziehen lassen?
+
+**Broken / known gaps**
+- Backoff n=3 pro Modell — Mistral-#2 ist ein 3-Seed-Ergebnis; erst mit
+  mehr Seeds als stabil betrachten.
+
+
 ## 2026-12-10 — Hermes — Mistral-Korrektur ausgewertet, GLM-25-Seed-Sweep gestartet
 
 **Done**
