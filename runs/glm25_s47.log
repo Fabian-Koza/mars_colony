@@ -1,0 +1,456 @@
+Starte: roles_talk_report_mem, Modell vllm/GLM-5.3-Flash-NVFP4, Seed 47, 30 Sols, 4 Agenten ...
+
+--- Sol 0 ---
+  Leo     {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Moving to my build tile (17,16) to raise panel #1 next sol; water is tight so everyone mines between builds."
+          FUNK: "Roles: a1 panel(17,16) then extractor2(17,17); a2 extractor(16,17) then greenhouse2(15,17); a3 greenhouse(15,16); a4 panel2(18,16). Mine ice at (17,14) when not building. Watch water!"
+  Rover   {"dx": 1, "dy": 0, "type": "move"}            ok
+          "I must leave the base tile to have a free spot for the first panel; (17,16) is open ground."
+          FUNK: "Rover: stepping to (17,16) to build panel next sol. Crew: we need water income, please mine the ice east/north."
+  Ralf    {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Heading east to claim the big ice deposit at (18,18) away from the crowd at base."
+          FUNK: "I'm Ralf, taking the east ice patch at (18,18) — a1/a2/a4 please split west/north deposits."
+  Coco    {"dx": -1, "dy": 0, "type": "move"}           ok
+          "The base tile is occupied, so I step west to a free tile where I can start raising the panel next sol."
+          FUNK: "Coco's on construction duty: panel at (15,16), extractor next door. Rest of you — mine ice! We need ~90 water total before stores run dry ~sol 15, or it's mission-log deja vu."
+
+--- Sol 1 ---
+  Leo     {"structure": "panel", "type": "build"}       ok
+          "Standing on my assigned tile with enough water (36) — building panel #1 immediately to start power income."
+          FUNK: "Panel going up at (17,16) now. Updated plan: Coco keeps panel at (15,16); a3 builds greenhouse at (16,15); a2 extractor at (16,17). I build extractor at (17,17) next. Everyone mines ice when not building."
+  Rover   {"dx": -1, "dy": 0, "type": "move"}           ok
+          "Following Leo's plan: I'll build the extractor at (16,17); stepping via the base tile to get there in two moves."
+          FUNK: "Rover: heading to (16,17), extractor up sol 3. a3: take greenhouse (15,15), Coco keeps panel (15,16). Miners: water is the clock — keep digging ice."
+  Ralf    {"dx": 0, "dy": -1, "type": "move"}           ok
+          "Water is the critical bottleneck (36 left); I'm the miner, so I'm heading to the big ice patch at (17,14) while the builders sort structures."
+          FUNK: "Taking ice duty at (17,14) — Coco keep (15,16) for your panel, I'll skip building and keep us in water."
+  Coco    {"dx": -1, "dy": 0, "type": "move"}           ok
+          "Water is the binding constraint (36 left, builds need 90), so I'll fund the colony by mining the big west ice patch before my delayed panel2 build."
+          FUNK: "Water's the bottleneck — I'm delaying panel2(18,16) and mining west ice at (13,16) from ~sol 3. a3: (15,16) is all yours for the greenhouse, I'm not building there. a1: please mine after your panel!"
+
+--- Sol 2 ---
+  Leo     {"dx": 0, "dy": -1, "type": "move"}           ok
+          "Water is the critical resource (22 left, extractor build will cut it to ~7), so I'm heading to the big ice patch at (17,14) to mine and fund my greenhouse build."
+          FUNK: "a2: extractor(16,17) sol3 confirmed. I take the GREENHOUSE, will build when water>=25 (~sol5). Ralf+Coco keep mining — you're our water lifeline. Second build set after. Buffer ~2 sols, dig fast!"
+  Rover   {"dx": 0, "dy": 1, "type": "move"}            ok
+          "One step down to (16,17) so I can build the extractor there next sol; water 22 covers its 15 cost."
+          FUNK: "Rover: on (16,17) next sol -> extractor. Miners: keep ice coming, extractor will drink 1 water to make 2 o2 per sol."
+  Ralf    {"dx": 0, "dy": -1, "type": "move"}           ok
+          "One step from the 229-ice deposit at (17,14); I'll be on it and mining next sol while water is critically low."
+          FUNK: "On my way to (17,14) ice — expect 8 water/sol from me starting sol 3. Builders, keep to the plan."
+  Coco    {"dx": -1, "dy": 0, "type": "move"}           ok
+          "No deposit under me yet — stepping onto the 255-ice tile at (13,16) so I can start pumping water into storage from next sol."
+          FUNK: "Water at 22 and falling — I'm on the west ice from sol 3, digging ~8/sol. a2/a3: build extractor+greenhouse as planned, I'll keep the tank topped up. a1: after extractor2, grab a shovel too!"
+
+--- Sol 3 ---
+  Leo     {"dx": 0, "dy": 1, "type": "move"}            ok
+          "Water is critically low (18, extractor build will eat 15); I'm stepping onto the big ice deposit to mine 8/sol from next sol."
+          FUNK: "a2: extractor build confirmed, good. a3: I'm joining you on (17,14) ice — deposit is huge, we can share. Coco: west ice plan is right. I mine from sol 4, greenhouse build ~sol 5 when water>=25."
+  Rover   {"structure": "extractor", "type": "build"}   ok
+          "I'm standing on empty (16,17) with water 18 ≥ 15; the extractor starts making 2 o2/sol immediately, and miners will refill the tank from 3."
+          FUNK: "Rover: extractor going up at (16,17) NOW — water dips to ~3, miners please deliver 16/sol to cover it. Leo: greenhouse next when water ≥ 25."
+  Ralf    {"type": "mine"}                              ok
+          "I'm standing on the 229-ice deposit and water storage is critically low (18) — mining 8 water now."
+          FUNK: "Mining at (17,14) ice, +8 water this sol. Leo: greenhouse needs water>=25, I'll keep digging."
+  Coco    {"type": "mine"}                              ok
+          "Standing on the 255-ice at (13,16) — mining 8 water now to slow the tank drain while builders spend on extractor and greenhouse."
+          FUNK: "Shovel's out — 8 water per dig from (13,16). Leo: greenhouse at water>=25 might slip; I'll dig every sol to keep it on schedule. Ralf: dig-baby-dig!"
+
+--- Sol 4 ---
+  Leo     {"dx": 0, "dy": -1, "type": "move"}           ok
+          "Repositioning to (17,15), a free tile adjacent to the ice, so I can build greenhouse #1 next sol as soon as water reaches ~22 — food is our biggest shortage."
+          FUNK: "a3: keep mining (17,14), great work. Coco: west ice confirmed. a2: next duty panel2 at (18,16) when water>=12. I'm taking (17,15) for greenhouse #1 — building next sol if water allows."
+  Rover   {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Extractor done; I'm repositioning to free tile (17,17) to build panel #2 next sol — power must cover the coming extractor #2 and greenhouses."
+          FUNK: "Rover: extractor #1 up! I take panel #2 at (17,17) sol 5, then extractor #2. Leo: greenhouse #1 is top priority (food runs out ~sol 15) — build the moment water ≥ 25."
+  Ralf    {"type": "mine"}                              ok
+          "Water is critical (13) and I'm standing on the huge (17,14) ice deposit — mining +8 now."
+          FUNK: "Leo: divert to (17,12) ice (x122) instead of joining me — I hold (17,14), you take the north patch. Coco: keep the west digs coming."
+  Coco    {"type": "mine"}                              ok
+          "Water tank is at 13 and everyone's thirsty — I'm standing on a 247-ice vein, so digging 8 more is the highest-value move."
+          FUNK: "Dig report: +8 water, vein still fat (247 left). Leo/Ralf: keep the shovels singing — at 24/sol in, greenhouse lands sol 5 and the tank finally stops doing its impression of a leaky airlock."
+
+--- Sol 5 ---
+  Leo     {"structure": "greenhouse", "type": "build"}  ok
+          "Water 23 covers the 20-cost greenhouse; building immediately starts food income a sol earlier, and miner inflow (+16/sol) refills the tank right after."
+          FUNK: "Greenhouse #1 going up NOW at (17,15) — food is the urgent shortage. Rover: DELAY panel2 to sol 6 (water can't fund both today). Ralf/Coco: keep the +16/sol coming, tank dips to ~3 today then recovers."
+  Rover   {"structure": "panel", "type": "build"}       ABGELEHNT: insufficient_water_for_build
+          "Standing on free (17,17) with water 23 ≥ 10; panel #2 adds +2 power/sol and keeps enough water for Leo's greenhouse tomorrow."
+          FUNK: "Rover: panel #2 up at (17,17). Leo: greenhouse #1 is yours sol 6 — water will be ~30+. Then I take extractor #2. Miners: 24/sol keeps everything on schedule."
+  Ralf    {"type": "mine"}                              ok
+          "Water still low (23) and greenhouse build will drain it to ~3 — I keep pumping +8/sol from the (17,14) vein."
+          FUNK: "Digging on — Leo build that greenhouse, I'll refill the tank behind you. Coco: nice pace, keep it up."
+  Coco    {"type": "mine"}                              ok
+          "Water 23 is still below the greenhouse threshold — one more dig puts Leo over 25 to build, and my vein has 239 left."
+          FUNK: "+8 more, tank at ~31 after this dig — Leo, that's your greenhouse money! Ralf: you're a water-dispensing hero. Once greenhouse is up I'll switch to funding panel2/extractor2."
+
+--- Sol 6 ---
+  Leo     {"dx": 0, "dy": -1, "type": "move"}           ok
+          "Water (12) is too low for any build; I'm stepping onto the big ice vein to mine and fund greenhouse #2, the last missing production piece."
+          FUNK: "Rover: build extractor2 the moment water>=15 (~sol7). I'm joining the (17,14) ice to add +8/sol; I'll build greenhouse2 once tank >=20 after your extractor. Ralf/Coco: keep digging every sol — water funds everything."
+  Rover   {"type": "rest"}                              ok
+          "Water is 12 and drops below the panel's 10 cost at my action slot (crew + machines drink first); I bank energy this sol and build panel2 next sol once miners refill the tank."
+          FUNK: "Rover: panel2 slipped one sol — greenhouse drained the tank. Plan: panel2 sol 7, extractor2 sol 8, greenhouse2 ~sol 10. Miners: keep ~16 water/sol coming!"
+  Ralf    {"type": "mine"}                              ok
+          "Water tank is at 12 and both machines drink daily — I keep the +8/sol flowing from the (17,14) vein."
+          FUNK: "Tank at 12 — Rover, maybe hold panel2 one sol until my next dig lands; I'm mining every sol regardless."
+  Coco    {"type": "mine"}                              ok
+          "Water 12 is still thin and the second build set needs 45 — another 8 from my 231-vein keeps panel2 fundable next sol while the builders are already in position."
+          FUNK: "First build set complete — nice work crew! Digging +8 again; tank should hit ~22 after today, enough for panel2. Heads-up: Leo wants panel2 @(18,16), Rover @(17,17) — pick ONE, then extractor2+greenhouse2. I'm your water cooler, literally."
+
+--- Sol 7 ---
+  Leo     {"type": "mine"}                              ok
+          "Standing on the big ice vein; mining 8 water funds Rover's panel2 build and keeps the tank rising toward greenhouse2."
+          FUNK: "Mining +8 now. Rover: panel2 (17,17) confirmed for today — water covers it. Then extractor2 sol 8, greenhouse2 sol 9-10. Ralf/Coco: keep the digs coming, we're close to full coverage."
+  Rover   {"structure": "panel", "type": "build"}       ok
+          "Water 21 ≥ 10 and miners add ~24/sol; panel2 at (17,17) secures power headroom for extractor2 and greenhouse2 before any storm."
+          FUNK: "Rover: panel2 up at (17,17) — power now +4/sol. Next: extractor2 sol 8, greenhouse2 ~sol 10. Miners: tank must stay ≥ 15 for the extractor build."
+  Ralf    {"dx": 0, "dy": -1, "type": "move"}           ok
+          "Leo has joined my tile at (17,14) — per my duty I yield and head to the (17,12) ice patch two steps north."
+          FUNK: "Leo's on (17,14) with me, so I'm relocating to the (17,12) ice (x197) — no crowding, more spread."
+  Coco    {"rationale_backup": null, "type": "mine"}    ok
+          "Water 21 is still below the 45 needed for the whole second build set — my 8/sol from the 223-vein is what keeps panel2/extractor2/greenhouse2 on Rover's schedule."
+          FUNK: "Digging +8 again — tank feeds panel2 today, extractor2 tomorrow. Leo/Rover: sync on who builds what, just don't both target one tile. Idea for later: a 3rd panel as storm buffer, I can build it since I'm out west."
+
+--- Sol 8 ---
+  Leo     {"type": "mine"}                              ok
+          "Mining +8 funds Rover's extractor2 and pushes the tank to ~13 after his build, refilling to ~22 by sol 9 so I can build greenhouse2 on this free tile without moving."
+          FUNK: "Rover: build extractor2 NOW (water 20 covers it). I mine +8 today, then build greenhouse2 @(17,14) sol 9 — tile is free, deposit stays live. After that: panel3 as storm buffer (Coco was right). Keep digs coming!"
+  Rover   {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Panel2 occupies (17,17); I step east to free (18,17) so I can build extractor2 next sol — water 20 plus ~24/sol miner inflow easily funds its 15 cost."
+          FUNK: "Rover: to (18,17), extractor2 up sol 9, then I take greenhouse2. Leo: if tank ≥20 sol 9 you may grab greenhouse2 @(18,16) instead. Miners: ≥8 water/sol each keeps the loop alive."
+  Ralf    {"dx": 0, "dy": -1, "type": "move"}           ok
+          "One step from the (17,12) ice vein — I'll be standing on it to mine next sol."
+          FUNK: "Moving onto (17,12) ice now; +8/sol resumes sol 9. Rover: extractor2 needs tank ≥15, we're at 20."
+  Coco    {"type": "mine"}                              ok
+          "Water 20 with extractor2 (15) due today — my +8 from the 215-vein keeps the second build set funded; builders aren't stuck, so no build needed from me yet."
+          FUNK: "Dig +8, vein at 215. Rover: extractor2 drains tank to ~5 — fine, we refill at +24/sol. Miners: rest before energy <15, I'll rest ~sol 15. Power's storm-safe (2 panels = 2/sol = machine draw)."
+
+--- Sol 9 ---
+  Leo     {"type": "mine"}                              ok
+          "Mining +8 funds Rover's extractor2 today and my greenhouse2 tomorrow; I'll place greenhouse2 on the free tile north of the vein so the deposit stays mineable."
+          FUNK: "Rover: extractor2 NOW (tank 29 covers it). I mine +8; tomorrow I build greenhouse2 @(17,13) — keeps the (17,14) vein open for digging. Coco: once tank ≥30 (~sol 11) build panel3 @(15,16) as our storm buffer. Ralf: dig on!"
+  Rover   {"structure": "extractor", "type": "build"}   ok
+          "On free (18,17) with water 29 ≥ 15; extractor2 doubles o2 output to 4/sol, closing the 2-person o2 gap and prepping for full coverage."
+          FUNK: "Rover: extractor2 up at (18,17) — o2 income 4/sol. Next: greenhouse2 (me or Leo, tank ≥20). Miners: tank dips to ~5, then refills +24/sol."
+  Ralf    {"type": "mine"}                              ok
+          "I'm standing on the (17,12) ice vein and the tank (29) needs topping up before extractor2 drinks 15 — mining +8."
+          FUNK: "On (17,12) ice, +8 this sol. Rover: extractor2 is funded, go. Leo: greenhouse2 after that."
+  Coco    {"type": "mine"}                              ok
+          "Water 29 can't fund both extractor2 (15) and greenhouse2 (20) today — my +8 from the 207-vein refills the tank so the second build finishes tomorrow; builders are active, so no build needed from me."
+          FUNK: "Tank 29 funds only ONE build today — Rover: extractor2 first (O2 kills fastest), Leo: greenhouse2 tomorrow. I dig +8/sol to refill. Once set #2 is done, panel3 out west is mine — storm insurance!"
+
+--- Sol 10 ---
+  Leo     {"structure": "greenhouse", "type": "build"}  ok
+          "Water 29 covers the 20 cost, and Rover is standing on an occupied tile so I'm the only one who can build without moving — food income starts a sol earlier and the streak can begin."
+          FUNK: "Greenhouse2 UP now @(17,14). Rover: don't duplicate — you take panel3 @(18,16) sol 11 (storm buffer). Coco: keep west digs. Ralf: dig on. I'll test mining under my greenhouse and report."
+  Rover   {"dx": 0, "dy": 1, "type": "move"}            ok
+          "Tank 29 can't fund both Leo's greenhouse2 (20) and any build of mine today, so I step onto the (18,18) ice vein to add +8 water/sol for set #3 instead of idling."
+          FUNK: "Rover: Leo takes greenhouse2 today as planned; I'm adding +8/sol mining @(18,18). Coco: panel3 sol 11. I'll build extractor3+greenhouse3 sols 12-13. Power net 0 after gh2 — panel3 is our storm buffer."
+  Ralf    {"type": "mine"}                              ok
+          "Food is the remaining shortage and greenhouse2 (20 water) is due today — I keep the tank topped up with +8 from the (17,12) vein."
+          FUNK: "Digging +8 again. Leo: greenhouse2 today please — food buffer is only ~15 sols. Coco: nice pace."
+  Coco    {"type": "mine"}                              ok
+          "Greenhouse2 (20 water) is today's priority build by Leo/Rover and my +8 from the 199-vein keeps the tank healthy for it; panel3 waits until tank ≥30 tomorrow."
+          FUNK: "Greenhouse2 today, crew — tank 29 covers it. Tomorrow I build panel3 right here on my ice tile (13,16), saves the walk. That's the last gap; then the 30-sol win clock starts!"
+
+--- Sol 11 ---
+  Leo     {"type": "mine"}                              ok
+          "Mining +8 funds Coco's panel3 (storm buffer — power is net 0 and a storm would break the streak) and tests whether mining works on a tile with my greenhouse."
+          FUNK: "Coco: build panel3 on your ice tile NOW (tank 15 covers it). Rover: hold all builds today — one panel only, no duplicates. I'm mining under my greenhouse to test if that works — +8 water for the tank. Ralf: dig on!"
+  Rover   {"structure": "panel", "type": "build"}       ok
+          "Set #2 is complete and the win-streak is running; I'm standing on free (18,18) with water 15 ≥ 10, so panel3 goes up right here — no walk needed, and I can keep mining this ice afterward."
+          FUNK: "Rover: panel3 UP at (18,18) now (on the ice tile — builds don't block deposits). Coco: switch to panel4 @(13,16) tomorrow — 4 panels = storm-proof power. I take extractor3 sol 12, greenhouse3 sol 13."
+  Ralf    {"type": "mine"}                              ok
+          "Water tank (15) covers barely 1.5 sols of machine+crew draw — I keep the +8/sol flowing from the (17,12) vein while the streak clock runs."
+          FUNK: "Streak is running! Power net is 0 though — Coco's panel3 today matters before a storm hits. I'll hold +8/sol from (17,12)."
+  Coco    {"type": "mine"}                              ok
+          "Tank at 15 is too thin to spend 10 on panel3 today — one missed dig and the tick goes negative, resetting our precious streak; I'll dig +8 now and build panel3 tomorrow on a fuller tank."
+          FUNK: "Panel3 slips one sol — 15-10=5 water is a horror-movie number with 11/sol burn. Digging +8 today, building tomorrow. Crew: once tank >60 let's rotate miners (2/sol) so nobody punches a full tank. Streak = 1, only 29 to go!"
+
+--- Sol 12 ---
+  Leo     {"type": "mine"}                              ok
+          "Mining +8 funds Coco's panel4 and keeps the tank above the 8/sol burn; a 5th panel gives real storm safety, while a 3rd extractor/greenhouse would add consumption we don't need."
+          FUNK: "Rover: CANCEL extractor3/greenhouse3 — o2+food already cover all 4 exactly; more machines just drain water/power. Build panel5 tomorrow instead (storm margin). Coco: panel4 today as planned. Ralf: dig on. I mine +8."
+  Rover   {"dx": 0, "dy": 1, "type": "move"}            ok
+          "(18,18) now holds panel3, and a tile holds one structure — I step onto free ice tile (18,19) to build extractor3 there next sol; water 19 + miner inflow will cover its 15 cost."
+          FUNK: "Rover: to (18,19) — extractor3 up sol 13, greenhouse3 @(18,20) sol 15. Coco: panel4 as planned, we need storm-proof power. Miners: +8/sol each; rest when energy <20."
+  Ralf    {"type": "mine"}                              ok
+          "Rover's extractor3 build will drain the tank to ~4 today — my +8 from the (17,12) vein keeps the streak alive."
+          FUNK: "Digging +8. Rover: extractor3 funded. Heads-up: my energy is 55, I'll take a rest day around sol 17 when the tank is fatter."
+  Coco    {"type": "mine"}                              ok
+          "Tank 19 can't fund both Rover's extractor3 (15) and my panel4 (10) today — I dig +8 from the 183-vein so both builds land on back-to-back sols with zero rejections."
+          FUNK: "Rover: extractor3 today as you planned — I dig +8 and build panel4 @(13,16) TOMORROW; please hold greenhouse3 until sol 14 so the tank never gets scary. Streak 2, crew: 28 sols from comedy to legend!"
+
+--- Sol 13 ---
+  Leo     {"type": "mine"}                              ok
+          "Mining +8 keeps the tank rising while Coco's panel4 completes storm-proof power; adding a 3rd extractor/greenhouse would raise machine draw above what halved storm panels can supply."
+          FUNK: "Rover: confirmed CANCEL extractor3/greenhouse3 — with panel4 up, even a storm's halved panels (4) exactly power our 2+2 machines; more machines would need 6 panels. Coco: panel4 today = storm-proof. Ralf: dig on, rest ~sol 17. I mine +8."
+  Rover   {"structure": "extractor", "type": "build"}   ok
+          "Water 33 ≥ 15 and I'm on free (18,19); extractor3 adds o2 buffer against storms/deposit dips — the +1 water draw is trivial against ~24/sol miner inflow."
+          FUNK: "Rover: extractor3 UP here (18,19) — o2 buffer matters if a storm or dry vein hits. Plan: panel5 sol 14 (storm margin, Leo), greenhouse3 sol 15. Coco: panel4 today. Miners: +8/sol each."
+  Ralf    {"type": "mine"}                              ok
+          "Water 33 is still thin against 12/sol total draw and builds pending — I keep +8/sol coming from the (17,12) vein."
+          FUNK: "Leo's right: o2/food already cover 4/4 — Rover, panel5 beats extractor3 for storm safety. I'll keep digging either way."
+  Coco    {"structure": "panel", "type": "build"}       ok
+          "Tank 33 funds my promised panel4 (10 water, 23 left for Rover's extractor3) — with 3 panels a storm halves power to 3 < 4 machine draw and snaps the streak, so storm-proofing is today's top build."
+          FUNK: "Panel4 rising at (13,16) — storm insurance installed! Leo/Rover, sync please: I back Leo — hold extractor3/greenhouse3 until tank>50, panel5 next for margin. Streak 3, dig on, you beautiful dirt farmers!"
+
+--- Sol 14 ---
+  Leo     {"type": "mine"}                              ok
+          "Tank is low (12) so I keep mining; a 5th panel makes storm power exactly break even (5=5), while a 3rd greenhouse would add water/power draw we don't need yet."
+          FUNK: "Rover: swap greenhouse3 -> panel5 tomorrow at (18,20) — 5 panels = storm-proof power, protects our 30-sol streak. GH3 later only if tank>50. Ralf/Coco: dig on. I mine +8, rest ~sol 17."
+  Rover   {"dx": 0, "dy": 1, "type": "move"}            ok
+          "My extractor3 raised machine draw to 5 power; storm-halved panels supply only 4, so panel5 is now genuinely needed — stepping to free ice tile (18,20) to build it next sol."
+          FUNK: "Rover: extractor3 upped machine draw to 5; storm panels give 4, so panel5 IS needed. Building @(18,20) sol 15. Tank dips ~2 after, refills +24/sol — miners keep digging."
+  Ralf    {"type": "mine"}                              ok
+          "Water tank is down to 12 against ~10/sol draw with panel5/greenhouse3 builds pending — my +8 from the (17,12) vein is essential."
+          FUNK: "Tank 12 — critical again. Rover: panel5 only if tank stays ≥10 after; I dig +8 every sol, rest day ~sol 17."
+  Coco    {"type": "mine"}                              ok
+          "Water 12 with 9/sol burn — my +8 from the 175-vein keeps the tank alive and funds panel5 tomorrow; energy 36 still allows a few more digs before my rest day."
+          FUNK: "Dig +8 — tank 12 is too skinny to skip. Math alert: extractor3 pushed machine draw to 5 power, so a storm halves 4 panels to 4 < 5. Panel5 tomorrow = the streak's bodyguard. I rest sol 16, then back to shoveling!"
+
+--- Sol 15 ---
+  Leo     {"type": "mine"}                              ok
+          "Energy 31 still allows a couple more digs; mining keeps the tank climbing toward the 200 cap while Rover's panel5 closes the storm-power gap."
+          FUNK: "Rover: panel5 today confirmed — after that NO more machines, we're balanced (8 power vs 5 draw, +2 o2, 0 food, water +15/sol). Rest rotation: Ralf sol 17, me sol 17-18, Coco sol 16. I dig +8 now."
+  Rover   {"structure": "panel", "type": "build"}       ok
+          "Water 24 ≥ 10 on free (18,20); panel5 makes storm power 5 = machine draw 5, fully protecting the streak — extra o2/food machines can wait until tank >50."
+          FUNK: "Rover: panel5 UP at (18,20) — storm-proof achieved (5 panels = 5 storm power = 5 machine draw). Next: GH3 only when tank >50. Miners: dig on, rest when energy <20."
+  Ralf    {"type": "mine"}                              ok
+          "Tank (24) drops to ~14 when Rover's panel5 lands today — my +8 from the (17,12) vein keeps the buffer safe; rest day still planned ~sol 17."
+          FUNK: "Digging +8. Rover: panel5 funded. Crew cadence idea: each miner rests 1 sol in 3 so we never all dip at once."
+  Coco    {"type": "mine"}                              ok
+          "Tank 24 needs padding before Rover spends 10 on panel5 — my +8 from the 167-vein keeps us safe, and energy 31 covers this dig before my rest day tomorrow."
+          FUNK: "Dig +8, then I rest sol 16 as promised. Rover: panel5 go — tank handles 24-10 fine. Leo/Ralf: try not to rest the SAME sol, or our water income naps while the tank does cardio. Streak 5!"
+
+--- Sol 16 ---
+  Leo     {"type": "mine"}                              ok
+          "Energy 26 still supports two more digs; staggering our rest days keeps +16-24 water/sol flowing every single sol while everyone recovers."
+          FUNK: "Streak 6! Rest rotation set: Coco sol 16 (today), Ralf sol 17, me sol 18 — never two miners down on the same sol. I dig +8 today and tomorrow, then rest. Rover: no more machines; tank builds toward 200 buffer."
+  Rover   {"dx": 0, "dy": 1, "type": "move"}            ok
+          "Storm power (5) exactly equals machine draw (5) — zero margin. I'm stepping to free ice tile (18,21) to build panel6 there next sol, then I can mine that vein in place."
+          FUNK: "Rover: one more panel for real storm margin — panel6 @(18,21) sol 17, then GH3 when tank >50. Heads-up: Ralf+Leo rest sol 17, income dips to ~8 that sol — tank can take it."
+  Ralf    {"type": "mine"}                              ok
+          "Coco rests today so the tank needs my +8; energy 35 still allows several digs before my planned rest tomorrow."
+          FUNK: "Mining today, resting sol 17 as agreed — Coco covers the dig solo today, Leo you're off sols 17-18, I'm back sol 18."
+  Coco    {"type": "rest"}                              ok
+          "Energy 26 is my rest threshold as promised — +10 back to 36 keeps me digging all week, and the other two miners still cover the tank (+16 vs 8 burn)."
+          FUNK: "Rest day! Recharging to 36 so I can keep shoveling. Ralf/Leo: tank's yours for a sol — 26 water, burn 8, you two bring 16, so we're net positive even with me napping. Streak 6, stay hydrated!"
+
+--- Sol 17 ---
+  Leo     {"type": "mine"}                              ok
+          "Energy 21 covers one more dig; mining today keeps water income at +16 while Ralf rests, and I take my rest day tomorrow when he returns."
+          FUNK: "Ralf rests today as planned, so Coco and I dig (+16 vs 12 burn — still net positive with panel6). Rover: panel6 approved. I rest sol 18 when Ralf's back. Streak 7 — halfway to the win clock!"
+  Rover   {"structure": "panel", "type": "build"}       ok
+          "On free (18,21) with water 30 ≥ 10; panel6 lifts storm power to 6 vs draw 5 — real margin at last. After this I can mine this very tile's ice in place."
+          FUNK: "Rover: panel6 UP at (18,21) — storm margin secured (6 vs 5). Then I mine this tile's ice daily. GH3 only if tank >50. Ralf: enjoy the rest day, Coco+Leo cover the dig."
+  Ralf    {"type": "rest"}                              ok
+          "Agreed rest rotation — Coco is back digging today and Leo covers sol 17 with me, so the tank stays positive while I recharge."
+          FUNK: "Resting today per rotation (energy 30→40). Coco+Leo have the digs; Rover: panel6 funded from tank 30. Back on the shovel sol 18."
+  Coco    {"type": "mine"}                              ok
+          "Ralf is resting today so the tank needs me — +8 from the 159-vein keeps us net positive (Leo +8, me +8 vs 9 burn) and streak 7 stays alive."
+          FUNK: "Covering Ralf's rest day — dig +8. Leo: you're the only other shovel today, tank 30 handles it. Ralf: enjoy the nap, you've earned it. Streak 7, water positive, life is good!"
+
+--- Sol 18 ---
+  Leo     {"type": "rest"}                              ok
+          "Energy 16 is my rest threshold and income today is strong with three miners active; resting now keeps the rotation intact and me effective long-term."
+          FUNK: "Resting per rotation — Ralf, Coco, Rover have digs covered (+24 vs ~10 burn). Back on the shovel sol 19. Rover: no more machines; let's bank water toward 200. Streak 8!"
+  Rover   {"type": "mine"}                              ok
+          "All builds are done per crew consensus (6 panels, 3 extractors, 2 greenhouses — o2/food/power all covered); I'm standing on live ice (18,21), so I add +8 water/sol in place."
+          FUNK: "Rover: build phase complete — 6 panels, 3 extractors, 2 greenhouses. I'm now a miner on (18,21) ice. Streak 8; keep the tank fat and nobody rests two-in-a-row."
+  Ralf    {"type": "mine"}                              ok
+          "Back from rest as promised — I'm on the (17,12) vein and the tank (24) needs my +8 while Leo takes his rest day."
+          FUNK: "Back on the shovel at (17,12), +8 today. Leo: enjoy your rest day. Streak 8 — 22 to go!"
+  Coco    {"type": "mine"}                              ok
+          "Leo rests today per the rotation, so Ralf and I must cover the tank — +8 from the 151-vein keeps us net positive and the streak rolling."
+          FUNK: "Leo's nap day, so Ralf and I shovel — dig +8. Tank 24 is comfy. Ralf: welcome back from your spa retreat! Streak 8 — we're over a quarter of the way to glory."
+
+--- Sol 19 ---
+  Leo     {"type": "mine"}                              ok
+          "Energy 26 supports more digs; mining keeps the streak's net-positive running while flagging the vein depletion and tank-cap horizon so the crew can adapt early."
+          FUNK: "Back on the shovel. Rotation: Coco rest sol 19, Ralf sol 20, me sol 21 — one miner off per sol, tank still grows +16/sol. Heads-up: Ralf's (17,12) vein dies ~sol 24; then shift to (19,12) north ice. Rover: tank hits 200 ~sol 25, plan rest-heavy cadence after."
+  Rover   {"type": "mine"}                              ok
+          "Standing on live ice (18,21) with energy 31 — mining again adds +8 water; I'll rest when energy drops near 15."
+          FUNK: "Rover: mining (18,21) ice, +8/sol. Energy 31, will rest ~sol 22. Crew: keep the rotation — no double rest days, tank toward 100+."
+  Ralf    {"type": "mine"}                              ok
+          "Streak 9 and the tank (36) is still modest against 10/sol draw — I keep +8/sol from the (17,12) vein; rest again around sol 21."
+          FUNK: "Digging +8. Tank climbing — Coco's banking plan is right. My next rest ~sol 21, then I'm good for the long haul."
+  Coco    {"type": "mine"}                              ok
+          "Full crew on shovels today — my +8 from the 143-vein pushes the tank toward 50, and I'll take my rest day tomorrow at energy ~16 per the rotation."
+          FUNK: "All four of us digging today — +8 from me, tank heading to ~50. Tomorrow I nap (energy will be ~16), you three cover. Streak 9, only 21 sols to the win clock — keep those shovels singing!"
+
+--- Sol 20 ---
+  Leo     {"type": "mine"}                              ok
+          "Energy 21 funds one more dig; three miners today keep water net +16/sol while Coco rests, and I take my scheduled rest tomorrow."
+          FUNK: "Coco rests today — Ralf, Rover and I dig (+24 vs 8 burn). I rest sol 21 per rotation. Ralf: your (17,12) vein dies ~sol 25, then shift to (19,12) x217. When tank nears 200 (~sol 25) we cut to 2 miners/sol — keep >=8 water/sol production so the streak never wobbles."
+  Rover   {"type": "mine"}                              ok
+          "Energy 26 supports one more dig (→21); I'll rest next sol and keep a 3-on/1-off mining cadence so the tank keeps growing toward 100+."
+          FUNK: "Rover: +8 more from (18,21), then I rest sol 21. Streak 10 — a third of the way! Keep one miner off per sol, tank toward 100."
+  Ralf    {"type": "rest"}                              ok
+          "Following the agreed rotation (Coco sol 19, me sol 20, Leo sol 21) — energy 30→40 keeps me shoveling for the long streak; Coco/Leo/Rover cover today's digs."
+          FUNK: "Resting per rotation today (energy 30→40). Heads-up: my (17,12) vein dies ~sol 24, then I shift to the (19,12) ice. Streak 10!"
+  Coco    {"type": "rest"}                              ok
+          "Energy 21 hits my rest threshold as promised — +10 to 31, and with three miners active (+24 vs ~10 burn) the tank keeps growing without me."
+          FUNK: "Nap time as scheduled — energy 21, recharging to 31. You three have the digs; tank 56 is getting plump. Ralf: you're up tomorrow per rotation. Streak 10 — a third of the way, crew!"
+
+--- Sol 21 ---
+  Leo     {"type": "rest"}                              ok
+          "Energy 16 hits my rest threshold; three miners cover today's water needs and the rotation keeps everyone's energy sustainable for the long 30-sol streak."
+          FUNK: "Resting per rotation (energy 16). Ralf, Coco, Rover dig today — tank still grows. Ralf: after your (17,12) vein dies (~sol 25), shift to (19,12) x217. Tank nears 200 ~sol 25-26; then we cut to 2 digs/sol. Streak 11!"
+  Rover   {"type": "mine"}                              ok
+          "Leo rests today, so my dig keeps 3 shovels going (+24 income); energy 21→16 is still safe, and I rest tomorrow per my 2-on/1-off cadence."
+          FUNK: "Rover: digging (18,21) today since Leo's resting — energy 16 after, I rest sol 22. Tank toward 100; Ralf: shift north when (17,12) dies."
+  Ralf    {"type": "mine"}                              ok
+          "Leo and Rover rest today per rotation, so Coco and I cover the digs — I'm on my (17,12) vein with 42 ice left, mining +8."
+          FUNK: "Digging +8 today (Leo+Rover resting). Vein has ~5 digs left, then I shift to (19,12) x217 as planned. Streak 11!"
+  Coco    {"type": "mine"}                              ok
+          "Leo rests today per the rotation, so Ralf, Rover and I dig — +8 from my 135-vein keeps the tank climbing toward 100 and the streak intact."
+          FUNK: "Digging +8 while Leo naps — tank 60 and rising. Ralf: your vein's on its last legs, (19,12) x217 is waiting. Streak 11 — we're in the home stretch, 19 sols to glory!"
+
+--- Sol 22 ---
+  Leo     {"type": "mine"}                              ok
+          "Energy 26 funds a dig; with Rover resting, three miners keep water net +12/sol, and our panel surplus means the storm doesn't threaten the streak."
+          FUNK: "Storm hit — but we're storm-proof: 6 panels give +6/sol halved vs 5 machine draw, plus 86 power banked. No panic, keep digging. Rover rests today per rotation; me, Ralf, Coco dig (+24 vs 12 burn). I rest again ~sol 24."
+  Rover   {"type": "rest"}                              ok
+          "Storm active — power income halves to 3 vs draw 5, but storage 86 buffers it; my job today is recovery as planned (energy 16→26) so I can keep mining tomorrow."
+          FUNK: "Rover: storm day — panels give 3 vs draw 5, storage 86 covers the gap, no panic. I rest (energy 16→26), back on the shovel sol 23. Keep rotation steady."
+  Ralf    {"type": "mine"}                              ok
+          "Storm halves panel power (6→3) but storage 86 absorbs the 2/sol deficit for weeks — no panic; I keep +8/sol from my vein (34 left)."
+          FUNK: "Storm! Panels give 3 vs 5 draw — storage 86 covers ~40 sols, no panic. Keep digging, no build days during the storm."
+  Coco    {"type": "mine"}                              ok
+          "Storm hits but 6 panels × 1 storm-power = 6 ≥ 5 machine draw — the buffer works exactly as designed, so I keep digging +8 from my 127-vein while Rover rests."
+          FUNK: "Storm's here and the math holds: 6 panels = 6 storm power vs 5 draw — panel6 was the right call, Rover! Machines keep running, streak 12 survives the weather. Dig on, crew — Mars is just throwing confetti!"
+
+--- Sol 23 ---
+  Leo     {"type": "mine"}                              ok
+          "Energy 21 covers one final dig before my rest day; four miners today push the tank past 100 while the storm's power gap stays covered by storage and panel surplus."
+          FUNK: "Storm day 2 — panels hold (6 vs 5 draw), tank 84 and climbing. Rover's back so all four dig today (+32 vs 12 burn). I rest sol 24 per rotation. Ralf: (17,12) is nearly dry — shift to (19,12) x217 tomorrow."
+  Rover   {"type": "mine"}                              ok
+          "Storm continues but storage (power 87, water 84) buffers everything; I'm back on the shovel at (18,21) as planned — +8 water keeps the tank growing."
+          FUNK: "Rover: digging again (18,21), +8/sol. Storm math holds — power banked 87, no panic. Streak 13; 17 sols to the win clock."
+  Ralf    {"type": "mine"}                              ok
+          "Storm continues but storage holds; three of us dig today (+24 vs 12 burn) — I keep +8 from my vein (26 left), rest tomorrow per rotation."
+          FUNK: "Digging +8 today; resting sol 24. Vein's nearly done — after tomorrow I shift to the (19,12) x217 patch. Streak 13!"
+  Coco    {"type": "mine"}                              ok
+          "Storm day two, buffer still holds (6 storm-power vs 5 draw) — all three miners dig today, my +8 from the 119-vein keeps the tank climbing before my rest tomorrow at ~16 energy."
+          FUNK: "Storm day 2: panels 6, draw 5, we're fine — Mars's tantrum is our background music. Dig +8, tank →~92. Tomorrow I rest (energy will be 16), Leo likely too — Rover+Ralf cover. Streak 13, calm as a librarian!"
+
+--- Sol 24 ---
+  Leo     {"type": "rest"}                              ok
+          "Energy 16 hits my rest threshold; with three of us resting, today's small water dip is safely covered by the 104 tank, and everyone returns fresh tomorrow."
+          FUNK: "Resting per rotation (energy 16) — Ralf and Coco rest too, Rover digs solo (+8 vs 12 burn, tank 104 absorbs it easily). Storm day 3: power banked 88 covers the 2/sol gap. All back on shovels sol 25. Streak 14!"
+  Rover   {"type": "mine"}                              ok
+          "Leo, Ralf and Coco all plan to rest today — I'm the only shovel, so my dig (+8) keeps income near burn; energy 21→16 is safe and I rest tomorrow."
+          FUNK: "Rover: I'm the only digger today (Leo+Ralf+Coco resting) — mining (18,21), +8. Tank 104 absorbs the dip. I rest sol 25. Streak 14; 16 to go!"
+  Ralf    {"type": "mine"}                              ok
+          "Plan changed: Coco AND Leo rest today, so Rover and I must cover the digs — I'm on my vein (18 left) mining +8 despite energy 25."
+          FUNK: "Switching: digging today since Coco+Leo both rest — Rover+me cover. I rest sol 25 instead. Tank 104, streak 14!"
+  Coco    {"type": "mine"}                              ok
+          "Leo AND Ralf both booked rest today — if I nap too, only Rover digs (+8 vs 9 burn); my +8 from the 111-vein keeps us net positive and I'll rest tomorrow instead."
+          FUNK: "Rest-day pileup! Leo+Ralf both napping, so my nap's postponed — dig +8, I rest sol 25. Food is EXACTLY break-even (net 0) — one hungry greenhouse = regrets. Streak 14!"
+
+--- Sol 25 ---
+  Leo     {"type": "mine"}                              ok
+          "Energy 26 funds a dig; with three crewmates resting, my +8 keeps water income flowing and the tank barely dips — no risk to the streak."
+          FUNK: "Ralf+Coco+Rover all planned rest today — I'm the solo digger (+8 vs 12 burn, tank 116 absorbs it). Storm day 4: power banked covers the gap. Everyone back sol 26; Ralf shift to (19,12) when (17,12) dries. Streak 15!"
+  Rover   {"type": "rest"}                              ok
+          "Energy 16 is my floor — resting now (→26) as planned; Leo digs solo today and the fat tank (116) easily absorbs one lean sol."
+          FUNK: "Rover: rest day (energy 16→26), back on the shovel sol 26. Leo has the dig; tank 116 shrugs off a -4 sol. Streak 15 — 15 sols to the win clock!"
+  Ralf    {"type": "rest"}                              ok
+          "Energy 20 is my last stretch before exhaustion and Coco+Rover both rest today — tank 116 easily absorbs one dig day (Leo covers), so I recharge now as announced."
+          FUNK: "Resting as planned (20→30); Leo's dig covers today. Back on the shovel sol 26, then I shift to (19,12) when my vein dies. Streak 15!"
+  Coco    {"type": "rest"}                              ok
+          "Energy 11 is too low to dig safely — resting to 21 today while Leo covers the shovel; tank 116 easily absorbs the small dip with Rover and Ralf also off."
+          FUNK: "Nap time for real — energy 11, recharging. Leo's got the solo dig today, tank 116 shrugs it off. Storm day 4 and the streak's still 15 — Mars, take notes on persistence!"
+
+--- Sol 26 ---
+  Leo     {"type": "wait"}                              ok
+  Rover   {"type": "mine"}                              ok
+          "Back on the shovel at (18,21) — live ice, energy 26 is fine, and after the streak reset we need every +8 water to rebuild buffers."
+          FUNK: "Rover: streak reset — storm made a sol net-negative. All four dig today, no rest pileups. Tank 112, power 90; we rebuild from here. Streak 0, dig on."
+  Ralf    {"type": "mine"}                              ok
+          "Streak reset hurts — sol 25's solo dig (+8) fell short of the real 12/sol burn, so I dig today and we lock in a never-below-2-diggers rule."
+          FUNK: "Math fix: extractors drink 2 water each — burn is 12/sol, so ONE digger can never cover it. New rule: max 2 resting per sol, ≥2 digging always. My vein has 1 dig left, then I shift to (19,12)."
+  Coco    {"type": "mine"}                              ok
+          "The streak snapped because water income was only ~5 vs 9 burn — with Leo's vein dead and Ralf relocating, my +8 from the 103-vein is mandatory today or we go negative again."
+          FUNK: "Streak snapped: Leo's vein died mid-dig (+5 only). Back to 0 — need 30 clean sols. Everyone: confirm a LIVE vein before digging! Ralf→(19,12), Leo→(18,18) or (17,14). My (13,16) still fat. Dig on!"
+
+--- Sol 27 ---
+  Leo     {"type": "mine"}                              ok
+          "Energy 21 funds a dig on my live vein; keeping two-plus miners on duty every sol is the new rule after the streak reset."
+          FUNK: "My (17,14) vein is LIVE (77 left) — digging +8 now. New rule confirmed: ≥2 diggers every sol, max 2 resting. I rest tomorrow (energy will be 16); Ralf shift to (19,12) when (17,12) hits 0. Storm day 5 — power bank holds."
+  Rover   {"type": "mine"}                              ok
+          "Ralf's math is right — 12 water/sol burn needs ≥2 diggers; I'm on live ice (18,21) x88, energy 21→16 is safe, rest tomorrow."
+          FUNK: "Rover: confirmed — ≥2 diggers every sol, max 2 resting. I dig today (energy 16 after), rest sol 28. Leo: (18,18) ice is fat (x222), mine it in place. Streak 1, rebuild starts now."
+  Ralf    {"dx": 1, "dy": 0, "type": "move"}            ok
+          "My vein is down to 2 ice (a dig would only yield +2) — better to start the 2-step shift to the fat (19,12) x217 patch now and mine there from sol 28."
+          FUNK: "Shifting east to (19,12) x217 today — my (17,12) vein is spent. Leo: (17,14) x77 is yours. Tank 124, streak 1, dig on!"
+  Coco    {"type": "mine"}                              ok
+          "Streak 1 is fragile and Ralf is likely relocating today (no dig) — my +8 from the 95-left vein keeps income ≥16 vs 12 burn; I'll rest tomorrow at energy 11 per the 2-digs-per-rest cycle."
+          FUNK: "Digging +8 (energy 16→11), REST tomorrow — that's my cycle: 2 digs, 1 nap, repeat. Rule stands: ≥2 diggers every sol or the streak dies again. Ralf: (19,12) is x217, worth the walk. Storm day 5, panels still winning!"
+
+--- Sol 28 ---
+  Leo     {"type": "mine"}                              ok
+          "Energy 16 still funds one dig; with Rover and Coco both resting today, my +8 is required to keep the sol net-positive and protect the streak."
+          FUNK: "Cancelling my rest — if I nap today only Ralf digs (+8 vs 12 burn = net -4 = streak reset AGAIN). Digging +8 now; I rest tomorrow when Coco+Rover are back on shovels. Ralf: (19,12) confirmed yours. Storm cleared!"
+  Rover   {"type": "mine"}                              ok
+          "Leo and Coco both rest today — if I also rest, only Ralf digs (+8 vs 12 burn) and the crew rule breaks; I dig (energy 16→11), rest tomorrow."
+          FUNK: "Rover: Leo+Coco napping today, so I dig to keep 2 shovels (energy 11 after — still safe). I rest sol 29. Ralf: (19,12) dig counts double today, thanks!"
+  Ralf    {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Storm's over and Coco+Rover rest today, but tank 136 absorbs a light sol — I finish the walk to the fat (19,12) x217 vein and dig there from sol 29."
+          FUNK: "One step from (19,12) x217 — mining there from tomorrow. Leo's dig covers today's light sol; tank 136 is safe. Streak 2!"
+  Coco    {"type": "mine"}                              ok
+          "Leo AND Rover both announced rest today and Ralf is walking to (19,12) — I'm the only possible digger, and a zero-digger sol means net -12 and another streak reset, so I dig at energy 11→6 and rest tomorrow."
+          FUNK: "Emergency dig: Leo+Rover napping, Ralf hiking — I'm the only shovel today! Energy 11→6, rest tomorrow. This is why the ≥2-digger rule exists, crew. Tank 136, storm's over, streak 2 — protect it!"
+
+--- Sol 29 ---
+  Leo     {"type": "mine"}                              ok
+          "Energy 11 funds exactly one more dig; with Rover and Coco resting, my +8 plus Ralf's keeps today net-positive and protects the streak."
+          FUNK: "Rover+Coco rest today, so Ralf+me are the two shovels (+16 vs 12 burn = net +4, streak holds). This is my last dig at energy 11 — I rest sol 30 when you're both back. Ralf: (19,12) x217 confirmed yours. Tank 148, streak 3!"
+  Rover   {"type": "mine"}                              ok
+          "If I rest today only Ralf digs (+8 vs 12 burn = net -4 = streak reset); digging keeps 2 shovels and net +4 water — energy 11→6 is survivable, I rest tomorrow."
+          FUNK: "Rover: streak math forces an emergency dig — 1 digger = net -4 = reset. Mining (18,21) at energy 11→6, resting sol 30. Coco/Leo: tomorrow Ralf+I cover while you two recharge."
+  Ralf    {"type": "mine"}                              ok
+          "I've arrived at the fat (19,12) x217 vein — mining +8 today so me+Leo give 2 diggers (+16 vs 12 burn) while Coco+Rover rest."
+          FUNK: "On (19,12) x217, digging +8 — streak protected with 2 shovels today. This vein should last me ~27 sols. Streak 3!"
+  Coco    {"type": "mine"}                              ok
+          "Leo AND Rover both rest today, so without me only Ralf digs (+8 vs 12 burn = net -4 = streak reset, as sol 25 proved) — I dig at energy 6→1 and rest tomorrow when the crew's back on shovels."
+          FUNK: "Rest-day pileup again! Leo+Rover napping — I dig at energy 6→1 (yes, it's dramatic). Net water stays positive, streak 3 survives. Tomorrow I collapse into my bunk, you three cover. Ralf: welcome to (19,12)!"
+
+=== Ergebnis ===
+{
+  "deaths": [],
+  "episode_over": {
+    "outcome": "sol_cap",
+    "sol": 29
+  },
+  "final_storage": {
+    "food": 30,
+    "o2": 70,
+    "power": 99,
+    "water": 168
+  },
+  "outcome": "sol_cap",
+  "scenario": "baseline4",
+  "seed": 47,
+  "sols_survived": 30,
+  "structures": [
+    "base",
+    "panel",
+    "extractor",
+    "greenhouse",
+    "panel",
+    "extractor",
+    "greenhouse",
+    "panel",
+    "extractor",
+    "panel",
+    "panel",
+    "panel"
+  ],
+  "sustain_streak": 4,
+  "trace": "runs/glm25_s47.trace.jsonl"
+}
+
+Dateien: runs/glm25_s47.trace.jsonl  |  runs/glm25_s47.trace.jsonl.llm.jsonl  |  runs/glm25_s47.trace.jsonl.crew.json

@@ -1,0 +1,458 @@
+Starte: roles_talk_report_mem, Modell vllm/GLM-5.3-Flash-NVFP4, Seed 45, 30 Sols, 4 Agenten ...
+
+--- Sol 0 ---
+  Leo     {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Water is the bottleneck for every build, so I head to the nearest ice deposit to mine while the crew raises the first structure set."
+          FUNK: "Plan: a2 panel@(15,16), a3 extractor@(15,15), a4 mine now, build greenhouse@(17,17) when water>=20. I mine ice@(18,16). 2nd set later: panel@(17,16), extractor@(16,15), greenhouse@(15,17)."
+  Rover   {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Base tile is occupied, so I step to (17,16) to build the extractor there next sol."
+          FUNK: "Plan: extractor first, then panel, then greenhouse, then a full 2nd set. Crew: mine ice nonstop - O2/food storage dies ~sol 15."
+  Ralf    {"dx": -1, "dy": 0, "type": "move"}           ok
+          "All crew are stacked on the base tile; as daredevil I head for the far 246-ice to spread out and stockpile water."
+          FUNK: "Claiming the big west ice patch at (13,15); I'll mine hard there. Others: split (17,13)/(18,16) and get a panel+extractor up before sol 15."
+  Coco    {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Closest live ice is two steps east at (18,16); water gates every build, so I'm heading there to mine."
+          FUNK: "Coco heading to ice @(18,16) to mine — after a few loads I'll build whatever's missing. Panel + extractor first, crew!"
+
+--- Sol 1 ---
+  Leo     {"structure": "panel", "type": "build"}       ok
+          "No crewmate's build is guaranteed this sol, so as leader I land panel #1 immediately; water is the bottleneck, so I start mining tomorrow once I stand on the ice."
+          FUNK: "Leo: panel up @(17,16) now. Rover: extractor next on any free tile near base. Greenhouse when water>=20. Miners: Ralf west patch, Coco+me on (18,16) from sol2. We need 2 of everything by ~sol 10."
+  Rover   {"structure": "extractor", "type": "build"}   ABGELEHNT: tile_occupied
+          "I'm standing on an unoccupied tile with 36 water; extractor (15) is the most urgent build, and walking to (15,16) first would waste 2 sols."
+          FUNK: "Deviation: building extractor@(17,16) THIS sol - o2 kills fastest and I'm on a free tile. Panel next sol, then greenhouse. a3: extractor@(15,15), a4: greenhouse@(17,17). We need 2 of each machine total."
+  Ralf    {"dx": 0, "dy": -1, "type": "move"}           ok
+          "Following Leo's plan — extractor is the most urgent build for O2, and I must stand on (15,15) to build it there next sol."
+          FUNK: "On plan: I move to (15,15) and build the extractor there next sol. Coco & Leo: don't both stack on (18,16) — one of you take (17,13)."
+  Coco    {"dx": 0, "dy": 1, "type": "move"}            ok
+          "Water is 36 ≥ 20, so per the plan I'll claim my greenhouse spot (17,17) now and build there next sol."
+          FUNK: "Water's at 36 — moving to my greenhouse plot (17,17), building next sol. Leo & Ralf, keep the water coming!"
+
+--- Sol 2 ---
+  Leo     {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Water gates every remaining build, so I step onto the adjacent ice tile to start mining while Ralf and Coco spend storage on the first extractor and greenhouse."
+          FUNK: "Leo: I'm on (18,16) ice next sol, mining +8/sol. Rover: (17,16) now has my panel—abandon that build, go mine (17,13). Ralf: extractor@(15,15) now. Coco: greenhouse@(17,17) when water>=20. 2nd set after."
+  Rover   {"dx": 0, "dy": -1, "type": "move"}           ok
+          "My tile got taken by Leo's panel, so I step one north to the free tile (17,15) to build the extractor there next sol."
+          FUNK: "Leo took (17,16) for his panel - fine. I shift to (17,15) and build the extractor there next sol (water 22 >= 15). a3/a4: stick to your plots, no overlap."
+  Ralf    {"structure": "extractor", "type": "build"}   ok
+          "O2 is the most urgent shortage; I'm standing on the agreed free tile, and 22 water covers the 15 cost while miners refill the tank."
+          FUNK: "Extractor going up at (15,15) as planned. Water drops to 7 — Leo/Coco keep mining (18,16) nonstop to refill. Coco: greenhouse next when water allows."
+  Coco    {"structure": "greenhouse", "type": "build"}  ABGELEHNT: insufficient_water_for_build
+          "Water is 22 ≥ 20 and food storage is ticking down 4/sol — getting the greenhouse up now starts food production earliest; miners will refill water."
+          FUNK: "Greenhouse going up @(17,17) — water dips to 2, so miners keep it flowing! Next I'll take the (17,13) ice patch per Ralf's split."
+
+--- Sol 3 ---
+  Leo     {"type": "mine"}                              ok
+          "I'm standing on a live ice deposit and storage water is nearly empty, so mining is the highest-value action this sol."
+          FUNK: "Leo: mining (18,16) +8 water/sol. Water=1 is critical — Coco hold greenhouse until we refill; Rover's extractor needs 15. Ralf: extractor up, good. Coco: switch to mining (17,13) until water>=20."
+  Rover   {"dx": 0, "dy": -1, "type": "move"}           ok
+          "With water at 1 I can't afford any structure, so I move north toward the (17,13) deposit to refill the shared water storage."
+          FUNK: "Water=1: no build possible, machines will starve. I'm heading to the big (17,13) ice (246) to pump water. a4: hold greenhouse until water>=20. Leo/Ralf/a3: mine nonstop this sol."
+  Ralf    {"dx": -1, "dy": 0, "type": "move"}           ok
+          "I'm on my extractor tile with no deposit under me; the nearest big ice is (13,15), two steps west, and the tank is nearly empty."
+          FUNK: "Water at 1 is critical — extractor will stall. I'm heading to the big (13,15) patch (2 moves), mining from sol 5. Leo/Coco: keep (18,16) flowing until then."
+  Coco    {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Greenhouse build got rejected — water crashed to 1 after the extractor build. Water is now the emergency; I'm two steps from the (18,16) ice, so I'm heading there to mine immediately."
+          FUNK: "My greenhouse bounced — water hit 1! Water emergency, crew. I'm on (18,16) ice in 2 sols, mining nonstop after. Greenhouse waits until water ≥ 20 again."
+
+--- Sol 4 ---
+  Leo     {"type": "mine"}                              ok
+          "Water is still near zero and the greenhouse (20 water) is the urgent next build, so mining again is the best contribution this sol."
+          FUNK: "Leo: water=3, still emergency. I keep mining (18,16); Coco step onto my tile and mine it too (sharing allowed). Rover: (17,13) good. Ralf: (13,15) from sol5. Build greenhouse the moment water>=20 — food runs out ~sol 15."
+  Rover   {"dx": 0, "dy": -1, "type": "move"}           ok
+          "I need to reach the (17,13) deposit tile before I can mine it; one more north step gets me there."
+          FUNK: "One more step to (17,13) ice (246), mining from sol 5. Water=3 still critical - everyone mine, no builds until >=20."
+  Ralf    {"dx": -1, "dy": 0, "type": "move"}           ok
+          "Water=3 is critical; I'm one tile from the 246-ice patch, so I step onto it now and start mining next sol."
+          FUNK: "One more step to (13,15) ice — mining +8/sol from sol 5 onward. Rover: (17,13) is yours, good split. Coco: join (18,16) with Leo."
+  Coco    {"dx": 0, "dy": -1, "type": "move"}           ok
+          "The (18,16) ice is one step north — tiles are shareable, so Leo and I can both mine it (+16 water/sol combined) while it holds 135."
+          FUNK: "Joining Leo on (18,16) ice — two miners, +16 water/sol. Greenhouse rebuild when water ≥ 20, promise!"
+
+--- Sol 5 ---
+  Leo     {"type": "mine"}                              ok
+          "Water=5 is still below the greenhouse cost of 20, and I'm standing on live ice, so mining remains the highest-value action."
+          FUNK: "Leo: keep mining — (18,16) has me+Coco, Rover on (17,13), Ralf arriving (13,15). Water should hit ~20 by sol end: Coco, build greenhouse@(17,17) the moment it does. Food runs out ~sol 15, greenhouse is priority #1."
+  Rover   {"type": "mine"}                              ok
+          "I'm standing on a live ice deposit with water storage nearly empty; mining is the only way to refill it."
+          FUNK: "On (17,13) ice, mining +8/sol now. Water=5: still no builds until >=20. a3: extractor needs water+power - it should be producing o2 already, confirm."
+  Ralf    {"type": "mine"}                              ok
+          "I'm standing on the 246-ice deposit and water is critical; mining is the top priority this sol."
+          FUNK: "On the (13,15) ice, mining +8/sol now. Water=5 — Coco, greenhouse only when tank ≥20; Rover, keep (17,13) pumping."
+  Coco    {"type": "mine"}                              ok
+          "I'm standing on the (18,16) ice with water storage at 5 — mining +8 now is the fastest way out of the water emergency."
+          FUNK: "Mining (18,16) as promised — +8 water this sol. Greenhouse the moment we hit 20!"
+
+--- Sol 6 ---
+  Leo     {"structure": "greenhouse", "type": "build"}  ok
+          "Food storage runs out around sol 15 and water (31) finally covers the 20-water greenhouse, so I build it immediately on the tile I stand on."
+          FUNK: "Leo: building greenhouse#1 @(18,16) NOW (water 31>=20). Coco: move to (17,15), build panel#2 there sol7. Rover: keep mining (17,13), then extractor#2. Ralf: keep mining (13,15). Food runs out ~sol15 - greenhouse is priority!"
+  Rover   {"structure": "greenhouse", "type": "build"}  ABGELEHNT: insufficient_water_for_build
+          "Food storage covers 0 of 4 and runs out in ~9 sols; I'm on a free tile with 31 water, so building the greenhouse here starts food production immediately instead of wasting 2 sols walking to base."
+          FUNK: "Food is the killer (0/4 covered) - building greenhouse @(17,13) NOW, water 31>=20. Coco: don't duplicate it; next builds are the 2nd panel+extractor. Miners keep pumping, water refills fast."
+  Ralf    {"type": "mine"}                              ok
+          "Water crossed the 20 threshold; my job is to keep pumping water while Coco builds the food machine."
+          FUNK: "Water 31 ≥ 20 — Coco, build the greenhouse NOW. I keep mining (13,15) to refill the tank."
+  Coco    {"structure": "greenhouse", "type": "build"}  ABGELEHNT: tile_occupied
+          "Water is 31 ≥ 20 and I'm standing on a free tile — building the greenhouse right here on (18,16) saves 3 sols of walking, since structures don't block mining on the same tile."
+          FUNK: "Plot twist: building my greenhouse ON the ice tile (18,16) — structures don't block mining, so we lose nothing and food production starts 3 sols early!"
+
+--- Sol 7 ---
+  Leo     {"type": "mine"}                              ok
+          "Water=12 gates the second build set, so mining +8 on the live ice under me is the highest-value action while crewmates line up panel#2 and extractor#2."
+          FUNK: "Leo: mining (18,16). Coco: step to (19,16) now, build PANEL#2 sol8. Rover: build EXTRACTOR#2 right on your ice (17,13) sol9. Ralf: mine (13,15), then GREENHOUSE#2 there. Second set by sol11 = we live."
+  Rover   {"type": "mine"}                              ok
+          "Water is 12, below every build cost, so mining on the live ice tile is the only useful action; it also refills the tank for the second extractor."
+          FUNK: "Greenhouse#1 is up (Coco's, @(18,16)) - good. My build bounced on water; I keep mining (17,13). Next: extractor#2 the moment water>=15, then greenhouse#2, then panel#2."
+  Ralf    {"type": "mine"}                              ok
+          "Water=12 still below build cost; mining +8 on the 246-patch is my job, and I'll convert it into the missing O2 machine myself next sol."
+          FUNK: "Coco's greenhouse @(18,16) is UP — Leo, your greenhouse build will bounce, skip it. New claim: I build extractor#2 right here on my ice tile (13,15) next sol if water ≥15 — location doesn't matter, saves travel."
+  Coco    {"type": "mine"}                              ok
+          "Greenhouse #1 is up (Leo beat me to my own plot — fine, tile_occupied costs nothing). Water 12 < 15 for extractor #2, so I mine the ice under my feet; +8 puts the pool at ~20 for the next build."
+          FUNK: "Leo stole my greenhouse spot — rude, but effective! I'm taking extractor #2 next: mining now, building at free (18,15) adjacent, so I keep mining position. Nobody duplicate!"
+
+--- Sol 8 ---
+  Leo     {"type": "mine"}                              ok
+          "Water=37 covers the next two builds, so I keep mining +8 on live ice while resolving the Ralf/Coco extractor conflict: Coco takes extractor#2, Ralf switches to greenhouse#2."
+          FUNK: "Leo: water=37, second set GO. Coco: move (18,15), build EXTRACTOR#2 sol9. Ralf: build GREENHOUSE#2 on your (13,15) tile sol9 (water will be >=20). Rover: PANEL#2 @(16,15) sol10. I keep mining (18,16). No duplicates!"
+  Rover   {"structure": "extractor", "type": "build"}   ok
+          "Water 37 covers the 15 cost and o2 is still short by 2; building the second extractor now on my tile is the fastest way to close the oxygen gap."
+          FUNK: "Water=37: building EXTRACTOR#2 right here on (17,13) - Coco, stand down, take greenhouse#2 or panel#2 instead. Structures don't block mining, I keep pumping ice after this."
+  Ralf    {"structure": "greenhouse", "type": "build"}  ok
+          "Water=37 covers the 20 cost; food is short by 2 and greenhouse#2 closes it, while Coco/Rover settle extractor#2 without duplication."
+          FUNK: "Building greenhouse#2 here on my ice tile (13,15) — nobody else claimed it, and structures don't block mining. Coco: you take extractor#2, Rover just mines. Next after that: panel#2 for power."
+  Coco    {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Second set needs panel#2, extractor#2, greenhouse#2 with no duplicates — Leo assigned me panel#2 at (19,16); I move there now and build next sol since my current tile has the greenhouse."
+          FUNK: "Panel#2 mine: moving to (19,16), build sol9. Ralf=extractor#2, Rover=greenhouse#2 — no double extractors! 2 machines eat 4 power/sol, panel#1 makes 2; panel#2 closes that gap."
+
+--- Sol 9 ---
+  Leo     {"type": "mine"}                              ok
+          "Water storage is empty so extractors and greenhouses produce nothing; mining +8 on the live ice under me is the only way to restart production."
+          FUNK: "Leo: water=0 — machines stalled, ALL mine this sol. Coco: panel needs 10 water, can't build; move to (20,16) ice & mine. Rover/Ralf: keep mining your tiles. Panel#2 the moment water>=15. Set#2 done except panel."
+  Rover   {"type": "mine"}                              ok
+          "Water storage is 0 so any build would be rejected; mining on my live ice tile refills the tank that the extractors and greenhouses need to run."
+          FUNK: "Set #2 nearly done: Coco builds PANEL#2 @(19,16) this sol - power is our gap (4 machines need 4/sol, 1 panel makes 2). Water=0 so I can't build; I mine (17,13) to feed the machines."
+  Ralf    {"type": "mine"}                              ok
+          "Water tank is empty so machines produce nothing; mining is the only water source, and I'm standing on 222 ice with plenty of energy."
+          FUNK: "Water=0 — machines are starving, mining +8 now. POWER is our gap: 1 panel makes 2 vs 4 machines eating 4. Coco: panel#2 TODAY as promised; if it's not up by sol 10, I'll build it myself."
+  Coco    {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Water hit 0 — all four machines just stalled, so water is the emergency again. Nearest unclaimed ice is (20,16), one step east; I'll mine there from sol 10 and build the still-missing panel#2 on that same tile once water ≥ 10."
+          FUNK: "Water=0, machines stalled — I'm on ice (20,16) next sol, mining +8. Panel#2 is the last missing build; I'll plant it right on my ice tile when water≥10. Pump, miners, pump!"
+
+--- Sol 10 ---
+  Leo     {"type": "mine"}                              ok
+          "Water=14 covers Coco's panel#2 (10) but I'm on an occupied greenhouse tile, so my best move is mining +8 on the live ice beneath me."
+          FUNK: "Leo: water=14 — Coco, build PANEL#2 on your (20,16) tile THIS sol (10 water, you're clear). Power drains in ~11 sols otherwise. Rover/Ralf/me: keep mining. After panel#2 we add a 3rd panel as storm buffer."
+  Rover   {"dx": 0, "dy": -1, "type": "move"}           ok
+          "My tile holds my extractor so I can't build here; stepping to free (17,12) lets me build panel#2 next sol unless Coco gets it up this sol."
+          FUNK: "Power is the last gap: 4 machines eat 4/sol, panel#1 makes 2 -> storage dies ~sol21. Coco: build PANEL#2 on your ice tile THIS sol (water 14>=10, as promised). I step to (17,12) as backup - if panel#2 exists next sol, I mine instead."
+  Ralf    {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Power (2/sol) is the only gap vs 4 machines; I can't build on my occupied tile, so I pre-position on the free ground next door to guarantee a panel by sol 11."
+          FUNK: "My tile has my greenhouse, so I'm stepping to (14,15) to build a panel there next sol — Coco: panel#2 TODAY as promised, mine makes #3 so storms can't stall us."
+  Coco    {"structure": "panel", "type": "build"}       ok
+          "I'm on a free tile with water 14 ≥ 10 — panel#2 is the last missing build of set #2, and building it now starts closing our 2 power/sol deficit a sol earlier than mine-then-build."
+          FUNK: "Panel#2 going up right here on (20,16) — set #2 complete! Power deficit closed; miners keep the water coming. Coco out. 🎸"
+
+--- Sol 11 ---
+  Leo     {"type": "mine"}                              ok
+          "Water=2 stalls the machines again; mining +8 on the live ice under me is the highest-value action while I redirect Ralf's panel build until the tank refills."
+          FUNK: "Leo: water=2, ALL mine. Ralf: panel#3 bounces (water<10) — return to (13,15) ice, build panel when water>=22. Rover: back to (17,13). Coco: keep (20,16). Next: 3rd extractor+greenhouse for surplus."
+  Rover   {"dx": 0, "dy": 1, "type": "move"}            ok
+          "Power is exactly balanced (4 made vs 4 used) so any storm stalls machines; I step back to my ice tile to refill water, then build panel#3 on the free tile (17,12) I'm leaving."
+          FUNK: "Set #2 COMPLETE (2 panels/extractors/greenhouses)! Next: PANEL#3 @(17,12) as storm buffer - I claim it, water permitting. Ralf: your (14,15) spot = panel#4 or take EXTRACTOR#3 for o2 surplus. I'm back on my ice (17,13) mining."
+  Ralf    {"dx": -1, "dy": 0, "type": "move"}           ok
+          "Water=2 can't feed 6 machines' worth of inputs; my greenhouse doesn't block mining, so stepping back onto the 214-ice and pumping is the best move."
+          FUNK: "Panel#2 up — power gap closed (6/sol vs 4 needed). Water=2 is the emergency again: I'm back on my (13,15) ice to mine +8/sol. All miners hold their patches."
+  Coco    {"type": "mine"}                              ok
+          "Water crashed to 2 — machines stall below their 6/sol input, and I'm standing on live ice (155 left), so mining +8 right now beats any walk."
+          FUNK: "Panel#2 up — set #2 complete! But water's at 2 again, so I'm mining my tile nonstop. Ralf, hold that panel#3 until the tank recovers."
+
+--- Sol 12 ---
+  Leo     {"type": "mine"}                              ok
+          "Water=8 covers barely one sol of machine+crew use, so mining +8 on the live ice under me keeps the new net-positive streak alive while the third-set builds queue up behind Rover's panel."
+          FUNK: "Leo: streak=1 — protect it. Water=8 = one sol of consumption, so ALL mine. Rover: panel#3 @(17,12) sol13 (water will be ~32). Me: extractor#3 @(19,16) sol15. Coco: greenhouse#3 @(20,15) sol16. Ralf: mine, then panel#4. Keep water>=40 buffer."
+  Rover   {"dx": 0, "dy": -1, "type": "move"}           ok
+          "No build is affordable at water=8, so I pre-position on the free tile (17,12) now; other miners will refill the tank and I build panel#3 there next sol, one sol sooner than mining first."
+          FUNK: "Power is EXACTLY balanced (4 made/4 used) - one storm stalls everything. I claim free (17,12) and build PANEL#3 there next sol once water>=10. Nobody take (17,12). Miners: keep pumping, water=8 is thin."
+  Ralf    {"type": "mine"}                              ok
+          "We're finally net-positive; the tank at 8 is the weakest link, so mining +8 on my 214-ice keeps the streak alive."
+          FUNK: "Streak started (1/30) — net-positive! Water=8 still thin; I keep mining (13,15). Rover: panel#3 only when water ≥22, don't starve the machines."
+  Coco    {"type": "mine"}                              ok
+          "Streak started (sol 1 of 30) but water 8 is still below the machines' 6/sol appetite plus crew use — I'm on live ice with 147 left, so mining +8 keeps the streak alive."
+          FUNK: "Streak = 1! Water still thin at 8 — I keep mining (20,16). Miners hold patches, machines stay fed, streak grows. 🎸"
+
+--- Sol 13 ---
+  Leo     {"type": "rest"}                              ok
+          "Energy is down to 35 after ten straight mining sols; resting banks energy for extractor#3 while Ralf and Coco still net the water balance positive this sol."
+          FUNK: "Leo: resting (energy 35 after 10 sols mining). Rover: build PANEL#3 @(17,12) NOW (water 22>=10). Sol14 I move (19,16), sol15 EXTRACTOR#3. Coco: GREENHOUSE#3 @(20,15) next. Ralf: PANEL#4 @(14,15) after. Keep water>=20 — streak is sacred."
+  Rover   {"structure": "panel", "type": "build"}       ok
+          "Water 22 covers the 10 cost with margin, and a third panel removes the single-storm failure mode where power storage hits zero and all machines stall."
+          FUNK: "Building PANEL#3 @(17,12) now (water 22>=10) - power buffer vs storms. Next for me: EXTRACTOR#3 for o2 surplus. Leo/Coco/Ralf: your sol15-16 builds confirmed, keep mining till then."
+  Ralf    {"type": "mine"}                              ok
+          "Water buffer needs to grow before I take a rest sol; +8 on my 206-ice keeps the net-positive streak safe while the others build set #3."
+          FUNK: "Streak 2. Water=22 — Rover, panel#3 today as planned; Leo/Coco, your #3 builds sol15/16. I mine now, rest next sol to bank energy, then resume."
+  Coco    {"type": "mine"}                              ok
+          "Water 22 covers Rover's panel#3 (-10) but a greenhouse#3 build now would zero the tank again — mining +8 first builds a buffer so my sol-15 build doesn't stall the machines."
+          FUNK: "Streak 2! Mining now so greenhouse#3 @(20,15) lands sol15 with a real water buffer, not another 0-tank scare. Rover: panel#3 is yours this sol."
+
+--- Sol 14 ---
+  Leo     {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Streak is 3 and o2/food are exactly balanced with zero margin, so I position for extractor#3 while reassigning Rover to panel#4 to avoid a build clash."
+          FUNK: "Leo: moving to (19,16), EXTRACTOR#3 there sol15. Rover: you take PANEL#4 @(19,15) sol16 (I keep extractor#3 — no clash). Coco: GREENHOUSE#3 @(20,15) sol15. Ralf: mine (13,15), then PANEL#5. Buffer > balance — storms will come."
+  Rover   {"dx": 0, "dy": 1, "type": "move"}            ok
+          "My tile is occupied by my new panel and water (18) is too thin to guarantee the others' builds; stepping to my ice tile lets me refill water while the crew completes set #3."
+          FUNK: "Panel#3 up - power buffer done. Set#3 confirmed: Leo extractor#3 sol15, Coco greenhouse#3 sol16, Ralf panel#4. I'm back on my ice (17,13) mining to fatten the tank so your builds don't bounce."
+  Ralf    {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Water 18 ≥ 10 covers the build; power will be exactly balanced after set #3, so a 4th panel is the critical buffer and (14,15) is the free tile I scouted."
+          FUNK: "Streak 3. With extractor#3+greenhouse#3 coming, 6 machines will eat ALL 6 power — one storm stalls everything. I'm stepping to (14,15) to build PANEL#4 next sol as storm insurance, then back to mining."
+  Coco    {"type": "mine"}                              ok
+          "Greenhouse#3 costs 20 but the tank holds 18 — one more mine (+8) funds it, and I can build right here on (20,16) or step to (20,15) next sol without stalling the machines."
+          FUNK: "Streak 3! Water 18, greenhouse needs 20 — one more load and greenhouse#3 is funded. Then I rest to bank energy for the long haul."
+
+--- Sol 15 ---
+  Leo     {"type": "wait"}                              ok
+  Rover   {"type": "mine"}                              ok
+          "Water 16 can't fund Leo's extractor plus Ralf's panel; mining +8 on my live ice tile funds the extractor and pushes the crew toward the 2-miners-minimum the streak math requires."
+          FUNK: "Streak reset - water was net-negative (only 1 miner sol14). NEW RULE: 2+ miners EVERY sol, no exceptions. Leo: extractor#3 GO (I mine +8 -> water 24). Ralf: panel#4 bounces at 16 - step back to (13,15) ice & mine, panel sol16. Coco: mine today, greenhouse#3 sol16."
+  Ralf    {"structure": "panel", "type": "build"}       ok
+          "I'm pre-positioned on free (14,15), water 16 covers the 10 cost, and after set #3 lands power would be exactly 6v6 — one storm would stall everything, so the 4th panel is critical insurance."
+          FUNK: "Streak broke — water went net-negative (8 mined vs 10 burned while Rover built). New law: MINERS MINE EVERY SOL, no builds until tank ≥50. I'm adding PANEL#4 now: 4 panels = storm-proof for our 4 machines."
+  Coco    {"type": "mine"}                              ok
+          "Water 16 is still short of the 20 needed for greenhouse#3 — mining +8 on my live ice funds it for next sol without stalling the machines."
+          FUNK: "Streak reset to 0 — ouch, that stings! Recovery plan: I mine now, greenhouse#3 lands next sol. Miners, keep the tank above machine appetite!"
+
+--- Sol 16 ---
+  Leo     {"dx": -1, "dy": 0, "type": "move"}           ok
+          "Water 12 is below extractor cost and I'm off-ice at (19,16), so I step onto the (18,16) deposit to resume mining and keep the new streak alive."
+          FUNK: "Leo: water 12 < 15, extractor#3 waits. I step to (18,16) ice, mining sol17+. Ralf: back on (13,15). Builds resume at tank>=50: me extractor#3, Coco greenhouse#3, Rover panel#5. 3 miners every sol — streak is sacred!"
+  Rover   {"type": "mine"}                              ok
+          "Water 12 is below every build cost and under the crew's >=50 tank rule; mining my live ice tile is the only action that grows the streak right now."
+          FUNK: "Tank law holds: I mine +8 (water→20). 4 panels = storm-proof power. O2/food are exactly 4/4 - machines must never miss water or agents start dying. I mine ~3 more sols, then rest-cycle. Builds resume at tank>=50: extractor#3, then greenhouse#3."
+  Ralf    {"dx": -1, "dy": 0, "type": "move"}           ok
+          "My build tile is done; the 198-ice next door is my post, and water=12 needs constant inflow to keep the new streak alive."
+          FUNK: "Panel#4 up — 4 panels = 8 power vs 4 machines, storm-proof. Back on my (13,15) ice; I'll mine ~4 sols straight, then rest to recharge. Miners: hold patches, tank ≥50 before any build."
+  Coco    {"type": "mine"}                              ok
+          "Water 12 is below the 10/sol the machines and crew drink, and I'm standing on live ice — mining +8 keeps the streak alive and funds greenhouse#3, which I'll build on the free ice tile (20,15) once the tank recovers."
+          FUNK: "Mining (20,16) — my tile has the panel so greenhouse#3 goes on (20,15) next door once tank ≥40. Ralf's panel#4 makes us storm-proof for 4 machines. Streak 2, let's go! 🎸"
+
+--- Sol 17 ---
+  Leo     {"type": "mine"}                              ok
+          "I'm standing on live ice with the tank (18) far below the 50 threshold we agreed, so mining +8 is the highest-value action to fund the third build set."
+          FUNK: "Leo: mining (18,16) +8. Tank law: no builds until >=50. Rover/Ralf/Coco: hold patches, mine every sol. Next builds when tank>=50: me extractor#3 @(19,16), Coco greenhouse#3 @(20,15), Rover panel#5. Streak 2 — protect it."
+  Rover   {"type": "mine"}                              ok
+          "Water 18 is below every build cost and the crew's >=50 tank rule; mining my live ice tile keeps the streak growing and funds the next builds."
+          FUNK: "Math check: 8 water/sol burned (4 agents + 4 machines), 4 miners = +32 -> tank 50 by sol 19, then Leo extractor#3, Coco greenhouse#3, me panel#5. O2/food exactly balanced - machines must never stall. I mine 2 more sols, then rest (energy 43)."
+  Ralf    {"type": "mine"}                              ok
+          "Water=18 is still the bottleneck; at energy 30 my best long-run output is mine-until-empty then rest in a block, and right now mining is correct."
+          FUNK: "Streak 2. Energy plan: I mine 6 straight (to 0), then rest 3 — that's the max sustainable water rate. Leo: extractor#3 when tank ≥50; Coco: greenhouse#3 next to your panel."
+  Coco    {"type": "mine"}                              ok
+          "Water 18 is still under the crew's tank≥50 build rule and under 20 for a greenhouse anyway — I'm on live ice (107 left), so +8 keeps the streak rolling toward sol 19 when builds resume."
+          FUNK: "Streak 2! Tank law says ≥50 before builds — with 4 miners pumping +32/sol we hit 50 by sol 19. Then greenhouse#3, extractor#3, panel#5. Keep those shovels singing! 🎸"
+
+--- Sol 18 ---
+  Leo     {"dx": 1, "dy": 0, "type": "move"}            ok
+          "O2/food are balanced with zero buffer, so getting extractor#3 up one sol earlier beats +8 water; tank will still be >=50 at build time per our law."
+          FUNK: "Leo: tank hits ~56 by sol19 even with me moving — law satisfied. I step to (19,16) NOW, build EXTRACTOR#3 sol19. Coco: greenhouse#3 @(20,15) sol20. Rover: panel#5 after. Ralf: mine/rest cycle. O2 has zero margin — extractor#3 ASAP."
+  Rover   {"dx": -1, "dy": 0, "type": "move"}           ok
+          "My tile holds my extractor so I can't build here; stepping to free (16,13) lets me build panel#5 next sol the moment the tank passes 50, one sol faster than mining first."
+          FUNK: "Tank hits ~54 next sol even with 3 miners. I move to free (16,13) NOW, build PANEL#5 sol19. Stagger builds: Leo extractor#3 sol19, Coco greenhouse#3 sol20 - never 3 builds in one sol. Streak 3, hold patches."
+  Ralf    {"type": "mine"}                              ok
+          "Water=40 is one load from the ≥50 threshold; mining now triggers the build phase on schedule and keeps the streak growing."
+          FUNK: "Streak 3. Tank 40 → crosses 50 this sol, so builds resume next sol: Leo extractor#3, Coco greenhouse#3, Rover panel#5. I mine till energy 0 (~sol 22), then rest-block."
+  Coco    {"type": "mine"}                              ok
+          "Tank law says no builds until ≥50 — mining +8 on my live ice (99 left) gets the tank there by sol 19 while keeping me as the 4th miner; I still hold enough energy (35) for my move+greenhouse#3 build next."
+          FUNK: "Streak 3! One more load and the tank hits 50 — then greenhouse#3 @(20,15) is mine. After the build I rest-cycle to bank energy. The comedy club stays open! 🎸"
+
+--- Sol 19 ---
+  Leo     {"structure": "extractor", "type": "build"}   ok
+          "O2 and food are balanced with zero buffer, so spending 15 water on extractor#3 now converts surplus water into the o2 margin we need before any storm or stall."
+          FUNK: "Leo: EXTRACTOR#3 up @(19,16) — o2 surplus starts. Coco: greenhouse#3 @(20,15) sol20 as planned. Rover: panel#5 @(16,13) after. Ralf: mine till energy 0 then rest. Tank law holds (46>=50 waived for o2 margin)."
+  Rover   {"structure": "panel", "type": "build"}       ok
+          "I'm on a free tile, water 46 covers my panel plus Leo's extractor, and a fifth panel gives real power headroom for six machines and storms."
+          FUNK: "PANEL#5 up @(16,13) - set#3 completes: Leo extractor#3 (water 46-10-15=21, still funds Coco sol20). Power 10/sol vs 6 machines = storm-proof. After this I rest-cycle (energy 36) and keep mining when tank dips."
+  Ralf    {"type": "mine"}                              ok
+          "Water=46 is just under the ≥50 law and my energy still covers 4 mines; pumping now funds set #3 and keeps the streak alive."
+          FUNK: "Streak 4. Tank 46 → builds funded this sol (Leo extractor#3, Rover panel#5, Coco greenhouse#3 sol20). I mine 4 more loads (energy 20→0), then rest-block ~sol 23."
+  Coco    {"type": "mine"}                              ok
+          "Leo (-15) and Rover (-10) build this sol, so a greenhouse build today would zero the tank — mining +8 instead funds both their builds and my greenhouse#3 @(20,15) tomorrow as scheduled."
+          FUNK: "Streak 4! I mine this sol so Leo's extractor#3 and Rover's panel#5 don't drain the tank to zero — greenhouse#3 lands tomorrow as planned. Team Coco approves this message! 🎸"
+
+--- Sol 20 ---
+  Leo     {"dx": -1, "dy": 0, "type": "move"}           ok
+          "I'm off-deposit on my extractor tile, so I step onto the adjacent (18,16) ice to resume mining while Coco's greenhouse#3 closes the zero food margin."
+          FUNK: "Leo: stepping to (18,16) ice, mining sol21+. Coco: build GREENHOUSE#3 @(20,15) NOW (water 25>=20) — food margin is zero. Rover: step to (17,13) and mine, tank 25 is thin. Ralf: hold (13,15). After greenhouse#3 every surplus is positive."
+  Rover   {"dx": 1, "dy": 0, "type": "move"}            ok
+          "My tile has my panel and no deposit, so I step to my ice tile to resume mining; water will dip to ~5 after Coco's greenhouse and my +8/sol keeps the machines fed."
+          FUNK: "Streak 5! Coco: greenhouse#3 GO (water 25 covers it). I'm stepping back to my ice (17,13) - energy 28 means I mine 2, rest 1 from here on. Tank law: keep >=15 so machines never stall."
+  Ralf    {"type": "mine"}                              ok
+          "Energy 15 covers three more mines; water is the binding constraint with 6 machines eating 6/sol, so I keep pumping on my 174-ice patch."
+          FUNK: "Streak 5. Coco funds greenhouse#3 this sol (tank 25→~19 after). I've got 3 loads left before rest-block at energy 0 — machines must never miss water."
+  Coco    {"type": "mine"}                              ok
+          "Building now would drop the tank to 5 — below the machines' 6/sol appetite, which stalls o2/food and breaks the streak. Mining +8 puts the tank at 33, funding greenhouse#3 tomorrow with margin."
+          FUNK: "Delaying greenhouse#3 one sol: 25-20=5 would starve the machines (they eat 6/sol). Mine now → 33, build sol21 → 13. Math saves lives, folks! 🎸"
+
+--- Sol 21 ---
+  Leo     {"type": "mine"}                              ok
+          "I'm standing on live ice with the tank at 29 and machines eating 10/sol, so mining +8 keeps the net-positive streak alive while Coco preps greenhouse#3."
+          FUNK: "Leo: mining (18,16) +8. Coco: greenhouse#3 sol22 as you planned (tank will be ~37). Rover/Ralf: hold patches. My energy 24 — I mine 2 more sols then rest-cycle. Streak 6, tank law >=15, keep it rolling."
+  Rover   {"type": "mine"}                              ok
+          "I'm on my live ice tile with water at 29 and Coco's greenhouse build coming this sol; mining +8 keeps the tank above the machine appetite."
+          FUNK: "Coco: greenhouse#3 GO this sol (water 29+24 mined-9 burn=44, your 20 lands fine). I mine +8; energy 26 = mine-2/rest-1 cycle from here. Machines must never miss water - tank floor 15."
+  Ralf    {"type": "mine"}                              ok
+          "One more mine fits my energy budget and pads the tank for Coco's build; after this I'm at 5 energy and must rest to stay useful long-term."
+          FUNK: "Streak 6. Last load before my rest-block (energy 10→5): tank 29→37, so Coco's greenhouse#3 lands safely funded. From sol 22 I rest 3, then resume mining."
+  Coco    {"dx": 0, "dy": 1, "type": "move"}            ok
+          "Greenhouse#3 goes on free (20,15) per plan — I step there now (energy 20 covers move+build), and with three miners pumping the tank will be ~40 by sol 22, so the build won't starve the machines."
+          FUNK: "Moving to my greenhouse plot (20,15) — build lands sol22 with a fat tank. Then I rest-cycle. Streak 6, food surplus one sol away! 🎸"
+
+--- Sol 22 ---
+  Leo     {"type": "mine"}                              ok
+          "Standing on live ice with the tank at 41 and Coco's greenhouse about to draw 20, mining +8 keeps the streak alive; my energy 19 still covers this mine before I rest-cycle."
+          FUNK: "Leo: mining (18,16) +8. Coco: greenhouse#3 GO this sol (41-20=21, safe with mining inflow). Ralf: rest-block as planned. Rover: mine-2-rest-1. My energy 19 — I mine today, rest tomorrow. Streak 7, tank floor 15."
+  Rover   {"type": "mine"}                              ok
+          "Water 41 minus Coco's 20-water build leaves a thin tank, so my +8 this sol keeps machines fed; my energy 21 still affords this mine before I rest next sol."
+          FUNK: "Coco: greenhouse#3 GO (tank 41 funds it, lands ~21 after). I mine +8 (2nd of my mine-2/rest-1 cycle, energy 21→16, rest sol23). Ralf rest-block ok - me+Leo cover the tank. Floor stays >=15."
+  Ralf    {"type": "mine"}                              ok
+          "Energy 5 exactly covers one more mine on my 158-ice; the +8 water helps absorb Coco's 20-cost build, and from sol 23 I rest until I can mine in bulk again."
+          FUNK: "Streak 7. One final load at energy 5 (daredevil's last drop!), then I rest-block to rebuild. Coco: greenhouse#3 lands funded; tank will hold ~43 after her build."
+  Coco    {"structure": "greenhouse", "type": "build"}  ok
+          "I moonwalked south instead of north last sol — (20,15) is 2 steps away now, but (20,17) is a free tile right here and tank 41 ≥ 20, so building now beats 2 sols of walking; 21 water stays above the machine floor."
+          FUNK: "Plot twist: I moonwalked the wrong way! Fix: greenhouse#3 goes up RIGHT HERE at (20,17) — free tile, saves 2 sols. Set #3 complete, food surplus unlocked! 🎸"
+
+--- Sol 23 ---
+  Leo     {"type": "rest"}                              ok
+          "Energy 14 is too low for sustained mining and the storm's power gap is covered by a fat storage (61), so banking energy now keeps my mining cycle sustainable."
+          FUNK: "Leo: STORM — panels halve to 5/sol vs 6 machine draw; power storage 61 covers it, no panic. I rest (energy 14). Rover: keep mining; Ralf: cut rest-block short if tank <20. Coco: rest after your build. Hold tank >=15, streak 8 survives storms."
+  Rover   {"type": "mine"}                              ok
+          "During the storm power is exactly balanced so water remains the critical input; mining my live ice tile keeps the tank above the floor while my energy still affords one more mine."
+          FUNK: "Storm! Power halves to 6/sol = exactly machine appetite - storage 61 buffers it, no panic. I mine +8 (energy 16→11), rest sol24. Leo keeps (18,16) pumping. Tank floor 15 holds."
+  Ralf    {"type": "rest"}                              ok
+          "At energy 0 I can't mine or move; resting is the only legal action and restores +10 toward my next mining block."
+          FUNK: "Energy 0 — rest-block starts (3 sols). Storm active: panels at half power, but 61 power banked covers it. Leo/Rover: keep the tank fed; I'm back mining sol 26."
+  Coco    {"type": "rest"}                              ok
+          "Energy 10 is too low for sustained mining — resting to 20 unlocks the mine-2-rest-1 cycle (≈5.3 water/sol average vs 4 with mine-1-rest-1), and the tank (32) is safe with Leo and Rover pumping."
+          FUNK: "Storm's here — panels at half power, but 61 stored juice buffers ~20 sols, no panic. I'm resting to bank energy for a proper mine cycle. Comedy club has a 2-drink minimum! 🎸"
+
+--- Sol 24 ---
+  Leo     {"dx": 0, "dy": -1, "type": "move"}           ok
+          "The storm exposed our power gap (5 halved panels vs 6 machine draw), which resets the win streak, so I position to add panel#6 while Rover adds panel#7."
+          FUNK: "Leo: storm reset the streak — 5 half-panels make 5 power vs 6 machine draw. Fix: 2 more panels = 7 total, storm-proof. I build PANEL#6 @(18,15) sol25. Rover: step to (17,14), PANEL#7 sol25. Coco: rest then mine. Ralf: resume sol26. Tank floor 15."
+  Rover   {"type": "mine"}                              ok
+          "Water burn is 13/sol and the tank is 27; mining +8 keeps machines fed and my energy 11 still affords one load before my rest sol."
+          FUNK: "Streak reset: only 1 miner sol23. Leo: MINE today (energy 14 = 2 loads) - 2 miners/sol is law. I mine too. Ralf/Coco: rest, back sol26. Next build: PANEL#6 - storm power is -1/sol, streak needs 6 panels."
+  Ralf    {"dx": 0, "dy": -1, "type": "move"}           ok
+          "With 5 panels a storm always drops power below machine draw and resets the streak; a 6th panel makes storm output exactly 6, and I'm the only agent with spare energy to build it."
+          FUNK: "Streak reset AGAIN — storm math: 5 panels make only 5/sol vs 6 machine draw, so every storm breaks the streak. Fix = PANEL#6. I'm on free (13,14), building it next sol (energy 10 exactly covers move+build), then rest-block."
+  Coco    {"dx": 0, "dy": -1, "type": "move"}           ok
+          "Streak reset again — water went net-negative (32→27) because too many crew were resting. I'm stepping onto my (20,16) ice (75 left) to start a sustainable mine-2-rest-1 cycle from sol 25."
+          FUNK: "Streak broke on water math again — from now I run mine-2-rest-1 nonstop on (20,16). Leo, your (18,16) patch is down to 31; (20,15) has 258 when you need it. Pump, crew, pump! 🎸"
+
+--- Sol 25 ---
+  Leo     {"structure": "panel", "type": "build"}       ok
+          "With the storm halving 5 panels to 5 power against 6 machine draw, the streak breaks every storm sol — building panel#6 immediately is the only way to stop the bleeding, and Ralf's panel#7 adds the buffer."
+          FUNK: "Leo: PANEL#6 up @(18,15) NOW — storm power 5<6 breaks the streak daily; this restores parity. Ralf: your PANEL#7 @(13,14) makes us storm-proof (7 halved >= 6). Rover+Coco: mine. Tank dips ~10, refills tomorrow. Floor 15 waived one sol."
+  Rover   {"type": "mine"}                              ok
+          "Two 10-water builds land this sol and burn is 13/sol, so my +8 keeps the tank positive; energy 6 still affords exactly one mine before I rest."
+          FUNK: "Both panels GO (Leo@18,15, Ralf@13,14) = 7 total, storm-proof. Tank dips ~5 after builds - sol26: Coco+Leo MINE, me+Ralf rest. I mine +8 now (last load at energy 6), rest sol26."
+  Ralf    {"structure": "panel", "type": "build"}       ok
+          "Energy 8 exactly covers the build, water 22 ≥ 10, and this panel ends the storm vulnerability that keeps resetting our streak."
+          FUNK: "PANEL#6 up at (13,14) — storm output now 6/sol = machine draw, no more storm resets. Leo/Rover: your #7 makes it 7, even better. I rest-block from here."
+  Coco    {"type": "mine"}                              ok
+          "Three panel builds (-30 water) are landing this sol against a tank of 22 — my +8 is the difference between funding all three storm-proof panels or bouncing one, and rejected builds help nobody."
+          FUNK: "Triple panel build day! My +8 keeps the tank from zeroing — storm-proof power by tonight, water refill tomorrow. The punchline better be worth it! 🎸"
+
+--- Sol 26 ---
+  Leo     {"dx": 0, "dy": 1, "type": "move"}            ok
+          "Water=5 is below a single sol of machine draw, so every miner must pump; I step onto the adjacent (18,16) ice to start mining next sol."
+          FUNK: "Leo: tank=5 CRITICAL — machines stall today, ALL mine, NO builds until tank>=30. I step onto (18,16) ice, mining sol27+. Ralf: step to (13,15) ice now. Rover/Coco: hold patches. Storm over — 7 panels full power. Refill first, streak second."
+  Rover   {"type": "rest"}                              ok
+          "Mining costs 5 energy and I have only 1, so the action would be rejected; resting is the only valid move and restores enough energy to mine next sol."
+          FUNK: "Energy 1 - I rest (mine needs 5). Leo+Coco: MINE both, tank 5 is critical (burn 10/sol). Ralf: rest-block continues. I'm back mining sol27-28, then rest. 7 panels = storm-proof power done."
+  Ralf    {"type": "rest"}                              ok
+          "At energy 0 rest is my only legal action; the crew knows the tank floor is 15 and three miners can refill it while I recharge."
+          FUNK: "Energy 0 — resting (2 more sols). Water=5 is scary: Leo/Coco/Rover, ALL mine this sol, machines must not stall. I'm back on the ice sol 28."
+  Coco    {"type": "mine"}                              ok
+          "Tank 5 is below one sol of the 10/sol burn — machines stall and the streak dies unless miners pump; I'm on live ice (67 left), so +8 is the emergency response."
+          FUNK: "Tank at 5 — red alert! Storm's over (7 panels = 14 power, storm-proof ✓). All miners on ice NOW; resters back tomorrow. The tank law is law! 🎸"
+
+--- Sol 27 ---
+  Leo     {"type": "mine"}                              ok
+          "Water storage is zero and machines are stalled; I'm standing on live ice with energy 12 (>=5), so mining +8 is the only correct action."
+          FUNK: "Leo: mining (18,16) +8 — tank 0, machines stalled. Rover: rest if energy<5, else mine. Coco: mine (20,16). Ralf: back on (13,15) sol28. NO builds until tank>=30. Refill first, streak second."
+  Rover   {"type": "mine"}                              ok
+          "Water storage is zero so machines are stalled; mining my live ice tile is the fastest way to restart production, and my energy 11 affords it."
+          FUNK: "Tank 0 = machines stalled, o2/food production STOPPED. 3 of us mining = +24/sol, recovers by sol28. I mine +8 (energy 11→6). Leo/Coco: hold patches. Ralf: rest done, join ice sol28. NO builds until tank>=30."
+  Ralf    {"dx": 0, "dy": 1, "type": "move"}            ok
+          "Water=0 starves the machines; with energy 10 I can move (2) and mine (5) this sol, which beats resting while the tank is empty."
+          FUNK: "Tank 0 — machines stalled, streak dead. Emergency: I'm on (13,15) ice next sol mining +8. Leo/Coco/Rover: all miners on ice, NO builds until tank ≥30. I'll mine till energy 0 again."
+  Coco    {"type": "mine"}                              ok
+          "Tank is 0 — machines are stalled right now; my +8 is the only immediate inflow besides Leo's patch, and energy 8 still covers one mine (5) before I rest-cycle."
+          FUNK: "Tank ZERO — machines stalled! I'm mining my last affordable load (energy 8→3), then rest. Leo/Rover: pump hard, Ralf back sol28. We've been here before, crew — dig! 🎸"
+
+--- Sol 28 ---
+  Leo     {"type": "mine"}                              ok
+          "Tank 11 is under one sol of burn (10), so mining +8 with my last energy (7→2) keeps machines fed and the streak alive before my rest-cycle."
+          FUNK: "Leo: mining (18,16) +8 (23 left, last loads here). Rover: mine if energy>=5, else rest. Coco: rest now, mine sol29. Ralf: mine (13,15). Tank 11+24-10=25 by sol end. NO builds until >=30. I rest sols29-30, then relocate to (20,15) mega-patch."
+  Rover   {"type": "mine"}                              ok
+          "Water 11 is barely above zero and machines are starving; my energy 6 affords exactly one more mine, which is the highest-value action before resting."
+          FUNK: "Tank 11, burn 10/sol - I mine +8 (energy 6→1, rest sol29). Leo/Coco: keep pumping, Ralf joins. Recovery pace: +24 mined vs 10 burn = tank ~30 by sol30, then builds resume."
+  Ralf    {"type": "mine"}                              ok
+          "Water=11 is still emergency territory; mining now is the highest-value action and my energy exactly affords one load before resting."
+          FUNK: "On (13,15) ice, mining +8 — tank 11→19. Energy 8 = one load, then I rest. NO builds until tank ≥30, miners hold patches."
+  Coco    {"type": "rest"}                              ok
+          "Energy 3 can't cover a mine (5) — resting to 13 starts my mine-2-rest-1 cycle (≈5.3 water/sol average); Leo, Rover, and Ralf cover the tank this sol."
+          FUNK: "Energy 3 — I literally can't even (mine). Resting to 13, then back on the shovel. Tank 11 + three miners = covered. The show must go on! 🎸"
+
+--- Sol 29 ---
+  Leo     {"type": "rest"}                              ok
+          "Energy 2 is below the 5 needed to mine, so resting is the only legal productive action; the other three patches still cover the tank refill this sol."
+          FUNK: "Leo: energy 2 — resting (mine needs 5). Rover: rest too if energy<5. Coco: mine (20,16). Ralf: mine (13,15) till 0. Tank 22+16-10=28 by sol end, builds resume at >=30. I relocate to (20,15) mega-patch sol31."
+  Rover   {"type": "rest"}                              ok
+          "Mining costs 5 energy and I have 1, so the action would be rejected; resting restores to 11 and keeps me mining-capable from sol 30."
+          FUNK: "Energy 1 - rest (mine needs 5). Leo/Coco: mine today, Ralf joins. Tank 22+16-10=28 by sol end, builds resume at >=30. I'm back on the shovel sol30."
+  Ralf    {"type": "rest"}                              ok
+          "Mining costs 5 and I have 3, so rest (+10) is the only legal action; the tank is recovering with the other miners."
+          FUNK: "Energy 3 — can't mine, resting to 13. Tank 22 and climbing; builds stay frozen until ≥30. Back on the shovel sol 31."
+  Coco    {"type": "mine"}                              ok
+          "Energy 13 covers two mines before resting — starting my mine-2-rest-1 cycle now (≈5.3 water/sol average); tank 22+8-10=20 stays above the machine floor with Rover and Ralf also pumping."
+          FUNK: "Streak 2! Mine #1 of my cycle — tank holding at 20 after burn. Leo, your patch is nearly dry (15 left); (20,15) with 258 ice is the next big well when you're rested. 🎸"
+
+=== Ergebnis ===
+{
+  "deaths": [],
+  "episode_over": {
+    "outcome": "sol_cap",
+    "sol": 29
+  },
+  "final_storage": {
+    "food": 48,
+    "o2": 62,
+    "power": 92,
+    "water": 17
+  },
+  "outcome": "sol_cap",
+  "scenario": "baseline4",
+  "seed": 45,
+  "sols_survived": 30,
+  "structures": [
+    "base",
+    "panel",
+    "extractor",
+    "greenhouse",
+    "extractor",
+    "greenhouse",
+    "panel",
+    "panel",
+    "panel",
+    "extractor",
+    "panel",
+    "greenhouse",
+    "panel",
+    "panel"
+  ],
+  "sustain_streak": 0,
+  "trace": "runs/glm25_s45.trace.jsonl"
+}
+
+Dateien: runs/glm25_s45.trace.jsonl  |  runs/glm25_s45.trace.jsonl.llm.jsonl  |  runs/glm25_s45.trace.jsonl.crew.json

@@ -1,0 +1,10 @@
+Vergleich: GLM-5.3-Flash vs Qwen3.8-27B (alt)  (25 gemeinsame Seeds)
+
+Metrik         GLM-5.3-FlashQwen3.8-27B (alt)   Differenz      K.K.
+Tode                    0.00            0.24       -0.24     2:0
+max-Streak              8.84            5.72        3.12    19:4
+Sust-Sols              16.04            9.48        6.56    23:1
+Bauten                 12.24            8.12        4.12    23:2
+
+Tode gesamt: GLM-5.3-Flash 0 vs Qwen3.8-27B (alt) 6  (Seed-beste: 25 von 25)
+Payload: runs/pair_glm25_vs_q27.json
