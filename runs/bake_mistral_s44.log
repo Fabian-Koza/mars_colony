@@ -1,1 +1,458 @@
 Starte: roles_talk_report_mem, Modell vllm/Mistral-Large-4-1T-A52B-NVFP4, Seed 44, 30 Sols, 4 Agenten ...
+
+--- Sol 0 ---
+  Leo     {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Moving to (17,16) to build the first solar panel on sol 1, securing power for the colony's extractors and greenhouses."
+          FUNK: "Sol0-1 assignments: a1 panel@(17,16) then extractor2@(18,16); a2 extractor@(15,16) then greenhouse2@(14,16); a3 greenhouse@(16,17); a4 panel2@(16,15). Move to sites now."
+  Rover   {"dx": 0, "dy": -1, "type": "move"}           ok
+          "Base tile (16,16) is occupied, so I move to adjacent empty tile (16,15) to build a structure there next sol."
+          FUNK: "Moving to an empty tile near base to start building."
+  Ralf    {"dx": 1, "dy": 0, "type": "move"}            ok
+          "All four crew are stacked on the base tile; per my duty I must move to a deposit, heading east toward the ice at (18,16)."
+          FUNK: "Spreading out east to mine ice at (18,16), leaving the base clear."
+  Coco    {"dx": -1, "dy": 0, "type": "move"}           ok
+          "Heading toward the nearest ice deposit at (14,16) to mine water, which we need to fund the first structures."
+          FUNK: "Coco on deck! Off to tap some ice — frozen water is basically liquid survival out here! 🧊"
+
+--- Sol 1 ---
+  Leo     {"structure": "panel", "type": "build"}       ok
+          "Building the first solar panel at (17,16) as assigned to secure +2 power/sol for the colony's extractors and greenhouses."
+          FUNK: "Panel1 up at (17,16). a2 build extractor at (16,15), a3 greenhouse at (16,17), a4 panel2 at (15,16). Second set right after: I take extractor2 at (18,16)."
+  Rover   {"structure": "extractor", "type": "build"}   ok
+          "Building extractor at current tile (16,15) to start O2 production; water (36) and energy (98) are sufficient, and O2 is critically short."
+          FUNK: "Building extractor here at (16,15) to fix the O2 shortage — a4 can take (15,16) for the panel."
+  Ralf    {"dx": 1, "dy": 0, "type": "move"}            ok
+          "My tile is shared with a1, so per my duty I move to the empty ice deposit at (18,16) instead of crowding or mining here."
+          FUNK: "Leaving the shared tile for open ice at (18,16); I'll mine there next sol."
+  Coco    {"dx": -1, "dy": 0, "type": "move"}           ok
+          "Water storage (36) is too low to fund all planned builds, so I'm heading to the ice at (14,16) to mine and secure the colony's liquid lifeline."
+          FUNK: "Water is the real MVP out here — tapping the ice patch before we build! 💧😄"
+
+--- Sol 2 ---
+  Leo     {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Water is critically low at 5 — I must reach the ice at (18,16) to mine and refill storage before building the second extractor (needs 15 water)."
+          FUNK: "Water at 5! Everyone prioritize mining ice now. I'm heading to (18,16) to mine. Builds wait until water is up."
+  Rover   {"dx": 0, "dy": -1, "type": "move"}           ok
+          "Water is critically low (5) so no structure is affordable (cheapest panel costs 10 water); I must mine, and the nearest ice deposit is at (16,13), two tiles north."
+          FUNK: "Water at 5 — can't build anything yet. Heading to the ice at (16,13) to mine."
+  Ralf    {"type": "mine"}                              ok
+          "Standing alone on a live ice deposit at (18,16) with water storage critically low at 5/200 — mining now is urgent and no teammates share this tile."
+          FUNK: "Mining ice at (18,16) — water is at 5, we need it badly!"
+  Coco    {"type": "mine"}                              ok
+          "Standing on icex209 at (14,16) with water storage critically low at 5 — mining now to fund the panel2 build and keep the extractor fed."
+          FUNK: "Ice cold and plentiful! Mining away — every drop counts when the tank's nearly dry! ❄️⛏️"
+
+--- Sol 3 ---
+  Leo     {"type": "mine"}                              ok
+          "Standing on live ice at (18,16) with water at 15 — mining now to build up water for the second extractor and greenhouse."
+          FUNK: "Mining ice here. Water climbing — keep mining until we hit 35+ for extractor2 + greenhouse builds."
+  Rover   {"dx": 0, "dy": -1, "type": "move"}           ok
+          "One step from the ice deposit at (16,13); moving onto it so I can mine next sol to replenish critically low water."
+          FUNK: "Onto the ice at (16,13) — mining next sol."
+  Ralf    {"dx": 1, "dy": 0, "type": "move"}            ok
+          "a1 just joined me on (18,16), so per my duty I must not mine here — moving toward the untouched ice cluster at (19,15)/(20,15) to keep water flowing."
+          FUNK: "a1 is on my tile, so I'm shifting to the ice at (19,15) — no crowding!"
+  Coco    {"type": "mine"}                              ok
+          "Water is still critically low at 15 — mining again to build up enough for panel2 (10 water) and keep the extractor running."
+          FUNK: "Still thirsty out here! One more scoop of ice and we'll be swimming in H2O! 🏊‍♀️❄️"
+
+--- Sol 4 ---
+  Leo     {"type": "mine"}                              ok
+          "Water at 25 — one more mine gets us to 33, enough to build the second extractor (15 water) and still have buffer for the greenhouse."
+          FUNK: "Water 25→33 after this mine. Then I build extractor2 here at (18,16). a3/a4 keep mining for greenhouse water."
+  Rover   {"type": "mine"}                              ok
+          "Standing on live ice (111 left); water at 25 is still too low to fund the next builds, so I mine to raise it toward 35+ for the second extractor and greenhouse."
+          FUNK: "Mining ice here — need water up before I can build the second set."
+  Ralf    {"dx": 0, "dy": -1, "type": "move"}           ok
+          "Moving to the large untouched ice deposit at (19,15) — no teammates there, and water at 25 is still far below build-safe levels."
+          FUNK: "Claiming the big ice patch at (19,15) — plenty of water here for the colony."
+  Coco    {"type": "mine"}                              ok
+          "Water at 25, still below the 35+ target for the next builds — one more mine gets us to 33 and keeps the extractor safely fed."
+          FUNK: "Almost there! One more haul and we'll have enough water to slap down that second panel! 🔧💧"
+
+--- Sol 5 ---
+  Leo     {"structure": "extractor", "type": "build"}   ok
+          "Water at 43 — building the second extractor here at (18,16) to double O2 production and close the O2 gap for all 4 crew."
+          FUNK: "Extractor2 going up at (18,16). O2 should cover all 4 soon. Next: greenhouse + panel2. Keep mining water!"
+  Rover   {"structure": "greenhouse", "type": "build"}  ok
+          "Water (43) covers the 20-water greenhouse cost and food is short by 4, so I build it now on this unoccupied tile to start food production without wasting movement."
+          FUNK: "Building greenhouse here at (16,13) — food production starts now!"
+  Ralf    {"type": "mine"}                              ok
+          "Alone on a rich ice deposit at (19,15) with water at 43 — mining now to fund the greenhouse and second extractor builds."
+          FUNK: "Mining the big patch at (19,15) — water for greenhouse and extractor2 coming up!"
+  Coco    {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Water is at 43 — enough to build panel2 (10 water). Moving to the free tile (15,16) next to base to place it, since (16,15) is occupied by the extractor."
+          FUNK: "Water's up! Scooting over to (15,16) to drop panel2 — gotta keep that power flowing! ☀️🔋"
+
+--- Sol 6 ---
+  Leo     {"type": "mine"}                              ok
+          "Water crashed to 7 after the extractor build — mining immediately on the ice at (18,16) to refill for the second greenhouse and panel."
+          FUNK: "Water at 7! Mining hard. O2 is OK for all 4 now. Need water for greenhouse2 + panel2. Food still short by 2 — greenhouse1 should start producing soon."
+  Rover   {"type": "mine"}                              ok
+          "Water dropped to 7 after the greenhouse build — too low for any structure (panel costs 10), so I mine the ice I'm standing on to fund the second panel and greenhouse."
+          FUNK: "Water at 7 — mining to fund the second panel and greenhouse."
+  Ralf    {"type": "mine"}                              ok
+          "Water crashed to 7 after the builds and machine upkeep — I'm alone on a huge ice deposit at (19,15), so mining is the top priority."
+          FUNK: "Water at 7 after builds — mining hard at (19,15) to refill!"
+  Coco    {"dx": -1, "dy": 0, "type": "move"}           ok
+          "Water crashed to 7 after the extractor2 and greenhouse builds — can't afford panel2 (10 water) yet, so I'm heading back to the ice at (14,16) to mine."
+          FUNK: "Plot twist: the builds drank our water tank! Back to the ice mine we go — panel2 can wait a sol! ⛏️😅"
+
+--- Sol 7 ---
+  Leo     {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Water at 22 — enough for a greenhouse (20). Moving to free tile (19,16) to build greenhouse2 next sol and close the food gap."
+          FUNK: "Moving to (19,16) to build greenhouse2. Food short by 2 — this fixes it. Then panel2 after."
+  Rover   {"dx": 0, "dy": -1, "type": "move"}           ok
+          "I'm standing on the greenhouse tile (16,13) which is occupied, so I can't build here; moving to empty (16,12) to build the second panel next sol since water (22) covers the 10-water cost."
+          FUNK: "Moving to empty tile (16,12) to build panel2 there next sol."
+  Ralf    {"type": "mine"}                              ok
+          "Still alone on a massive ice deposit at (19,15) with water only at 22 — every mine counts to fund the remaining builds and keep machines running."
+          FUNK: "Still mining at (19,15) — water 22 and climbing, need more for panel2 + greenhouse2!"
+  Coco    {"type": "mine"}                              ok
+          "Water at 22 is enough for panel2 but too tight with two extractors and a greenhouse drinking 5/sol — mining once more to 30 before moving to build."
+          FUNK: "One more ice scoop for the road! Gotta fatten the tank before I go build — those machines are thirsty! 🥤❄️"
+
+--- Sol 8 ---
+  Leo     {"structure": "greenhouse", "type": "build"}  ok
+          "Water at 29 — building greenhouse2 here at (19,16) to double food production and close the food gap for all 4 crew."
+          FUNK: "Greenhouse2 up at (19,16)! Food should cover all 4 now. Water drops to ~9 — a3 keep mining at (19,15), I'll mine next or rest then panel2."
+  Rover   {"structure": "panel", "type": "build"}       ABGELEHNT: insufficient_water_for_build
+          "Water (29) covers the 10-water panel cost and I'm on an empty tile (16,12); building the second panel now to boost power for the growing structure count."
+          FUNK: "Panel2 up at (16,12) — power for the second set coming online!"
+  Ralf    {"type": "mine"}                              ok
+          "Water at 29 and still climbing — I'm alone on a 230-unit ice deposit, so one more mine keeps the build pipeline funded."
+          FUNK: "One more mine at (19,15) — water 29, almost enough for greenhouse2 + panel2!"
+  Coco    {"type": "mine"}                              ok
+          "Water at 29 with all second-set builds assigned (Leo on greenhouse2, Rover on panel2) — mining again to build a safety buffer since two extractors and a greenhouse drain 5 water/sol."
+          FUNK: "All builds are covered by the crew! I'll keep this ice flowing so nobody goes thirsty — Coco's got the water hookup! 🚰❄️"
+
+--- Sol 9 ---
+  Leo     {"dx": -1, "dy": 0, "type": "move"}           ok
+          "Water at 15 is too low to safely build panel2 (would leave only 5 for 10/sol consumption). Moving to ice at (18,16) to mine and build a water buffer first."
+          FUNK: "Water 15 — too tight for panel2 yet. Mining at (18,16) to build buffer to 30+, then panel2. Power is draining (-2/sol) so panel2 is urgent after water."
+  Rover   {"structure": "panel", "type": "build"}       ok
+          "Water is now 15, which covers the 10-water panel cost; retrying the second panel build on this empty tile to boost power for all structures."
+          FUNK: "Retrying panel2 at (16,12) — water at 15 covers it now."
+  Ralf    {"type": "mine"}                              ok
+          "Water dropped to 15 after the greenhouse2 and panel2 builds — I'm alone on a 222-unit ice deposit, so mining is urgent to keep machines fed."
+          FUNK: "Water dipped to 15 after builds — mining again at (19,15) to refill!"
+  Coco    {"type": "mine"}                              ok
+          "Water crashed to 15 after greenhouse2 and panel2 went up — with 6 water/sol structure drain plus 4 agents drinking, I need to mine aggressively to avoid a water crisis."
+          FUNK: "Water tank's looking a bit anorexic after those builds! Back to the ice buffet — all-you-can-mine! 🍽️❄️"
+
+--- Sol 10 ---
+  Leo     {"type": "mine"}                              ok
+          "On live ice at (18,16) with water at 11 — mining to build a safe water buffer and keep the net-positive streak alive (streak 1)."
+          FUNK: "Mining at (18,16). Water 11→19. Streak at 1 — keep production covering all consumption. Panel2 is up, power should stabilize now."
+  Rover   {"dx": 0, "dy": 1, "type": "move"}            ok
+          "Panel2 is built; now I need water for the second extractor (15) and greenhouse (20), but water is only 11. Moving to the ice deposit at (16,13) to mine next sol."
+          FUNK: "Panel2 done! Moving to ice at (16,13) to mine for the second extractor and greenhouse."
+  Ralf    {"type": "mine"}                              ok
+          "Water is critically low at 11 and I'm alone on a 214-unit ice deposit — mining now to keep the extractors and greenhouses running and protect the net-positive streak."
+          FUNK: "Water at 11 — mining again at (19,15) to keep machines fed and the streak alive!"
+  Coco    {"type": "mine"}                              ok
+          "Water at 11 is dangerously low with 6 water/sol structure drain — mining again to build a buffer and keep the net-positive streak alive."
+          FUNK: "Streak started! 🎉 But water's still skinny — one more ice run and we'll be properly hydrated! 💪❄️"
+
+--- Sol 11 ---
+  Leo     {"type": "mine"}                              ok
+          "Water at 25 with 10/sol total consumption — mining again on ice at (18,16) to build a larger buffer and extend the net-positive streak (now 2)."
+          FUNK: "Water 25→33. Streak 2. Keep mining — 10 water/sol burn rate means we need constant ice. Energy 48, will rest soon."
+  Rover   {"dx": 0, "dy": 1, "type": "move"}            ok
+          "I'm on the greenhouse tile (16,13) which is occupied; moving to empty (16,14) to build the second extractor there next sol since water (25) covers the 15-water cost."
+          FUNK: "Moving to (16,14) to build extractor2 — water at 25 covers it."
+  Ralf    {"type": "mine"}                              ok
+          "Water at 25 with streak at 2 — I'm alone on a 206-unit ice deposit, so mining keeps the buffer healthy for machine upkeep and protects the net-positive streak."
+          FUNK: "Mining again at (19,15) — water 25, streak 2, keeping the buffer solid!"
+  Coco    {"type": "mine"}                              ok
+          "Water at 25 with streak at 2 — mining again to build a solid buffer since total water drain is 10/sol (6 structures + 4 agents) and mining only yields 8 per action."
+          FUNK: "Two sols of net-positive! 🎊 Still chasing that water dragon though — one more haul to keep the streak rolling! 🐉💧"
+
+--- Sol 12 ---
+  Leo     {"type": "mine"}                              ok
+          "Water at 39 with 10/sol burn — mining again on ice at (18,16) to build a larger buffer and extend the net-positive streak (now 3). Energy 43 allows it."
+          FUNK: "Water 39→47. Streak 3. Mining keeps the buffer healthy — 10 water/sol is our burn rate. Energy 43, will rest after a couple more mines."
+  Rover   {"structure": "extractor", "type": "build"}   ok
+          "Water (39) covers the 15-water extractor cost and I'm on empty tile (16,14); building the second extractor to boost O2 production margin for the win streak."
+          FUNK: "Extractor2 up at (16,14) — O2 margin secured for the streak!"
+  Ralf    {"type": "mine"}                              ok
+          "Water at 39 with streak 3 — still alone on a 198-unit ice deposit, so mining keeps the buffer ahead of the ~8 water/sol burn rate."
+          FUNK: "Mining at (19,15) — water 39, streak 3, keeping ahead of the burn rate!"
+  Coco    {"type": "mine"}                              ok
+          "Water at 39 and streak at 3 — mining again to keep the buffer growing since we burn 10 water/sol but only gain 8 per mine action."
+          FUNK: "Three sols strong! 🔥 The ice never sleeps and neither do I — let's keep that streak alive! ⛏️😄"
+
+--- Sol 13 ---
+  Leo     {"type": "mine"}                              ok
+          "Streak reset to 0 — water net was negative last sol (10 consumed vs 8 mined). Mining again to ensure we out-produce consumption and restart the streak; energy 38 allows it."
+          FUNK: "Streak reset! Water burn is 10/sol (4 crew + 6 machines) but one mine only gives 8. Need TWO miners per sol for net-positive water. I mine here, a3 at (19,15) — keep both going!"
+  Rover   {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Streak reset to 0 — power deficit (3 extractors + 2 greenhouses need 5 power, panels only give 4) broke net-positive. Moving to empty (17,14) to build a third panel next sol and fix the power shortfall."
+          FUNK: "Streak broke on power! Moving to (17,14) to build panel3 and restore net-positive."
+  Ralf    {"structure": "panel", "type": "build"}       ok
+          "The streak reset to 0 because power production (2 panels = +4) can't cover structure consumption (3 extractors + 2 greenhouses = 5 power). Building a panel here fixes the deficit, and I can still mine the ice under it next sol."
+          FUNK: "Power deficit broke the streak — building a panel on my ice tile to fix it, then I'll keep mining here!"
+  Coco    {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Streak reset to 0 — power is net-negative (2 panels = +4, but 3 extractors + 2 greenhouses = -5). I need to build a third panel ASAP, so moving to free tile (15,16) to place it next sol."
+          FUNK: "Uh oh, streak broke! 🔋 Power's in the red — I'm planting a third panel to fix it! Coco to the rescue! 🦸‍♀️☀️"
+
+--- Sol 14 ---
+  Leo     {"type": "mine"}                              ok
+          "Water is the streak bottleneck: 12/sol consumed (4 crew + 6 extractors + 2 greenhouses) vs 8 per mine — need at least 2 miners every sol. Mining now at (18,16) to keep storage from draining; energy 33 allows it."
+          FUNK: "Streak broke on water net! Burn is 12/sol, one mine only gives 8. a2 and a4: get to ice NOW and mine every sol. a3 keep mining at (19,15). I mine here. Power +1, O2 +2, food 0 — water is our only gap!"
+  Rover   {"structure": "panel", "type": "build"}       ok
+          "Water (22) covers the 10-water panel cost and I'm on empty tile (17,14); building a third panel to ensure power covers all 5 machine inputs and restore the net-positive streak."
+          FUNK: "Panel3 up at (17,14) — power should cover all machines now!"
+  Ralf    {"type": "mine"}                              ok
+          "Panel built, now back to mining — I'm alone on this 190-unit ice deposit and water at 22 needs to climb to sustain the 10/sol burn rate."
+          FUNK: "Panel up! Back to mining at (19,15) — water 22, need to keep climbing!"
+  Coco    {"structure": "panel", "type": "build"}       ok
+          "Water at 22 covers the 10-water panel cost, and with 3 panels we'll have +6 power vs -5 machine drain — net positive power to restart the streak."
+          FUNK: "Panel3 incoming! Three panels should out-sun our machines and get that streak back on track! ☀️🔋😎"
+
+--- Sol 15 ---
+  Leo     {"type": "mine"}                              ok
+          "Water is critically low at 6 — mining now adds 8 water; combined with a3 mining at (19,15) we get +16 vs 12 consumption for net-positive water and to continue the streak (currently 1)."
+          FUNK: "Water 6! I mine at (18,16), a3 mine at (19,15). Two miners = +16 vs 12 burn = net +4. Streak continues! a2/a4 rest or move to ice if energy allows."
+  Rover   {"dx": -1, "dy": 0, "type": "move"}           ok
+          "Diagonal moves are invalid; stepping west to (16,14) first, then I'll move south to the ice at (16,13) next sol to mine urgently needed water."
+          FUNK: "Water critical — two-step to ice at (16,13), mining next sol."
+  Ralf    {"type": "mine"}                              ok
+          "Water crashed to 6 — I'm alone on a 182-unit ice deposit, so mining now is critical to prevent a water crisis and keep the streak alive."
+          FUNK: "Water at 6 — mining desperately at (19,15) to avoid a crisis!"
+  Coco    {"dx": -1, "dy": 0, "type": "move"}           ok
+          "Water crashed to 6 after the panel build — I need to get back on ice at (14,16) immediately to mine and keep the streak alive."
+          FUNK: "Water's at 6 — that's 'emergency smoothie' territory! Back to the ice, stat! 🚨❄️⛏️"
+
+--- Sol 16 ---
+  Leo     {"type": "mine"}                              ok
+          "Water at 10 with 12/sol burn — mining again to keep net-positive water (with a3 mining too) and extend the streak to 3; energy 23 allows it."
+          FUNK: "Water 10→18 with my mine + a3's mine = +16 vs 12 burn. Streak 3. Energy 23 — I'll rest next sol to recover before more builds."
+  Rover   {"dx": 0, "dy": -1, "type": "move"}           ok
+          "Moving onto the ice deposit at (16,13) so I can mine next sol; water is only 10 and the colony needs constant mining to stay net-positive."
+          FUNK: "Onto the ice — mining next sol to keep water net-positive!"
+  Ralf    {"type": "mine"}                              ok
+          "Water at 10 with streak 2 — I'm alone on a 174-unit ice deposit, so mining keeps the net-positive water balance and protects the streak."
+          FUNK: "Mining at (19,15) — water 10, streak 2, keeping the net-positive water flow!"
+  Coco    {"type": "mine"}                              ok
+          "On ice with water at 10 and streak at 2 — mining now to keep water climbing and the net-positive streak alive."
+          FUNK: "Back on the ice! Mining like my life depends on it — because it does! ⛏️💦😄"
+
+--- Sol 17 ---
+  Leo     {"type": "mine"}                              ok
+          "Energy 18 but water net must stay positive to keep the streak (3) — mining now with a3 gives +16 vs 12 burn; resting would break the streak."
+          FUNK: "Mining to keep streak alive — resting would let water go net-negative. Energy 18→13, will rest after this. Streak 4 incoming!"
+  Rover   {"type": "mine"}                              ok
+          "Standing on live ice (95 left); water at 22 but burn is 12/sol, so I mine to keep the colony net-positive on water and maintain the streak."
+          FUNK: "Mining ice here — three miners needed to stay net-positive on water!"
+  Ralf    {"type": "mine"}                              ok
+          "Water at 22 with streak 3 — still alone on a 166-unit ice deposit, so mining keeps the buffer growing and the streak alive."
+          FUNK: "Mining at (19,15) — water 22, streak 3, keeping the buffer healthy!"
+  Coco    {"type": "mine"}                              ok
+          "Water at 22 with streak at 3 — mining again to build buffer since we burn 12 water/sol and need multiple miners to stay net-positive."
+          FUNK: "Water's climbing! Streak at 3 and counting — let's keep this party going! 🎉⛏️❄️"
+
+--- Sol 18 ---
+  Leo     {"type": "rest"}                              ok
+          "Energy is low at 13 — resting to recover to 23. Water at 42 with a2 and a3 mining (+16 vs 12 burn) keeps the streak safe while I rest."
+          FUNK: "Resting to recover energy. a2 and a3 keep mining — water net stays positive. Streak 4, power +5, O2 +2, food 0. All good."
+  Rover   {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Water (42) allows another build and I need an empty tile; moving to (17,13) to build a third greenhouse next sol for food surplus, while 3 other agents keep mining to maintain net-positive water."
+          FUNK: "Moving to empty (17,13) to build greenhouse3 next sol — food surplus for the streak!"
+  Ralf    {"type": "mine"}                              ok
+          "Water at 42 with streak 4 — I'm alone on a 158-unit ice deposit and energy 19 still allows mining, so I keep the net-positive water flow and streak alive."
+          FUNK: "Mining at (19,15) — water 42, streak 4, energy 19 but still enough to keep the flow going!"
+  Coco    {"type": "mine"}                              ok
+          "Water at 42 and streak at 4 — mining again to push the buffer higher since we burn 12 water/sol and need sustained net-positive to reach 30 sols."
+          FUNK: "Four sols of net-positive! 🎈 Water's at 42 — let's keep this streak train chugging! 🚂⛏️"
+
+--- Sol 19 ---
+  Leo     {"type": "mine"}                              ok
+          "Water at 46 but only a3 is confirmed mining (+8 vs 12 burn = net -4) — I must mine to keep water net-positive and extend the streak to 6; energy 23 allows it."
+          FUNK: "Mining to guarantee net-positive water — a2 may not be on ice. Streak 6 incoming. Water 46→54 with both mines."
+  Rover   {"structure": "greenhouse", "type": "build"}  ok
+          "Water (46) covers the 20-water greenhouse cost and I'm on empty tile (17,13); building a third greenhouse to boost food surplus and help sustain the 30-sol net-positive streak."
+          FUNK: "Greenhouse3 up at (17,13) — food surplus secured for the streak!"
+  Ralf    {"type": "mine"}                              ok
+          "Water at 46 with streak 5 — I'm alone on a 150-unit ice deposit and energy 14 still allows one more mine to keep the net-positive water flow and streak alive."
+          FUNK: "Mining at (19,15) — water 46, streak 5, one more mine before I rest!"
+  Coco    {"type": "mine"}                              ok
+          "Energy at 20 — one more mine (cost 5) keeps water climbing and the streak alive, then I'll rest next sol to recover before energy gets critical."
+          FUNK: "Five sols strong! 🎉 One more ice haul then I'll take a breather — Coco's running on fumes and frozen water! ⛏️😴"
+
+--- Sol 20 ---
+  Leo     {"type": "mine"}                              ok
+          "Water burn is 13/sol (4 crew + 3 extractors×2 + 3 greenhouses×1) — need two miners for net-positive. a3 is mining, so I mine too to extend the streak to 7; energy 18 allows it."
+          FUNK: "Water 37, burn 13/sol. Two miners = +16 vs 13 = net +3. Streak 7. Ice at (18,16) has 27 left — will need to relocate soon. a2/a4: get on ice if not already!"
+  Rover   {"type": "rest"}                              ok
+          "Energy is critically low at 17 after multiple builds; resting now to recover to 27 so I can mine effectively next sol while a1/a3/a4 keep water net-positive."
+          FUNK: "Energy at 17 — resting one sol to recover before mining again. Others keep the water flowing!"
+  Ralf    {"type": "mine"}                              ok
+          "Energy 9 allows one more mine — with only a1 mining, water would go net-negative without my contribution, so I mine to protect the streak at 6."
+          FUNK: "Last mine before rest — water 37, streak 6, keeping net-positive with a1!"
+  Coco    {"type": "rest"}                              ok
+          "Energy at 15 is too low to safely mine again — resting now to recover to 25 so I can keep mining and support the streak without risking a rejected action."
+          FUNK: "Coco's battery at 15% — time for a quick recharge! ☕🔋 Back to mining after this power nap! 😴⛏️"
+
+--- Sol 21 ---
+  Leo     {"type": "mine"}                              ok
+          "Water burn is 13/sol — with only a3 mining (+8) we'd go net-negative and break the streak. I must mine too for +16 vs 13 = net +3; energy 13 allows it (leaves 8)."
+          FUNK: "Mining to keep streak alive — resting would break it. Streak 8. Ice here at 19 left, then I relocate. Energy 13→8, will rest next."
+  Rover   {"dx": -1, "dy": 0, "type": "move"}           ok
+          "Moving onto the ice at (16,13) to mine next sol; water burn is 13/sol and I need to keep the colony net-positive to extend the streak."
+          FUNK: "Onto the ice at (16,13) — mining next sol to keep water net-positive!"
+  Ralf    {"type": "rest"}                              ok
+          "Energy is 4, too low to mine (needs 5) — resting to recover so I can resume mining and keep the water net-positive for the streak."
+          FUNK: "Energy too low to mine — resting one sol, back to the ice tomorrow!"
+  Coco    {"type": "mine"}                              ok
+          "Energy recovered to 25 and water at 40 with streak at 7 — mining now to keep water net-positive and the streak climbing toward 30."
+          FUNK: "Recharged and ready! Back to the ice mines — streak at 7, let's make it 8! ⛏️🔋😄"
+
+--- Sol 22 ---
+  Leo     {"type": "rest"}                              ok
+          "Energy at 8 — resting to recover to 18. a2 on ice at (16,13) and a3 on ice at (19,15) can both mine (+16 vs 13 burn = net +3) to keep the streak alive while I recharge."
+          FUNK: "Resting — a2 and a3 mine today for net-positive water. Streak 8→9. Energy 8→18, back to mining tomorrow."
+  Rover   {"type": "mine"}                              ok
+          "Standing on live ice (87 left); water burn is 13/sol and I must mine to keep the colony net-positive and extend the streak to 9."
+          FUNK: "Mining ice — keeping water net-positive for streak 9!"
+  Ralf    {"type": "mine"}                              ok
+          "Energy recovered to 14 and I'm alone on a 134-unit ice deposit — mining keeps water net-positive with a1 and protects the streak at 8."
+          FUNK: "Back on the ice at (19,15) — water 43, streak 8, mining to keep net-positive!"
+  Coco    {"type": "mine"}                              ok
+          "Water at 43 and streak at 8 — mining again to keep water net-positive (burn 13/sol vs +8 per mine) and push the streak toward 30."
+          FUNK: "Eight sols of net-positive! 🎯 Water's holding steady — let's keep this streak alive and kicking! ⛏️💪"
+
+--- Sol 23 ---
+  Leo     {"dx": 1, "dy": 0, "type": "move"}            ok
+          "Ice at (18,16) nearly depleted (11 left) — moving toward fresh ice at (19,15) to keep mining and maintain net-positive water for the streak (9→10). a2 and a3 mining today cover the burn."
+          FUNK: "Relocating to fresh ice — (18,16) almost dry. a2/a3 mine today for streak 10. I'll be on ice at (19,15) next sol."
+  Rover   {"type": "mine"}                              ok
+          "Water at 54 with 13/sol burn; mining again to build buffer and keep the streak climbing toward 30 — energy 20 allows it."
+          FUNK: "Mining again — water buffer for the long streak ahead!"
+  Ralf    {"type": "mine"}                              ok
+          "Energy 9 allows one more mine — with a2 also mining, water stays net-positive and the streak at 9 is protected; I'll rest next sol."
+          FUNK: "Mining at (19,15) — water 54, streak 9, last mine before rest!"
+  Coco    {"type": "mine"}                              ok
+          "Water at 54 and streak at 9 — one more mine (energy 15→10) keeps water climbing and the streak alive, then I'll rest to recover."
+          FUNK: "Nine sols strong! 🎊 One last ice scoop before I recharge — streak's looking good! ⛏️🔋"
+
+--- Sol 24 ---
+  Leo     {"dx": 0, "dy": -1, "type": "move"}           ok
+          "Moving onto the live ice at (19,15) to mine next sol — water buffer is healthy at 65 but I need to keep two miners active for net-positive water and extend the streak to 11."
+          FUNK: "Onto ice at (19,15) — mining next sol. Streak 10, water 65. a2/a3 keep mining today for net +3."
+  Rover   {"type": "mine"}                              ok
+          "Water at 65 with 13/sol burn; mining one more time to solidify the buffer before resting, keeping the streak at 11 and energy at 10 for a rest next sol."
+          FUNK: "Last mine before rest — keeping water net-positive for streak 11!"
+  Ralf    {"type": "rest"}                              ok
+          "Energy is 4, too low to mine — resting to recover so I can resume mining and keep the water net-positive for the streak at 10."
+          FUNK: "Energy at 4 — resting one sol, back to mining tomorrow to keep streak 10 alive!"
+  Coco    {"type": "rest"}                              ok
+          "Energy at 10 is too low to safely mine again — resting to 20 lets me mine next sol and keeps the streak going without risking a rejected action."
+          FUNK: "Ten sols of net-positive! 🎉 Coco's battery needs a top-up — resting now, back to mining tomorrow! 🔋😴⛏️"
+
+--- Sol 25 ---
+  Leo     {"type": "mine"}                              ok
+          "Streak broke — water went net-negative (only one miner active). I'm on live ice at (19,15) with 118 left; mining now with a2 gives +16 vs 13 burn = net +3 to restart the streak."
+          FUNK: "Streak broke! Water net was -5 last sol. I mine at (19,15), a2 at (16,13) — two miners = +16 vs 13 = net +3. Streak restarts at 1. a3/a4: mine every sol, no rests on water duty!"
+  Rover   {"type": "rest"}                              ok
+          "Energy is at 10 — too low to mine effectively; resting to recover to 20 so I can mine next sol while a1/a3/a4 keep water net-positive and rebuild the streak."
+          FUNK: "Energy at 10 — resting to recover before mining again. Others keep the streak alive!"
+  Ralf    {"dx": 1, "dy": 0, "type": "move"}            ok
+          "a1 just moved onto my tile at (19,15), so per my duty I must not mine here — moving to the untouched ice deposit at (20,15) to keep water net-positive and restart the streak."
+          FUNK: "a1 is on my tile — moving to fresh ice at (20,15) to mine and restart the streak!"
+  Coco    {"type": "mine"}                              ok
+          "Streak reset to 0 — water went net-negative (burn 13/sol vs only +8 from one miner). Mining now to push water back up and restart the streak."
+          FUNK: "Streak broke! 😬 Water burn is outpacing our miners — I'm back on the ice to fix it! ⛏️💧"
+
+--- Sol 26 ---
+  Leo     {"type": "mine"}                              ok
+          "Energy 9 allows one more mine — mining to guarantee net-positive water (with a2 and a3 also mining, +24 vs 13 burn) and extend the streak to 2 before resting."
+          FUNK: "Mining to lock in net-positive water. Streak 2. Energy 9→4, will rest next sol. a2/a3 keep mining — three miners today for big water surplus!"
+  Rover   {"type": "mine"}                              ok
+          "Streak restarted at 1; water burn is 13/sol and I'm on live ice (63 left), so mining now keeps the colony net-positive on water and extends the streak."
+          FUNK: "Mining to restart the streak — water net-positive is the priority!"
+  Ralf    {"type": "mine"}                              ok
+          "Alone on a fresh 246-unit ice deposit at (20,15) with streak at 1 — mining now keeps water net-positive and protects the restarted streak."
+          FUNK: "Mining fresh ice at (20,15) — water 63, streak 1, keeping net-positive!"
+  Coco    {"type": "mine"}                              ok
+          "Streak restarted at 1 and water at 63 — mining again to keep water net-positive and the streak climbing toward 30."
+          FUNK: "Streak's back! 🎉 Mining again to keep that water flowing — we're on a roll! ⛏️💪❄️"
+
+--- Sol 27 ---
+  Leo     {"type": "rest"}                              ok
+          "Energy at 4 — can't mine (needs 5). Resting to recover to 14. Water at 82 with a2 and a3 mining (+16 vs 13 burn) keeps the streak alive at 3."
+          FUNK: "Resting — a2 and a3 mine today for net-positive water. Streak 2→3. Energy 4→14, back to mining tomorrow."
+  Rover   {"type": "mine"}                              ok
+          "Water at 82 with 13/sol burn; mining again to build a larger buffer and extend the streak to 3 — energy 15 allows it."
+          FUNK: "Mining again — big water buffer for the streak!"
+  Ralf    {"type": "mine"}                              ok
+          "Energy 7 allows one more mine — alone on a 238-unit ice deposit, mining keeps water net-positive and protects the streak at 2 before I rest."
+          FUNK: "Mining at (20,15) — water 82, streak 2, last mine before rest!"
+  Coco    {"type": "mine"}                              ok
+          "Water at 82 and streak at 2 — mining once more (energy 10→5) to push the streak to 3 and build buffer before I rest next sol."
+          FUNK: "Two sols back on track! 🎯 One more haul then I'll recharge — streak's looking healthy! ⛏️🔋😄"
+
+--- Sol 28 ---
+  Leo     {"type": "mine"}                              ok
+          "Water at 93 with streak 3 — mining to add a third miner (+24 vs 13 burn = net +11) and extend the streak to 4; energy 14 allows it."
+          FUNK: "Mining — three miners today for big water surplus. Streak 4. Water 93→101 with all mines. Energy 14→9."
+  Rover   {"type": "rest"}                              ok
+          "Energy at 10 — resting to recover to 20 so I can mine effectively next sol while a1/a4 keep water net-positive and the streak climbs."
+          FUNK: "Energy low — resting one sol, back to mining tomorrow!"
+  Ralf    {"type": "rest"}                              ok
+          "Energy is 2, too low to mine — resting to recover so I can resume mining and keep the water net-positive for the streak at 3."
+          FUNK: "Energy at 2 — resting one sol, back to mining at (20,15) tomorrow!"
+  Coco    {"type": "rest"}                              ok
+          "Energy at 5 is too low to safely mine again — resting to 15 lets me mine next sol and keeps the streak going without risking a rejected action."
+          FUNK: "Three sols of net-positive! 🎊 Coco's running on empty — quick recharge, then back to the ice! 🔋😴⛏️"
+
+--- Sol 29 ---
+  Leo     {"type": "mine"}                              ok
+          "Streak broke again — only one miner active last sol (net -5 water). I mine now at (19,15) with a2/a3 on ice to get +16 vs 13 burn = net +3 and restart the streak; energy 9 allows it."
+          FUNK: "Streak broke — need TWO miners every sol minimum. I mine at (19,15), a2 at (16,13), a3 at (20,15). All three mine today for +24 vs 13 = net +11. Streak restarts at 1. NO RESTS until streak is safe!"
+  Rover   {"type": "mine"}                              ok
+          "Streak reset to 0 — water went net-negative last sol. Mining immediately on live ice (47 left) to restart the streak and restore net-positive water."
+          FUNK: "Streak broke again — mining NOW to restart it! Water net-positive is critical!"
+  Ralf    {"type": "mine"}                              ok
+          "Alone on a 230-unit ice deposit at (20,15) with streak reset to 0 — mining now is critical to restart the net-positive streak and keep water climbing."
+          FUNK: "Streak broke — mining at (20,15) to restart it, water 88 and climbing!"
+  Coco    {"type": "mine"}                              ok
+          "Streak reset to 0 again — water went net-negative last sol. Mining now to restart the streak and keep water climbing."
+          FUNK: "Streak broke again! 😤 Water burn is a hungry beast — back to mining to tame it! ⛏️🐉"
+
+=== Ergebnis ===
+{
+  "deaths": [],
+  "episode_over": {
+    "outcome": "sol_cap",
+    "sol": 29
+  },
+  "final_storage": {
+    "food": 56,
+    "o2": 84,
+    "power": 88,
+    "water": 107
+  },
+  "outcome": "sol_cap",
+  "scenario": "baseline4",
+  "seed": 44,
+  "sols_survived": 30,
+  "structures": [
+    "base",
+    "panel",
+    "extractor",
+    "extractor",
+    "greenhouse",
+    "greenhouse",
+    "panel",
+    "extractor",
+    "panel",
+    "panel",
+    "panel",
+    "greenhouse"
+  ],
+  "sustain_streak": 1,
+  "trace": "runs/bake_mistral_s44.trace.jsonl"
+}
+
+Dateien: runs/bake_mistral_s44.trace.jsonl  |  runs/bake_mistral_s44.trace.jsonl.llm.jsonl  |  runs/bake_mistral_s44.trace.jsonl.crew.json

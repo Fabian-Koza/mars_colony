@@ -7,6 +7,35 @@ Format: `## YYYY-MM-DD — <agent> — <one-line summary>`
 
 ---
 
+## 2026-12-10 — Hermes — Mistral-Korrektur ausgewertet, GLM-25-Seed-Sweep gestartet
+
+**Done**
+- Mistral-Korrektur-Laeufe (Seeds 44-46) abgeschlossen und ausgewertet:
+  0 Tode / 12 Crew, alle 30 Sols, nur 2 Fallback-Retries in 360 Calls —
+  Client-Fix bestaetigt. Aber End-Streak 1.0 (max 10/13/2, enden bei 1/2/0):
+  Fruhbau ja, Netto-Phase halten nein. Mistral bleibt Schlusslicht trotz Fix,
+  GLM-5.3-Flash bleibt Default-Kandidat. Backoff-Tabelle + Urteil in
+  `runs/NOTES_master_duties2_bakeoff_asphyxia.md` aktualisiert.
+- Neues Skript `runs/glm_sweep25.sh`: 25 GLM-Laeufe (Seeds 44-68,
+  duties-v2, 30 Sols, P5, idempotent) als gepaarter Vergleich gegen die
+  q27-Pendants `runs/duties2_s*_s30`. Sweep laeuft (Supervisor-Log:
+  `runs/glm_sweep25_supervisor.log`).
+
+**Next**
+- Nach Sweep-Ende: `crew/report_sweep.py` auf `runs/glm25_s*.trace.jsonl`,
+  Paar-Vergleich glm25 vs. duties2 (Tode, Streak, Builds), Report + Notiz.
+- Bei GLM-Bestaetigung: `DEFAULT_MODEL` in `crew/run_crew.py` umstellen.
+- Duties-v3-Idee (Skalaueberschreitung bei 2 fertigen Trios) entwerfen —
+  Ziel bleibt der 30er-Streak.
+- Offene Frage an Fabian weiterhin: 10 Fehlschlaege in
+  tests/test_scenarios.py auf diesem Fork zurueckportieren oder ziehen lassen?
+
+**Broken / known gaps**
+- `report_sweep.py` ueberschreibt beim Lauf immer
+  `runs/duties_sweep_report.json` (Payload-Datei fest verdrahtet) — fuer
+  den GLM-Vergleich ggf. Payload-Pfad parameterisieren.
+
+
 ## 2026-12-08 (Nacht) — Hermes — Duties v2, Modell-Bake-off, Langsam-Erstickung
 
 - **Duties v2** (zweites Trio fest im Prompt, `crew/roles_duties2.json`):

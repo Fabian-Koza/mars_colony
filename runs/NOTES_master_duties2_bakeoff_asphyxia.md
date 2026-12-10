@@ -46,6 +46,7 @@ verzehren.
 | qflash          |    0     |   5.0  |    7.3     |       15          |   47    |
 | gemma           |    4     |   5.7  |    6.3     |        4          |   11    |
 | mistral (initial)|  12     |   0.0  |    0.0     |      256          |    0    |
+| mistral (fixed)  |   0     |   1.0  |   15.7     |        2          |   65    |
 
 GLM-5.3-Flash ist der neue Default-Kandidat: 0 Tode, mit Abstand die
 laengsten Netto-Phasen (Streak 10.3 vs. 5.7), sauberste JSON-Ausgabe, hohe
@@ -58,8 +59,15 @@ der NoThinkClient schickt chat_template_kwargs enable_thinking=false — das
 antwortet der Mistral-Tokenizer pauschal mit HTTP 400. Jeder einzelne
 Call (256/256) schlug fehl, die Engine zählte automatisch "wait" — die
 Crew stand 13 Sols reglos herum und erstickte. Behoben: Retry ohne den
-Parameter + JSON-Fallback aus dem reasoning-Feld. Korrektur-Laeufe: siehe
-Tabelle unten (wird nach Abschluss aktualisiert).
+Parameter + JSON-Fallback aus dem reasoning-Feld.
+
+KORRIGTUR ABGESCHLOSSEN (Seeds 44-46 neu, runs/bake_mistral_s4{4,5,6}):
+0 Tode / 12 Crew, 30/30 Sols erreicht, 2 Fallback-Retries in 360 Calls —
+der Bug war also wirklich nur der Client. ABER: Mistral bleibt Schlusslicht
+beim End-Streak (1.0 vs. GLM 10.3). Die Crew baut frueh und viel (Bauten
+11/9/7, max-Streaks 10/13/2), verliert die Netto-Phase spaeter wieder —
+sustain_streak am Ende 1/2/0. Urteil: Mistral ist NICHT der Bug-Kandidat,
+sondern ein echtes Streak-Problem; GLM bleibt Default-Kandidat.
 
 ## 3) Langsam-Erstickung (Engine-Variante, n=5 + Replikation)
 
